@@ -50,7 +50,8 @@ The AI never changes your project without your approval.
 - **Correction**: time and pitch correction.
 - **Scoring to picture**: import video, play in sync, detect scene cuts, export with audio.
 - **Export**: WAV/AIFF (16-bit, 24-bit, 32-bit float), AAC, Apple Lossless, with dither and sample-rate conversion.
-- **Lyric help**: suggestions, reviews and rewrites of selected lines using your own AI provider API key or an AI command-line tool installed on your Mac.
+- **Lyric and mix suggestions**: suggestions, reviews and rewrites of selected lines, or mix changes based on your listening notes, using your own AI provider API key.
+- **Work from your AI client** (coming soon): connect an MCP client such as Claude Desktop, Claude Code or Codex to IronvoxDAW to read the whole song and propose changes; nothing changes until you accept it in the app.
 
 ---
 
