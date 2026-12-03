@@ -1,6 +1,6 @@
 # IRONVOX DAW product page copy (English)
 
-Status: draft. Product name pending owner decision; written as IRONVOX DAW throughout. Items marked "TBC" need measurements before launch. Mirrors docs/content/ironvox.zh-TW.md section by section.
+Status: draft. Product name and the company's official English name (written here as "DuDu Digital Technology Co., Ltd.", a translation of 嘟嘟數位科技有限公司 — TBC with the registered English name) pending owner decision; written as IRONVOX DAW throughout. Items marked "TBC" need measurements before launch. Mirrors docs/content/ironvox.zh-TW.md section by section.
 
 ---
 
