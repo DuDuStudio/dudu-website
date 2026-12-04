@@ -20,6 +20,7 @@ const SiteFooter = () => (
       </div>
       <div className="footer__grp">
         <span>產品</span>
+        <a href="/gigra/">Gigra</a>
         <a href="https://duduclaw.dudustudio.monster/" target="_blank" rel="noopener noreferrer">DuDuClaw</a>
         <a href="https://os.duduclaw.dudustudio.monster/" target="_blank" rel="noopener noreferrer">DuDuClaw OS</a>
         <a href="https://vettalon.dudustudio.monster/" target="_blank" rel="noopener noreferrer">Vettalon</a>

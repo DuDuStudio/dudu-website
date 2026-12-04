@@ -27,11 +27,11 @@ const Hero = () => (
           也<em>替你把關</em>
         </h1>
         <p className="hero__lead rv">
-          Dudu Technology Ltd. 開發兩條產品線：DuDuClaw 把 AI 變成有職務與權限的員工；
-          Vettalon 用多個模型互相覆核，替你的程式碼找出真漏洞。兩者都能從自己的電腦開始。
+          Dudu Technology Ltd. 開發三條產品線：DuDuClaw 把 AI 變成有職務與權限的員工；
+          Vettalon 用多個模型互相覆核，替你的程式碼找出真漏洞；Gigra 讓你在 Mac 上錄音編曲，和 AI 一起改歌（即將推出）。
         </p>
         <div className="hero__cta rv">
-          <a className="btn btn--primary" href="#product">看兩條產品線</a>
+          <a className="btn btn--primary" href="#product">看三條產品線</a>
           <a className="btn btn--secondary" href="https://duduclaw.dudustudio.monster/" target="_blank" rel="noopener noreferrer">DuDuClaw</a>
           <a className="btn btn--secondary" href="https://vettalon.dudustudio.monster/" target="_blank" rel="noopener noreferrer">Vettalon</a>
         </div>

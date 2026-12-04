@@ -17,7 +17,7 @@ const VETTALON_POINTS = [
 const Product = () => (
   <section className="sect" id="product">
     <p className="eyebrow rv">產品</p>
-    <h2 className="rv">兩條產品線</h2>
+    <h2 className="rv">三條產品線</h2>
 
     <div className="line line--duduclaw">
       <p className="line__label rv">產品線一 · DuDuClaw</p>
@@ -87,6 +87,18 @@ const Product = () => (
           <a className="btn btn--primary" href="https://vettalon.dudustudio.monster/" target="_blank" rel="noopener noreferrer">看 Vettalon 官網</a>
           <a className="btn btn--secondary" href="https://github.com/zhixuli0406/vettalon" target="_blank" rel="noopener noreferrer">查看原始碼</a>
         </div>
+      </article>
+    </div>
+    <div className="line">
+      <p className="line__label rv">產品線三 · Gigra</p>
+      <article className="prod rv">
+        <div className="prod__head">
+          <img src="/gigra/icon.svg" width="48" height="48" alt="" />
+          <div><h3 className="prod__name">Gigra 吉格拉</h3><p className="prod__type">輕量的 Mac 錄音編曲軟體</p></div>
+          <span className="prod__badge">即將推出</span>
+        </div>
+        <p className="prod__desc">在 Mac 上寫歌、錄音、編曲，和 AI 一起改歌。64 軌 × 每軌 200 個區段的工程，記憶體峰值約 270 MB（2026-12-03，1440×900 視窗實測）。買斷 NT$3,490，AI 協作不扣 Gigra 點數。</p>
+        <div className="prod__cta"><a className="btn btn--primary" href="/gigra/">看 Gigra 功能與價格</a><a className="btn btn--secondary" href="/gigra/manual/">使用手冊</a></div>
       </article>
     </div>
     <p className="section-note rv">本地部署不等於完全離線。DuDuClaw 使用雲端 AI runtime 時，提示內容與必要上下文會傳給所選服務廠商。Vettalon 的 AI 審查片段只送到你自己設定的模型；用本機 Ollama 則完全不出機器。</p>

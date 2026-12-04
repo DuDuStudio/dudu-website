@@ -48,3 +48,24 @@ Vettalon 的檢測在使用者機器上執行。AI 審查時，程式碼片段�
 
 ### 詢價、導入與技術問題應該找誰？
 DuDuClaw 的企業報價、商業授權、建置、教育訓練與支援請洽 Future Corp。Vettalon 的企業版與商業授權請直接洽 Dudu Technology Ltd.。產品原始碼問題可在 GitHub 提 issue；產品合作與原廠技術交流，可使用原廠聯絡資訊。
+
+## Gigra（吉格拉）
+
+Gigra 是嘟嘟數位科技有限公司（Dudu Technology Ltd.，台灣，統一編號 94139082）開發的 macOS 錄音編曲軟體，即將推出。
+
+買斷 NT$3,490／US$99.99，包含 DAW 全部功能與免費 1.x 更新；2.0 另提供升級價。人和 AI 一起改歌免費，不扣 Gigra 點數；自備 AI 服務可能另行收費。五步驟為：聽、說、AI 提出改法、你選、對照聽。作品修改需使用者接受。
+
+選用雲端 AI 音訊生成才使用點數：體驗包 NT$150／4,000 點、標準包 NT$450／12,000 點、大量包 NT$1,200／32,000 點，購買後 12 個月有效；月訂閱 NT$390／每月 11,000 點，當期有效，未用完可保留到下一期，再下一期到期。先使用最快到期的點數，工作失敗不扣點，價格含營業稅。3 分鐘歌曲約 200–400 點，正式數字待 GPU 實測確認。
+
+64 軌 × 每軌 200 個區段的工程，記憶體峰值約 270 MB（2026-12-03，1440×900 視窗）。時間軸、200 軌混音台、鋼琴捲簾以每幀 16 ms 為預算，網站效能圖為示意。
+
+系統需求：macOS 15 以上。處理器待確認，16 GB 記憶體建議待確認，雲端 AI 需要網路。Windows 與 Linux 在規劃中，沒有時程。安裝、授權、正式 bundle 名稱、銷售／退款／隱私政策、候補用途待確認。候補表單停用，不收集 Email。沒有開放購買或下載。
+
+0.2.0（2026-12-04）為第一個對外測試版，含 AI 協作、版本軌、MCP 提案、樂譜、片段格、巨集、多區取樣器、VoiceOver 與控制台；多項原生驗收仍待完成。0.3.0 即將推出，日期與最終功能待確認。
+
+中文網站：https://www.dudustudio.monster/gigra/
+英文網站：https://www.dudustudio.monster/en/gigra/
+價格與 FAQ：https://www.dudustudio.monster/gigra/pricing/
+手冊與 MCP：https://www.dudustudio.monster/gigra/manual/
+版本紀錄：https://www.dudustudio.monster/gigra/release-notes/
+最後更新：2026-12-04。

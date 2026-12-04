@@ -86,3 +86,13 @@ scripts/brand-sources.json   # Final 素材來源、SHA-256、匯出參數及成
 favicon 的 ICO（16／24／32／48／64／128／256）、PNG（32／48）、Apple（180）、manifest（192／512）與 JSON-LD logo 都從透明公司 PNG 匯出，保留 alpha。頁面以 `v=c1-color-20261016` 更新圖示快取；未來換圖時需同步更新所有頁面與 manifest 的版本字串。`scripts/og.html` 也使用同一組 PNG。
 
 網站內容調整紀錄見 [CHANGELOG.md](CHANGELOG.md)。
+
+## Gigra 產品網站
+
+`/gigra/` 與 `/en/gigra/` 提供首頁、`features/`、`features/ai/`、`pricing/`、`waitlist/`、`release-notes/`、`manual/`。導覽使用 History API，沒有新增 npm 依賴。nginx 優先提供建置產生的 HTML，其他路徑沿用 `try_files` 的 SPA fallback。
+
+`npm run build` 會輸出原公司頁與 14 個預先算繪的 Gigra 頁面，各有可直接讀取的內文、語言、title、description、canonical、hreflang、Open Graph 與 sitemap 項目。`npm run lint` 檢查所有程式碼。
+
+文案來源為 `docs/content/ironvox.zh-TW.md` 與英文對應檔；實作資料在 `src/gigra/content.json`，新增頁面與擁有者覆決內容在 `src/gigra/Gigra.jsx`。設計採核准的 v2 artboards；`app-preview.html` 由共用 GigraApp artboard 匯出，為不可操作的核准介面預覽，並非 App 實機截圖。圖示採核准 F.svg。版本紀錄摘自 App CHANGELOG 的 0.2.0（2026-12-04），0.3.0 顯示為即將推出；MCP 設定依 App 的 `docs/mcp.md`。
+
+候補表單沒有後端，所有欄位與送出按鈕皆停用，不收資料。TODO：接上核准後端並完成名單用途、Gigra 專用隱私權說明後才能開放。處理器、記憶體建議、GPU 點數實測、安裝檔／授權、正式 bundle 名稱、專用銷售與退款條款仍標示待確認。分享圖目前使用核准 SVG 圖示，正式 App 截圖分享圖待提供。

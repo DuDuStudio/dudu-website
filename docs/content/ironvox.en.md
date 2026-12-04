@@ -35,7 +35,7 @@ The slow part of writing is usually the moment when something sounds off and you
 4. **Choose**: accept it, ask for another, or edit it yourself.
 5. **Compare**: switch between the old and new version with one click and keep the one you like.
 
-The AI never changes your project without your approval.
+The AI never changes your project without your approval. This collaboration flow is free and uses no Gigra credits; your AI provider may charge separately.
 
 ---
 
@@ -84,7 +84,7 @@ Every DAW feature works without cloud AI.
 
 **US$99.99** (NT$3,490 in Taiwan), one-time purchase.
 
-- All DAW features.
+- All DAW features. Working on a song with AI uses no Gigra credits.
 - Free 1.x updates. Version 2.0 will have upgrade pricing.
 - No subscription required.
 
@@ -124,7 +124,7 @@ Gigra is a macOS music production app by Dudu Technology Ltd. (Taiwan), with a b
 All DAW features and every 1.x update. Version 2.0 will have upgrade pricing.
 
 **Can I use it without cloud AI?**
-Yes. Recording, arranging, mixing, plug-ins and export need no internet connection and no credits.
+Yes. Recording, arranging, mixing, plug-ins and export need no internet connection and no credits. Working on a song with AI also uses no Gigra credits; online AI providers need internet access and may charge separately.
 
 **How is cloud AI priced? How many credits does a song take?**
 Credits are charged by the compute time actually used; a 3-minute song takes about 200–400. Before each job you see the maximum cost and confirm it.

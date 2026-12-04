@@ -1,6 +1,18 @@
 # Gigra 產品與價格頁設計規格
 
-狀態：設計稿，待擁有者拍板後實作。日期：2026-12-03。
+狀態：依 2026-12-04 擁有者核准的 v2 多頁設計實作；以下補充覆蓋早期規格衝突。
+
+## 2026-12-04 核准實作補充
+
+- 網址採 `/gigra/`、`/en/gigra/`，各包含首頁、`features/`、`features/ai/`、`pricing/`、`waitlist/`、`release-notes/`、`manual/`。不使用 v1 artboards 與舊 `/ironvox/` 路徑。
+- 視覺依 v2 Home、HomeMobile、Features、FeatureAI、Pricing、Waitlist 與共用元件；圖示為核准 F.svg。核准 App artboard 匯出為不可操作的 HTML 介面預覽，非 App 實機截圖。
+- 人和 AI 一起改歌免費、不扣 Gigra 點數；自備 AI 服務可能另行收費。雲端音訊生成使用點數。
+- 輕量升為首頁訊息：64 × 200 工程約 270 MB（2026-12-03、1440×900）；每幀 16 ms 為畫面更新預算，圖表為示意。
+- 不新增路由依賴，使用 History API。建置產生 14 個具完整內文與獨立 SEO 的 HTML；nginx 維持 try_files fallback。
+- 版本紀錄摘要取自 App CHANGELOG 0.2.0，保留驗收未完成狀態；0.3.0 為即將推出。手冊 MCP 設定依 App docs/mcp.md。
+- 未發現收件後端，候補表單停用、不收集 Email；TODO 保留於實作。未建立購買、付款或不適用的法務頁。
+- 處理器、16 GB 建議、GPU 點數實測、安裝與授權、正式 bundle 名稱、名單用途、Gigra 專用銷售／退款／隱私條款：待確認。正式 App 截圖分享圖待提供，目前 Open Graph 使用核准圖示。
+
 
 ## 1. 目標與讀者
 

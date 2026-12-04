@@ -24,6 +24,7 @@ const Nav = () => {
         </a>
         <nav className="nav__links" aria-label="主選單">
           <a href="#product">產品</a>
+          <a href="/gigra/">Gigra</a>
           <a href="#workflow">怎麼開始</a>
           <a href="#about">原廠與夥伴</a>
           <a href="#faq">常見問題</a>

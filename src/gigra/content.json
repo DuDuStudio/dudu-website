@@ -1,0 +1,278 @@
+{
+  "zh-TW": {
+    "intro": [
+      "Gigra 是嘟嘟數位科技有限公司在台灣開發的 macOS 數位音訊工作站（DAW）。它有錄音、MIDI、混音、外掛這些完整的編曲功能，另外把 AI 作詞、AI 歌手和 AI 編曲接在同一條時間軸上。",
+      "每一次修改，不管是你手動改的還是 AI 改的，都會留下一個版本。隨時可以退回，也可以把兩個版本放在一起比較。"
+    ],
+    "flow": [
+      [
+        "聽",
+        "播放時按 M，在聽到不對的地方留一個記號。"
+      ],
+      [
+        "說",
+        "用自己的話寫下問題，例如「副歌第二句太擠」。"
+      ],
+      [
+        "AI 提出改法",
+        "針對那幾個小節給具體的修改，只動有問題的地方。"
+      ],
+      [
+        "你選",
+        "接受、換一個，或自己動手改。"
+      ],
+      [
+        "對照聽",
+        "新舊版本一鍵切換，決定留哪個。"
+      ]
+    ],
+    "features": [
+      [
+        "錄音",
+        "多軌錄音、插入錄音（autopunch）、循環錄音。"
+      ],
+      [
+        "MIDI",
+        "鋼琴捲簾、控制器曲線、步進編輯器、MIDI 鍵盤輸入。"
+      ],
+      [
+        "編排",
+        "音軌堆疊、段落標記、調號軌、區段循環／合併／反轉／正規化。"
+      ],
+      [
+        "混音",
+        "匯流排、送出、內建效果（延遲、合唱、噪音門、齒音消除等）、混音群組與 VCA。"
+      ],
+      [
+        "自動化",
+        "Off、Read、Touch、Latch、Write 五種模式，推桿與聲像都能寫入。"
+      ],
+      [
+        "樂器",
+        "內建合成器與鼓機，音色全部自製；支援 Audio Unit 外掛與外接 MIDI 樂器。"
+      ],
+      [
+        "校正",
+        "時間校正與音高校正。"
+      ],
+      [
+        "影片配樂",
+        "匯入影片、同步播放、偵測場景切點、帶聲音匯出。"
+      ],
+      [
+        "匯出",
+        "WAV／AIFF（16、24、32 位元浮點）、AAC、Apple Lossless，可選抖動與取樣率轉換。"
+      ],
+      [
+        "歌詞與混音建議",
+        "用你自己的 AI 服務 API 金鑰，提出寫法、審詞、改寫指定段落，或針對聽感筆記建議混音調整。"
+      ],
+      [
+        "從你的 AI 客戶端操作",
+        "（即將推出）用 Claude Desktop、Claude Code、Codex 等支援 MCP 的客戶端連上 Gigra，讀取整首歌並提出修改；每一個修改都要你在 App 裡按下接受才會生效。"
+      ]
+    ],
+    "cloud": [
+      [
+        "AI 歌手",
+        "：依旋律和歌詞唱出人聲。"
+      ],
+      [
+        "做成歌",
+        "：從歌詞和風格一次產生整首歌的試聽版。"
+      ],
+      [
+        "局部重做",
+        "：只重唱或重做選取的段落，其他部分不動。"
+      ],
+      [
+        "Loop 與伴奏",
+        "（即將推出）：產生節奏、伴奏素材。"
+      ]
+    ],
+    "faq": [
+      [
+        "Gigra 是什麼？",
+        "Gigra 是台灣嘟嘟數位科技有限公司開發的 macOS 錄音編曲軟體，內建人和 AI 一起改歌的流程。買斷價 NT$3,490。"
+      ],
+      [
+        "買斷包含哪些功能？之後的更新要付費嗎？",
+        "買斷包含 DAW 全部功能，1.x 版的更新都免費。2.0 版推出時會另外提供升級價。"
+      ],
+      [
+        "不用雲端 AI 也能用嗎？",
+        "可以。錄音、編曲、混音、外掛、匯出都不需要網路，也不需要點數。人和 AI 一起改歌也不扣 Gigra 點數；線上 AI 服務需要網路，服務費用另計。"
+      ],
+      [
+        "雲端 AI 怎麼收費？一首歌大約多少點？",
+        "依實際使用的運算時間扣點，一首 3 分鐘的歌約 200–400 點。每次執行前會先告訴你最多花多少點，確認後才開始。"
+      ],
+      [
+        "點數多久到期？",
+        "點數包購買後 12 個月內有效。月訂閱的點數當期有效，沒用完的可以保留到下一期，再下一期就到期。"
+      ],
+      [
+        "可以退款嗎？",
+        "退款規則寫在銷售條款。AI 工作如果失敗，點數會自動退回。"
+      ],
+      [
+        "AI 做出來的歌可以商用嗎？",
+        "可以用在你自己的作品。AI 產生的音訊會標示為 AI 生成，使用時請遵守銷售條款與相關模型的使用政策。"
+      ],
+      [
+        "我的錄音和歌詞會被拿去訓練 AI 嗎？",
+        "不會。雲端 AI 只用你送出的內容完成那一次工作，詳情見隱私權政策。"
+      ],
+      [
+        "支援哪些 Mac？要多少記憶體？",
+        "需要 macOS 15 或更新版本。處理器與記憶體建議待實測後公布。"
+      ],
+      [
+        "有 Windows 版嗎？",
+        "目前只有 macOS 版。Windows 與 Linux 版在規劃中，尚未排定時程。"
+      ],
+      [
+        "可以把工程匯出到其他音樂軟體嗎？",
+        "可以把每一軌匯出成音訊檔，也可以匯出 MIDI，在其他軟體繼續編輯。"
+      ]
+    ]
+  },
+  "en": {
+    "intro": [
+      "Gigra is a digital audio workstation for macOS, made in Taiwan by Dudu Technology Ltd. It covers recording, MIDI, mixing and plug-ins, and puts AI lyric writing, AI vocals and AI arrangement on the same timeline.",
+      "Every change, whether you made it or the AI did, is saved as a version. You can go back at any time or play two versions side by side."
+    ],
+    "flow": [
+      [
+        "Listen",
+        "press M during playback to drop a note where something feels wrong."
+      ],
+      [
+        "Say it",
+        "describe the problem in your own words, e.g. \"the second chorus line is too crowded\"."
+      ],
+      [
+        "Get a suggestion",
+        "the AI proposes a specific change for those bars and leaves the rest alone."
+      ],
+      [
+        "Choose",
+        "accept it, ask for another, or edit it yourself."
+      ],
+      [
+        "Compare",
+        "switch between the old and new version with one click and keep the one you like."
+      ]
+    ],
+    "features": [
+      [
+        "Recording",
+        "multitrack, autopunch, cycle recording."
+      ],
+      [
+        "MIDI",
+        "piano roll, controller lanes, step editor, MIDI keyboard input."
+      ],
+      [
+        "Arranging",
+        "track stacks, section markers, key track, loop/join/reverse/normalize regions."
+      ],
+      [
+        "Mixing",
+        "buses, sends, built-in effects (delay, chorus, noise gate, de-esser and more), mix groups and VCAs."
+      ],
+      [
+        "Automation",
+        "Off, Read, Touch, Latch and Write modes for volume and pan."
+      ],
+      [
+        "Instruments",
+        "built-in synth and drum machine with original sounds; Audio Unit plug-ins and external MIDI instruments."
+      ],
+      [
+        "Correction",
+        "time and pitch correction."
+      ],
+      [
+        "Scoring to picture",
+        "import video, play in sync, detect scene cuts, export with audio."
+      ],
+      [
+        "Export",
+        "WAV/AIFF (16-bit, 24-bit, 32-bit float), AAC, Apple Lossless, with dither and sample-rate conversion."
+      ],
+      [
+        "Lyric and mix suggestions",
+        "suggestions, reviews and rewrites of selected lines, or mix changes based on your listening notes, using your own AI provider API key."
+      ],
+      [
+        "Work from your AI client",
+        " (coming soon)connect an MCP client such as Claude Desktop, Claude Code or Codex to Gigra to read the whole song and propose changes; nothing changes until you accept it in the app."
+      ]
+    ],
+    "cloud": [
+      [
+        "AI vocals",
+        ": sings your melody and lyrics."
+      ],
+      [
+        "Song sketch",
+        ": makes a full demo from lyrics and a style description."
+      ],
+      [
+        "Partial redo",
+        ": re-sings or regenerates only the selected section."
+      ],
+      [
+        "Loops and backing",
+        " (coming soon): rhythm and accompaniment material."
+      ]
+    ],
+    "faq": [
+      [
+        "What is Gigra?",
+        "Gigra is a macOS music production app by Dudu Technology Ltd. (Taiwan), with a built-in workflow for fixing songs together with AI. It costs US$99.99 once."
+      ],
+      [
+        "What does the license include? Are updates paid?",
+        "All DAW features and every 1.x update. Version 2.0 will have upgrade pricing."
+      ],
+      [
+        "Can I use it without cloud AI?",
+        "Yes. Recording, arranging, mixing, plug-ins and export need no internet connection and no credits. Working on a song with AI also uses no Gigra credits; online AI providers need internet access and may charge separately."
+      ],
+      [
+        "How is cloud AI priced? How many credits does a song take?",
+        "Credits are charged by the compute time actually used; a 3-minute song takes about 200–400. Before each job you see the maximum cost and confirm it."
+      ],
+      [
+        "When do credits expire?",
+        "Credit packs last 12 months from purchase. Monthly credits are valid for the current period, and unused credits carry over one more period."
+      ],
+      [
+        "Can I get a refund?",
+        "Refund rules are in the terms of sale. Credits for a failed AI job are returned automatically."
+      ],
+      [
+        "Can I use AI-made songs commercially?",
+        "You can use them in your own work. AI audio is labelled as AI-generated; follow the terms of sale and the usage policies of the models involved."
+      ],
+      [
+        "Are my recordings and lyrics used to train AI?",
+        "No. Cloud AI uses what you send only to complete that job. See the privacy policy."
+      ],
+      [
+        "Which Macs are supported? How much memory do I need?",
+        "macOS 15 or later. Processor and memory recommendations will be published after testing."
+      ],
+      [
+        "Is there a Windows version?",
+        "Not yet. Windows and Linux versions are planned, with no date set."
+      ],
+      [
+        "Can I move my project to other music software?",
+        "Yes. Export each track as an audio file, or export MIDI, and keep working elsewhere."
+      ]
+    ]
+  }
+}
