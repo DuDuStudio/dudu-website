@@ -1,6 +1,6 @@
-# IRONVOX DAW product page copy (English)
+# Gigra product page copy (English)
 
-Status: draft. Product name and the company's official English name (written here as "DuDu Digital Technology Co., Ltd.", a translation of 嘟嘟數位科技有限公司 — TBC with the registered English name) pending owner decision; written as IRONVOX DAW throughout. Items marked "TBC" need measurements before launch. Mirrors docs/content/ironvox.zh-TW.md section by section.
+Status: draft. Product name decided 2026-12-04: Gigra. Company English name: Dudu Technology Ltd. Items marked "TBC" need measurements before launch. Mirrors docs/content/ironvox.zh-TW.md section by section.
 
 ---
 
@@ -8,7 +8,7 @@ Status: draft. Product name and the company's official English name (written her
 
 **Headline**: Write, record and arrange on your Mac, with AI that helps you fix what sounds wrong
 
-**Subhead**: IRONVOX DAW is a music production app for macOS. You listen and say what's off. The AI suggests a change. You pick one and compare it right away.
+**Subhead**: Gigra is a music production app for macOS. You listen and say what's off. The AI suggests a change. You pick one and compare it right away.
 
 **Price line**: US$99.99 once. No subscription.
 
@@ -17,9 +17,9 @@ Status: draft. Product name and the company's official English name (written her
 
 ---
 
-## What is IRONVOX DAW?
+## What is Gigra?
 
-IRONVOX DAW is a digital audio workstation for macOS, made in Taiwan by DuDu Digital Technology Co., Ltd. It covers recording, MIDI, mixing and plug-ins, and puts AI lyric writing, AI vocals and AI arrangement on the same timeline.
+Gigra is a digital audio workstation for macOS, made in Taiwan by Dudu Technology Ltd. It covers recording, MIDI, mixing and plug-ins, and puts AI lyric writing, AI vocals and AI arrangement on the same timeline.
 
 Every change, whether you made it or the AI did, is saved as a version. You can go back at any time or play two versions side by side.
 
@@ -27,7 +27,7 @@ Every change, whether you made it or the AI did, is saved as a version. You can 
 
 ## Working on a song with AI
 
-The slow part of writing is usually the moment when something sounds off and you can't say how to fix it. IRONVOX splits that moment into five steps:
+The slow part of writing is usually the moment when something sounds off and you can't say how to fix it. Gigra splits that moment into five steps:
 
 1. **Listen**: press M during playback to drop a note where something feels wrong.
 2. **Say it**: describe the problem in your own words, e.g. "the second chorus line is too crowded".
@@ -51,7 +51,7 @@ The AI never changes your project without your approval.
 - **Scoring to picture**: import video, play in sync, detect scene cuts, export with audio.
 - **Export**: WAV/AIFF (16-bit, 24-bit, 32-bit float), AAC, Apple Lossless, with dither and sample-rate conversion.
 - **Lyric and mix suggestions**: suggestions, reviews and rewrites of selected lines, or mix changes based on your listening notes, using your own AI provider API key.
-- **Work from your AI client** (coming soon): connect an MCP client such as Claude Desktop, Claude Code or Codex to IronvoxDAW to read the whole song and propose changes; nothing changes until you accept it in the app.
+- **Work from your AI client** (coming soon): connect an MCP client such as Claude Desktop, Claude Code or Codex to Gigra to read the whole song and propose changes; nothing changes until you accept it in the app.
 
 ---
 
@@ -117,8 +117,8 @@ Credit rules:
 
 ## FAQ
 
-**What is IRONVOX DAW?**
-IRONVOX DAW is a macOS music production app by DuDu Digital Technology Co., Ltd. (Taiwan), with a built-in workflow for fixing songs together with AI. It costs US$99.99 once.
+**What is Gigra?**
+Gigra is a macOS music production app by Dudu Technology Ltd. (Taiwan), with a built-in workflow for fixing songs together with AI. It costs US$99.99 once.
 
 **What does the license include? Are updates paid?**
 All DAW features and every 1.x update. Version 2.0 will have upgrade pricing.
@@ -154,7 +154,7 @@ Yes. Export each track as an audio file, or export MIDI, and keep working elsewh
 
 ## Footer
 
-IRONVOX DAW is developed by DuDu Digital Technology Co., Ltd. (Taiwan).
+Gigra is developed by Dudu Technology Ltd. (Taiwan).
 Terms of sale | Privacy policy | Contact: info@dudustudio.monster
 Some cloud AI features are Powered by Stability AI. Some components are provided under the Gemma Terms of Use.
 
