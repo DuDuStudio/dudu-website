@@ -31,7 +31,7 @@ Yocto 映像整合桌面、DuDuClaw 平台、唯讀根目錄與 A/B 更新回退
 
 ## Gigra
 
-Gigra is a macOS music production app by Dudu Technology Ltd. (Taiwan), coming soon for macOS 15 or later. One-time license: NT$3,490 / US$99.99, all DAW features and free 1.x updates. Version 2.0 will have upgrade pricing. Working on a song with AI is free and uses no Gigra credits; the user's own AI provider may charge separately. Optional cloud audio generation uses credits. A 64-track project with 200 regions per track peaked at about 270 MB (2026-12-03, 1440×900 window). Frame budget: 16 ms.
+Gigra is a macOS music production app by Dudu Technology Ltd. (Taiwan), coming soon for macOS 15 or later. One-time license: NT$3,490 / US$99.99, all DAW features and free 1.x updates. Version 2.0 will have upgrade pricing. Working on a song with AI is free and uses no Gigra credits; the user's own AI provider may charge separately. Optional cloud audio generation uses credits. A 64-track project with 200 regions per track peaked at about 315 MB (2026-12-05, 1440×900 window). Frame budget: 16 ms.
 
 - Chinese: https://www.dudustudio.monster/gigra/
 - English: https://www.dudustudio.monster/en/gigra/

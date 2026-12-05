@@ -57,7 +57,7 @@ The AI never changes your project without your approval. This collaboration flow
 
 ## Lightweight
 
-A 64-track project with 200 regions per track peaked at about 270 MB of memory (measured 2026-12-03 in a 1440×900 window).
+A 64-track project with 200 regions per track peaked at about 315 MB of memory (measured 2026-12-05 in a 1440×900 window).
 
 Tracks play back pre-rendered audio, and only the track you are editing loads its plug-ins. A Mac with 16 GB of memory can play a full song comfortably.
 
@@ -158,4 +158,4 @@ Gigra is developed by Dudu Technology Ltd. (Taiwan).
 Terms of sale | Privacy policy | Contact: info@dudustudio.monster
 Some cloud AI features are Powered by Stability AI. Some components are provided under the Gemma Terms of Use.
 
-Last updated: 2026-12-03
+Last updated: 2026-12-05

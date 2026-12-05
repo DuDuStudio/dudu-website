@@ -97,7 +97,7 @@ const Product = () => (
           <div><h3 className="prod__name">Gigra 吉格拉</h3><p className="prod__type">輕量的 Mac 錄音編曲軟體</p></div>
           <span className="prod__badge">即將推出</span>
         </div>
-        <p className="prod__desc">在 Mac 上寫歌、錄音、編曲，和 AI 一起改歌。64 軌 × 每軌 200 個區段的工程，記憶體峰值約 270 MB（2026-12-03，1440×900 視窗實測）。買斷 NT$3,490，AI 協作不扣 Gigra 點數。</p>
+        <p className="prod__desc">在 Mac 上寫歌、錄音、編曲，和 AI 一起改歌。64 軌 × 每軌 200 個區段的工程，記憶體峰值約 315 MB（2026-12-03，1440×900 視窗實測）。買斷 NT$3,490，AI 協作不扣 Gigra 點數。</p>
         <div className="prod__cta"><a className="btn btn--primary" href="/gigra/">看 Gigra 功能與價格</a><a className="btn btn--secondary" href="/gigra/manual/">使用手冊</a></div>
       </article>
     </div>

@@ -17,7 +17,7 @@ export function metadata(lang, page) {
   const index = pages.indexOf(page);
   const title = index === 0 ? (en ? 'Gigra | Lightweight music production for Mac' : 'Gigra 吉格拉｜輕量的 Mac 錄音編曲軟體') : `Gigra | ${index < 0 ? (en ? 'Page not found' : '找不到頁面') : labels[lang][index]}`;
   const descriptions = en ? [
-    'Write, record and arrange on your Mac. A 64 × 200 project peaks at about 270 MB. Work with AI, keep every version. US$99.99 once.',
+    'Write, record and arrange on your Mac. A 64 × 200 project peaks at about 315 MB. Work with AI, keep every version. US$99.99 once.',
     'Recording, MIDI, mixing, automation, instruments and video scoring. All in Gigra, with a lightweight playback engine.',
     'Listen, say what sounds off, get a suggestion, choose and compare. Working on a song with AI uses no Gigra credits.',
     'Gigra costs US$99.99 once, with free 1.x updates. AI collaboration uses no Gigra credits. Optional cloud AI credits start at NT$150.',
@@ -25,7 +25,7 @@ export function metadata(lang, page) {
     'What changed in Gigra 0.2.0: AI collaboration, version lane, score editor, clip launcher, macros and MCP proposals. Version 0.3.0 is upcoming.',
     'Get started with Gigra, follow the five-step AI collaboration flow, connect an MCP client and check system requirements.',
   ] : [
-    '在 Mac 上寫歌、錄音、編曲，AI 幫你改到對為止。64 軌 × 200 個區段記憶體峰值約 270 MB。買斷 NT$3,490。',
+    '在 Mac 上寫歌、錄音、編曲，AI 幫你改到對為止。64 軌 × 200 個區段記憶體峰值約 315 MB。買斷 NT$3,490。',
     'Gigra 完整錄音編曲功能：錄音、MIDI、混音、自動化、內建樂器、影片配樂與匯出，搭配輕量播放引擎。',
     '聽、說、AI 提出改法、你選、對照聽。人和 AI 一起改歌免費，不扣 Gigra 點數，每一次修改都留版本。',
     'Gigra 買斷 NT$3,490，1.x 更新免費。人和 AI 一起改歌不扣點數，選用雲端 AI 點數 NT$150 起。',
