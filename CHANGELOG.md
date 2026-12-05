@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- DuDuClaw Google 資料隱私頁跟上 v1.87.0：Gmail 一項改寫寄信確認方式：寄出草稿預設由提出要求的本人確認，管理員可改由指定的人核准；新增常設寄信授權（預設關閉），本人確認排程或技能寄出的樣張後，同一排程或技能寄給相同收件人、主旨相符的信不再逐封確認，每天有上限、每封通知本人，收件人或寄件、回覆對象不同或含附件時仍逐封確認，可隨時撤銷。權限範圍不變（仍為 gmail.readonly、gmail.compose）。中英文同步，最後更新日改為 2026-12-05。
 - DuDuClaw Google 資料隱私頁跟上 v1.86.0：新增 Google 雲端硬碟寫入（drive，搭配 documents、spreadsheets）：管理員分別開啟建立、修改、搬移與移到垃圾桶，本人另外連結寫入權限，每次寫入預設由本人確認；不會永久刪除檔案、變更分享設定或讀取修訂版本與留言，寫入憑證只在本機主程式內使用。新增公司 Google 帳號登入（openid、email、profile），只用驗證過的帳號編號、信箱、姓名與網域建立帳號，不保留存取或更新權杖。公司層級授權段落補上寫入範圍與公司共用帳號的寫入同意；處理與儲存段補上移除寫入連線只刪本機憑證、不向 Google 撤銷。中英文同步，最後更新日改為 2026-11-29。
 - DuDuClaw Google 資料隱私頁跟上 v1.85.0：日曆可編輯既有行程，並在每次確認後刪除行程（預設不寄通知信）；試算表可更新儲存格與建立新試算表；文件可取代文字與建立新文件；Gmail 可在既有討論串建立回覆草稿，並在每次確認後寄出既有草稿。這些都沿用原本的權限範圍。新增 Google Chat 傳送（chat.messages.create）：管理員開啟、本人另外授權後，每則訊息經本人確認才以本人帳號傳送。另補上原本漏列的 calendar.calendarlist.readonly，以及公司層級授權（服務帳號網域委派）由 Workspace 管理員核准、不經個人同意畫面的說明，v1.85.0 起公司層級授權可另外開啟 Google Chat 唯讀與 Google Chat 傳送。中英文同步，最後更新日改為 2026-11-25。
 - DuDuClaw Google 資料隱私頁補上 v1.80.0 起可能要求的權限：Google Chat 唯讀（chat.spaces.readonly、chat.messages.readonly），以及 Meet 錄影匯入用的 meetings.space.readonly 與 drive.file；中英文同步，最後更新日改為 2026-11-06。
