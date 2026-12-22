@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.0",
+  "legalEntity": {
+    "nameZh": "嘟嘟數位科技有限公司",
+    "nameEn": "Dudu Technology Ltd.",
+    "taxId": "94139082",
+    "addressZh": "806002 高雄市前鎮區一心二路42號3樓",
+    "addressEn": "3F., No. 42, Yixin 2nd Rd., Qianzhen Dist., Kaohsiung City 806002, Taiwan (R.O.C.)",
+    "jurisdictionZh": "臺灣高雄地方法院",
+    "jurisdictionEn": "Taiwan Kaohsiung District Court",
+    "legalEmail": "info@dudustudio.monster",
+    "companyPhone": "+886-971-753-062",
+    "companyPhoneDisplay": "0971-753-062",
+    "companyUrl": "https://www.dudustudio.monster/",
+    "githubUrl": "https://github.com/zhixuli0406"
+  },
+  "analytics": {
+    "provider": "plausible",
+    "cookieless": true
+  },
+  "tracks": {
+    "devsec": {
+      "labelZh": "AI 系統與資安工具",
+      "labelEn": "AI Systems & Security",
+      "sites": [
+        {
+          "id": "vettalon",
+          "name": "Vettalon",
+          "url": "https://vettalon.dudustudio.monster/"
+        },
+        {
+          "id": "duduclaw",
+          "name": "DuDuClaw",
+          "url": "https://duduclaw.dudustudio.monster/",
+          "resellerUrl": "https://www.futurecorp.tw/",
+          "hideVendorEmailInFooter": true,
+          "hidePricingLink": true
+        },
+        {
+          "id": "duduclaw-os",
+          "name": "DuDuClaw-OS",
+          "url": "https://os.duduclaw.dudustudio.monster/",
+          "parentProduct": "duduclaw"
+        }
+      ]
+    },
+    "creative": {
+      "labelZh": "創意科技與互動娛樂",
+      "labelEn": "Creative Audio & Interactive",
+      "sites": [
+        {
+          "id": "gigra",
+          "name": "Gigra",
+          "url": "https://www.dudustudio.monster/gigra/",
+          "subEngines": ["ToneLab (Tech Preview)"]
+        },
+        {
+          "id": "games",
+          "brandNameZh": "港暮工作室",
+          "brandNameEn": "Harbor Dusk Games",
+          "nameZh": "港暮工作室（《打狗城隍錄》開發中）",
+          "nameEn": "Harbor Dusk Games (In Development)",
+          "plannedDomain": "harborduskgames.com"
+        }
+      ]
+    },
+    "enterprise": {
+      "labelZh": "企業系統與 AI 工程研發",
+      "labelEn": "Enterprise Systems & AI Engineering",
+      "showOnEnHome": false
+    }
+  },
+  "footerEndorsement": {
+    "zh": "© {year} 嘟嘟數位科技有限公司（Dudu Technology Ltd.）· 統一編號 94139082 · 保留所有權利。",
+    "en": "© {year} Dudu Technology Ltd. (嘟嘟數位科技有限公司) · Tax ID 94139082 · All rights reserved.",
+    "subsiteZh": "本產品由嘟嘟數位科技有限公司（Dudu Technology Ltd.）開發。",
+    "subsiteEn": "Developed by Dudu Technology Ltd. (嘟嘟數位科技有限公司)."
+  }
+}

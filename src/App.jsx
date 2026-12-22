@@ -1,31 +1,29 @@
 import Nav from './components/Nav';
 import Hero from './components/Hero';
-import Product from './components/Product';
+import Divisions from './components/Divisions';
 import About from './components/About';
-import Partners from './components/Partners';
-import SiteFooter from './components/SiteFooter';
-import Workflow from './components/Workflow';
-import Faq from './components/Faq';
 import Contact from './components/Contact';
+import SiteFooter from './components/SiteFooter';
+import { companyCopy } from './data/companyContent';
 import { useReveal } from './useReveal';
 
-function App() {
+function App({ lang = 'zh-TW' }) {
   useReveal();
+  const copy = companyCopy[lang];
 
   return (
     <div className="site">
-      <a href="#main-content" className="sr-only">跳到主要內容</a>
-      <Nav />
-      <main id="main-content">
-        <Hero />
-        <Product />
-        <Workflow />
-        <About />
-        <Partners />
-        <Faq />
-        <Contact />
+      <a href="#main-content" className="sr-only">
+        {copy.skip}
+      </a>
+      <Nav lang={lang} />
+      <main id="main-content" tabIndex="-1">
+        <Hero lang={lang} />
+        <Divisions lang={lang} />
+        <About lang={lang} />
+        <Contact lang={lang} />
       </main>
-      <SiteFooter />
+      <SiteFooter lang={lang} />
     </div>
   );
 }

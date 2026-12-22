@@ -1,13 +1,69 @@
-const Contact = () => (
-  <section className="sect contact" id="contact">
-    <p className="eyebrow rv">選擇下一步</p>
-    <h2 className="rv">想先試用，或由總經銷協助導入？</h2>
-    <div className="contact-options rv">
-      <div><h3>自行試用</h3><p>了解平台功能與安裝方式，或先閱讀 OS 的技術試用前提。</p><a href="https://duduclaw.dudustudio.monster/" target="_blank" rel="noopener noreferrer">DuDuClaw 產品站 ↗</a><a href="https://os.duduclaw.dudustudio.monster/" target="_blank" rel="noopener noreferrer">DuDuClaw OS 產品站 ↗</a></div>
-      <div><h3>DuDuClaw 企業導入</h3><p>商業授權、報價、建置與教育訓練，請洽台灣正式總經銷。</p><a href="https://www.futurecorp.tw/" target="_blank" rel="noopener noreferrer">聯絡 Future Corp ↗</a></div>
-      <div><h3>原廠聯絡</h3><p>Vettalon 企業版與商業授權、產品問題、開源貢獻或一般公司聯絡，可直接與 Dudu Technology Ltd. 聯繫；DuDuClaw 的商業授權與企業導入請洽總經銷。</p><a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a><a href="https://github.com/zhixuli0406/DuDuClaw/issues" target="_blank" rel="noopener noreferrer">回報產品問題 ↗</a></div>
-    </div>
-  </section>
-);
+import { ArrowUpRight } from 'lucide-react';
+import ecosystem from '../data/ecosystem.json';
+import { companyCopy } from '../data/companyContent';
+
+const Contact = ({ lang = 'zh-TW' }) => {
+  const copy = companyCopy[lang].contact;
+  const { legalEntity } = ecosystem;
+  const address = lang === 'en' ? legalEntity.addressEn : legalEntity.addressZh;
+
+  return (
+    <section className="sect" id="contact">
+      <p className="eyebrow">{copy.eyebrow}</p>
+      <h2>{copy.heading}</h2>
+      <p className="sect__lead">{copy.lead}</p>
+
+      <div className="contact-cards">
+        <article className="contact-card rv">
+          <h3>{copy.vendor.title}</h3>
+          <p>{copy.vendor.desc}</p>
+          <dl className="contact-dl">
+            <div>
+              <dt>{copy.vendor.emailLabel}</dt>
+              <dd>
+                <a href={`mailto:${legalEntity.legalEmail}`}>{legalEntity.legalEmail}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.vendor.phoneLabel}</dt>
+              <dd>
+                <a href={`tel:${legalEntity.companyPhone.replace(/-/g, '')}`} className="mono">
+                  {legalEntity.companyPhoneDisplay}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.vendor.githubLabel}</dt>
+              <dd>
+                <a href={legalEntity.githubUrl} target="_blank" rel="noopener noreferrer">
+                  github.com/zhixuli0406 <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>{copy.vendor.addressLabel}</dt>
+              <dd>{address}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article className="contact-card contact-card--reseller rv">
+          <h3>{copy.reseller.title}</h3>
+          <p>{copy.reseller.desc}</p>
+          <div className="contact-card__cta">
+            <a
+              className="btn btn--primary"
+              href={copy.reseller.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {copy.reseller.cta} <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+};
 
 export default Contact;

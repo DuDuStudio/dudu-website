@@ -4,96 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>隱私權政策 | Dudu Technology Ltd.</title>
-  <meta name="description" content="嘟嘟數位科技有限公司隱私權政策，說明我們如何收集、使用及保護您的個人資料。">
+  <meta name="description" content="嘟嘟數位科技有限公司（Dudu Technology Ltd.）官方網站隱私權政策，說明無 Cookie 流量統計、聯絡資料處理與各產品專屬隱私文件入口。">
+  <link rel="canonical" href="https://www.dudustudio.monster/privacy.html" />
   <link rel="icon" href="/favicon.ico?v=c1-color-20261016" sizes="any">
   <link rel="icon" href="/favicon-32.png?v=c1-color-20261016" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-48.png?v=c1-color-20261016" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=c1-color-20261016">
   <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1E33" media="(prefers-color-scheme: dark)">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/UncutSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script defer data-domain="www.dudustudio.monster" src="https://plausible.io/js/script.js"></script>
   <style>
+    @font-face {
+      font-family: "Uncut Sans";
+      src: url("/fonts/UncutSans-Variable.woff2") format("woff2");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
       color-scheme: light;
-      --navy: #102B48; --silver: #7F858C; --amber: #CC8B2D; --cream: #F5F4F0; --white: #FFFFFF;
+      --navy: #102B48; --silver: #7F858C; --teal: #0C7580; --cream: #F5F4F0; --white: #FFFFFF;
       --bg: var(--cream); --surface: var(--white); --text: var(--navy); --text-muted: #5B6470;
-      --rule: #D4D7D8; --accent: var(--silver); --accent-text: #5B6470;
-      --link: var(--navy);
-      --font-sans: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --rule: #D4D7D8; --accent: var(--silver); --link: var(--navy);
+      --font-sans: "Uncut Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
       --gutter: 24px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         color-scheme: dark;
         --bg: #0B1E33; --surface: #102B48; --text: #F5F4F0; --text-muted: #B7BDC4;
-        --rule: #24405F; --accent-text: #B7BDC4; --link: var(--cream);
+        --rule: #24405F; --link: var(--cream);
       }
     }
     @media (max-width: 480px) { :root { --gutter: 16px; } }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: var(--font-sans); font-size: 17px; line-height: 1.75;
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.75;
       color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
     }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
     .skip-link { position: absolute; left: 16px; top: -80px; z-index: 20; padding: 8px 12px; background: var(--surface); }
     .skip-link:focus { top: 8px; }
-    main { scroll-margin-top: 80px; }
     .wrap { width: 100%; max-width: calc(1120px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
-
     .header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); }
     .header-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
     .logo-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); min-width: 0; }
     .logo-link .brand-mark { width: 32px; height: 32px; flex-shrink: 0; display: block; }
     .brand-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .logo-text { display: grid; line-height: 1.2; }
-    .logo-text b { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
-    .logo-text span { font-size: 12px; color: var(--text-muted); letter-spacing: .04em; }
+    .logo-text b { font-weight: 600; font-size: 16px; }
+    .logo-text span { font-size: 12px; color: var(--text-muted); }
     .back-link {
       flex-shrink: 0; display: inline-flex; align-items: center; min-height: 40px;
-      color: var(--text); text-decoration: none; font-size: 15px; font-weight: 600;
+      color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600;
       padding: 8px 14px; border: 1px solid var(--rule); border-radius: 8px;
-      transition: border-color .15s ease-out;
     }
     .back-link:hover { border-color: var(--text); }
-
-    .hero { padding: 72px 0 40px; }
+    .hero { padding: 64px 0 36px; }
     .hero .wrap { max-width: calc(800px + 2 * var(--gutter)); }
     .hero .wrap > div { border-left: 4px solid var(--accent); padding-left: 24px; }
-    .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--text-muted); }
-    .hero h1 { margin-top: 12px; font-size: 40px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
-
-    .container { max-width: calc(800px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 96px; }
-    .content { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 48px; }
-    .update-date { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
-    h2 { font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; margin: 48px 0 16px; padding-top: 24px; border-top: 1px solid var(--rule); }
-    h2:first-of-type { margin-top: 32px; }
-    h3 { font-size: 20px; font-weight: 600; line-height: 1.15; margin: 28px 0 12px; }
-    p { margin-bottom: 16px; }
-    ul, ol { margin: 16px 0; padding-left: 24px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .hero h1 { margin-top: 10px; font-size: 36px; font-weight: 600; line-height: 1.15; }
+    .container { max-width: calc(800px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 88px; }
+    .content { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 44px; }
+    .update-date { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+    h2 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 40px 0 14px; padding-top: 22px; border-top: 1px solid var(--rule); }
+    h2:first-of-type { margin-top: 24px; }
+    p { margin-bottom: 14px; }
+    ul { margin: 12px 0 16px; padding-left: 22px; }
     li { margin-bottom: 8px; }
     strong { font-weight: 600; }
-    a { color: var(--link); text-decoration-color: var(--accent); text-underline-offset: .25em; }
-
-    .highlight-box, .warning-box {
-      border: 1px solid var(--rule); border-left: 4px solid var(--accent);
-      padding: 16px 20px; margin: 24px 0; border-radius: 8px;
+    a { color: var(--link); text-decoration-color: var(--teal); text-underline-offset: .25em; }
+    .highlight-box {
+      border: 1px solid var(--rule); border-left: 4px solid var(--teal);
+      padding: 16px 20px; margin: 22px 0; border-radius: 8px;
     }
-    .warning-box { border-left-color: var(--text); }
-    .highlight-box ul, .warning-box ul { margin-bottom: 0; }
-
-    .contact-info { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 40px; }
-    .contact-info h3 { margin-top: 0; }
-
-    .table-scroll { overflow-x: auto; margin: 16px 0; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border-bottom: 1px solid var(--rule); padding: 12px 16px 12px 0; text-align: left; }
-    th { font-weight: 600; }
-
+    .contact-info { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 36px; }
     .footer { border-top: 1px solid var(--rule); color: var(--text-muted); font-size: 14px; }
     .footer .wrap { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 24px; padding-block: 40px; }
     .footer-co { display: flex; gap: 16px; align-items: flex-start; }
@@ -102,20 +90,14 @@
     .footer-co b { color: var(--text); font-weight: 600; font-size: 16px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
     .footer a { color: var(--text-muted); text-decoration: none; }
-    .footer a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); }
+    .footer a:hover { color: var(--text); text-decoration: underline; }
     .footer .copy { width: 100%; border-top: 1px solid var(--rule); padding-top: 20px; margin: 0; font-size: 13px; }
-
     @media (max-width: 760px) {
-      body { font-size: 16px; }
-      .hero { padding: 48px 0 32px; }
+      .hero { padding: 44px 0 28px; }
       .hero .wrap > div { padding-left: 16px; }
-      .hero h1 { font-size: 30px; }
-      .container { padding-bottom: 56px; }
+      .hero h1 { font-size: 28px; }
       .content { padding: 24px 20px; }
-      h2 { font-size: 24px; margin-top: 40px; }
-      h3 { font-size: 18px; }
       .logo-text span { display: none; }
-      table { font-size: 15px; }
     }
   </style>
 </head>
@@ -132,132 +114,94 @@
   </header>
 
   <main id="main" tabindex="-1">
-  <section class="hero">
-    <div class="wrap"><div>
-      <p class="eyebrow">Privacy Policy</p>
-      <h1>隱私權政策</h1>
-    </div></div>
-  </section>
+    <section class="hero">
+      <div class="wrap"><div>
+        <p class="eyebrow">Privacy Policy</p>
+        <h1>隱私權政策</h1>
+      </div></div>
+    </section>
 
-  <div class="container">
-    <article class="content">
-      <p class="update-date">最後更新日期：2026 年 1 月 26 日</p>
-      
-      <p>嘟嘟數位科技有限公司（以下簡稱「本公司」）非常重視您的隱私權。本隱私權政策說明當您使用我們的網站及服務時，我們如何收集、使用、揭露及保護您的個人資料。</p>
+    <div class="container">
+      <article class="content">
+        <p class="update-date">最後更新日期：2026 年 12 月 22 日</p>
 
-      <h2>一、資料收集</h2>
-      
-      <h3>1.1 我們收集的資料類型</h3>
-      <p>當您使用本公司的服務時，我們可能會收集以下類型的資料：</p>
-      <ul>
-        <li><strong>個人識別資訊</strong>：姓名、電子郵件地址、電話號碼、公司名稱</li>
-        <li><strong>帳戶資訊</strong>：當您使用 Google 登入時，我們會取得您的 Google 帳戶基本資訊（姓名、電子郵件、個人頭像）</li>
-        <li><strong>使用資料</strong>：瀏覽記錄、點擊行為、裝置資訊、IP 位址</li>
-        <li><strong>技術資料</strong>：瀏覽器類型、作業系統、螢幕解析度</li>
-      </ul>
+        <p>本隱私權政策適用於嘟嘟數位科技有限公司（英文名稱：Dudu Technology Ltd.，統一編號：94139082，以下稱「本公司」）所營運之公司官方網站（<code>www.dudustudio.monster</code>）。我們依中華民國《個人資料保護法》第 8 條規定，向您說明網站資料蒐集與處理方式。</p>
 
-      <h3>1.2 資料收集方式</h3>
-      <ul>
-        <li>您主動提供（如填寫聯絡表單、註冊帳戶）</li>
-        <li>自動收集（透過 Cookies 及類似技術）</li>
-        <li>第三方服務（如 Google Analytics、Google OAuth）</li>
-      </ul>
+        <div class="highlight-box">
+          <strong>無 Cookie 網站統計聲明：</strong>本官方網站不載入 Google Analytics，亦不使用廣告追蹤 Cookie。我們採用無 Cookie 之 <strong>Plausible Analytics</strong>（由歐盟處理者 Plausible Insights OÜ 營運）進行匿名彙總流量統計，不進行跨站追蹤，亦不建立個人識別檔案。
+        </div>
 
-      <h2>二、資料使用</h2>
-      <p>我們收集的資料將用於以下目的：</p>
-      <ul>
-        <li>提供、維護及改善我們的服務</li>
-        <li>處理您的詢問及服務請求</li>
-        <li>發送服務相關通知及更新資訊</li>
-        <li>分析使用模式以優化使用者體驗</li>
-        <li>防止詐欺及確保服務安全</li>
-        <li>遵守法律義務</li>
-      </ul>
+        <h2>一、蒐集機關與各產品專屬政策分流</h2>
+        <ul>
+          <li><strong>蒐集機關</strong>：嘟嘟數位科技有限公司（Dudu Technology Ltd.），統一編號 94139082，登記地址：806002 高雄市前鎮區一心二路42號3樓。</li>
+          <li><strong>DuDuClaw Google 資料隱私</strong>：有關 DuDuClaw 連接 Google Workspace／Google API 授權資料之處理方式，請參閱專屬 <a href="/duduclaw/privacy/">DuDuClaw 隱私權政策</a>。</li>
+          <li><strong>Vettalon 資安工具</strong>：請參閱 <a href="https://vettalon.dudustudio.monster/" target="_blank" rel="noopener noreferrer">Vettalon 官方網站</a> 所載之隱私權與授權條款。</li>
+          <li><strong>Gigra 音訊創作軟體與候補名單</strong>：請參閱專屬 <a href="/gigra/privacy/">Gigra 隱私權政策</a>。</li>
+        </ul>
 
-      <div class="highlight-box">
-        <strong>重要聲明：</strong>我們的 AI 甘特圖生成器和 AI 專案看板不會儲存您的專案內容。所有專案資料僅在您的瀏覽器中處理，不會上傳至我們的伺服器。
-      </div>
+        <h2>二、蒐集目的與個人資料類別</h2>
+        <p>本官方網站本身不提供會員註冊或線上刷卡結帳功能。我們僅於下列情形處理相關資料：</p>
+        <ul>
+          <li><strong>匿名網站流量統計</strong>：透過無 Cookie Plausible Analytics 統計頁面瀏覽量、來源網域、裝置類型與國家／地區彙總資訊，用於改善網站內容與可讀性。Plausible 不儲存 Cookie 或本機追蹤識別碼，亦不跨站追蹤個別訪客。</li>
+          <li><strong>商務、技術或法務聯絡</strong>：當您主動寄送電子郵件至 <code>info@dudustudio.monster</code> 或致電聯繫時，我們會依您的來信或洽詢內容處理您的姓名、聯絡方式、公司資訊與詢問內容，目的為回覆詢問、產品技術交流、合作評估與法務聯繫。</li>
+          <li><strong>基礎設施連線紀錄</strong>：為維持網站穩定與防禦異常流量，主機與網路基礎設施可能於短期內記錄標準 HTTP 連線日誌（如 IP 位址、存取時間與狀態碼）。</li>
+        </ul>
 
-      <h2>三、Cookies 使用</h2>
-      <p>本網站使用 Cookies 及類似技術來：</p>
-      <ul>
-        <li>記住您的偏好設定</li>
-        <li>分析網站流量及使用情況（透過 Google Analytics）</li>
-        <li>提供個人化的使用體驗</li>
-      </ul>
-      <p>您可以透過瀏覽器設定來管理或停用 Cookies。但請注意，停用 Cookies 可能會影響部分功能的正常運作。</p>
+        <h2>三、利用期間、地區、對象及方式</h2>
+        <ul>
+          <li><strong>利用期間</strong>：於蒐集目的存續期間、回覆聯繫所需期間，或依法令規定應保存之期限內。</li>
+          <li><strong>利用地區</strong>：中華民國（台灣）及為維持網站服務與匿名統計所必要之服務供應商所在地（包含歐盟地區之 Plausible Analytics 處理節點）。</li>
+          <li><strong>利用對象</strong>：本公司及受託提供網站託管、電子郵件與無 Cookie 統計服務之必要基礎設施供應商。我們不會出售您的個人資料，亦不提供予第三方廣告商。</li>
+          <li><strong>利用方式</strong>：以自動化機器或非自動化方式，於上述特定目的範圍內處理與利用。</li>
+        </ul>
 
-      <h2>四、資料分享</h2>
-      <p>我們不會將您的個人資料出售給第三方。我們僅在以下情況下分享您的資料：</p>
-      <ul>
-        <li><strong>服務供應商</strong>：協助我們營運服務的合作夥伴（如雲端服務、金流服務），均受保密協議約束</li>
-        <li><strong>法律要求</strong>：當法律要求或為保護本公司權益時</li>
-        <li><strong>業務轉讓</strong>：若發生合併、收購或資產出售，您的資料可能會轉移給新所有者</li>
-      </ul>
+        <h2>四、字型與外部連結說明</h2>
+        <p>本網站字型採本地自託管方式提供，不向外部字型 CDN 傳送訪客連線請求。本網站包含導向本公司其他產品子站、GitHub 或授權總經銷未來企業股份有限公司（Future Corp）網站之外部連結；離開本網站後，請參閱各該網站之隱私權政策。</p>
 
-      <h2>五、資料安全</h2>
-      <p>我們採取適當的技術和組織措施來保護您的個人資料，包括：</p>
-      <ul>
-        <li>使用 HTTPS 加密傳輸</li>
-        <li>實施存取控制機制</li>
-        <li>定期安全性評估</li>
-        <li>員工資料保護培訓</li>
-      </ul>
-      <p>然而，網際網路傳輸無法保證 100% 安全。我們會盡最大努力保護您的資料，但無法保證絕對安全。</p>
+        <h2>五、當事人權利與不提供之影響</h2>
+        <p>依中華民國《個人資料保護法》第 3 條，就您主動提供予本公司之個人資料，您得透過電子郵件向本公司行使下列權利：</p>
+        <ul>
+          <li>查詢或請求閱覽；</li>
+          <li>請求製給複製本；</li>
+          <li>請求補充或更正；</li>
+          <li>請求停止蒐集、處理或利用；</li>
+          <li>請求刪除。</li>
+        </ul>
+        <p>您可自由決定是否主動聯繫並提供個人資料；若您選擇不提供必要聯絡方式，本公司可能無法回覆您的技術或商務洽詢，但不影響您瀏覽本網站公開資訊。</p>
 
-      <h2>六、資料保留</h2>
-      <p>我們僅在達成收集目的所需的期間內保留您的個人資料，或依法律要求的期限保留。當資料不再需要時，我們會安全地刪除或匿名化處理。</p>
+        <h2>六、資料安全與政策修訂</h2>
+        <p>本網站全程採 HTTPS 加密傳輸，並對聯絡資料實施存取控管。本政策得因應法令或服務調整修訂，修訂後將公告於本頁並更新日期。</p>
 
-      <h2>七、您的權利</h2>
-      <p>根據適用的資料保護法規，您可能擁有以下權利：</p>
-      <ul>
-        <li><strong>查閱權</strong>：要求查閱我們持有的您的個人資料</li>
-        <li><strong>更正權</strong>：要求更正不正確或不完整的資料</li>
-        <li><strong>刪除權</strong>：要求刪除您的個人資料</li>
-        <li><strong>限制處理權</strong>：要求限制我們處理您資料的方式</li>
-        <li><strong>資料可攜權</strong>：要求以結構化格式取得您的資料</li>
-        <li><strong>反對權</strong>：反對我們處理您的資料</li>
-      </ul>
-      <p>如需行使上述權利，請透過下方聯絡方式與我們聯繫。</p>
-
-      <h2>八、第三方連結</h2>
-      <p>本網站可能包含連結至第三方網站的連結。我們對這些網站的隱私權政策或內容不負責任。建議您在提供任何個人資料前，先閱讀該網站的隱私權政策。</p>
-
-      <h2>九、兒童隱私</h2>
-      <p>我們的服務不針對 16 歲以下的兒童。我們不會故意收集兒童的個人資料。如果您發現我們可能收集了兒童的資料，請立即與我們聯繫。</p>
-
-      <h2>十、政策變更</h2>
-      <p>我們可能會不定期更新本隱私權政策。任何變更將在本頁面公布，並更新「最後更新日期」。重大變更時，我們會透過電子郵件或網站公告通知您。</p>
-
-      <div class="contact-info">
-        <h3>聯絡我們</h3>
-        <p>如果您對本隱私權政策有任何疑問，請透過以下方式聯繫我們：</p>
-        <p>
-          <strong>嘟嘟數位科技有限公司</strong><br>
-          電子郵件：<a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a><br>
-          電話：<a href="tel:0971753062">0971-753-062</a><br>
-          服務時間：週一至週五 09:00 - 18:00
-        </p>
-      </div>
-    </article>
-  </div>
+        <div class="contact-info">
+          <p><strong>聯絡我們</strong></p>
+          <p>
+            嘟嘟數位科技有限公司（Dudu Technology Ltd.）<br>
+            統一編號：94139082<br>
+            登記地址：806002 高雄市前鎮區一心二路42號3樓<br>
+            電子郵件：<a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a><br>
+            電話：<a href="tel:+886971753062">0971-753-062</a>
+          </p>
+        </div>
+      </article>
+    </div>
   </main>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer-co">
         <picture class="brand-mark"><img src="/brand/company-mark.png" alt="" width="36" height="36"></picture>
-        <p><b>Dudu Technology Ltd.</b><span>嘟嘟數位科技有限公司 · 統編 94139082</span></p>
+        <p><b>Dudu Technology Ltd.</b><span>嘟嘟數位科技有限公司 · 統一編號 94139082</span><span>806002 高雄市前鎮區一心二路42號3樓</span></p>
       </div>
       <p class="footer-links">
         <a href="/">首頁</a>
-        <a href="https://duduclaw.dudustudio.monster/">DuDuClaw</a>
         <a href="https://vettalon.dudustudio.monster/">Vettalon</a>
-        <a href="https://github.com/zhixuli0406">GitHub</a>
+        <a href="https://duduclaw.dudustudio.monster/">DuDuClaw</a>
+        <a href="/gigra/">Gigra</a>
         <a href="/privacy.html">隱私權政策</a>
         <a href="/terms.html">服務條款</a>
+        <a href="/duduclaw/privacy/">DuDuClaw 隱私權政策</a>
       </p>
-      <p class="copy">© 2026 Dudu Technology Ltd. · 嘟嘟數位科技有限公司 版權所有</p>
+      <p class="copy">© 2026 嘟嘟數位科技有限公司（Dudu Technology Ltd.）· 統一編號 94139082 · 保留所有權利。</p>
     </div>
   </footer>
 </body>

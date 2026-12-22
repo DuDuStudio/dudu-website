@@ -8,10 +8,15 @@
 <link rel="icon" href="/favicon.ico?v=c1-color-20261016" sizes="any">
   <link rel="icon" href="/favicon-32.png?v=c1-color-20261016" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-48.png?v=c1-color-20261016" type="image/png" sizes="48x48">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/UncutSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face {
+    font-family: "Uncut Sans";
+    src: url("/fonts/UncutSans-Variable.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+    font-display: swap;
+  }
   /* C1 tokens; DuDuClaw accent (amber) for this product policy page */
   :root { color-scheme: light; --bg: #F5F4F0; --text: #102B48; --muted: #5B6470; --rule: #D4D7D8;
           --accent: #CC8B2D; --accent-text: #8A5A10; }
@@ -20,7 +25,7 @@
             --accent-text: #E0A54F; }
   }
   * { box-sizing: border-box; }
-  body { font-family: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  body { font-family: "Uncut Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
          max-width: calc(760px + 48px); margin: 0 auto; padding: 56px 24px 96px;
          font-size: 17px; line-height: 1.75; color: var(--text); background: var(--bg);
          -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }

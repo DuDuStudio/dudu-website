@@ -1,30 +1,36 @@
 # 嘟嘟數位科技有限公司（Dudu Technology Ltd.）
 
-> 台灣 AI 軟體原廠，開發兩條產品線：DuDuClaw 本地端 AI 員工平台，與 Vettalon 多模型資安稽核器。
+> 台灣獨立軟體與 AI 系統研發原廠，專注於離線優先資安工具、原生 AI 系統、專業音訊軟體與原創互動作品。
 
-官網: https://www.dudustudio.monster/
-聯絡: info@dudustudio.monster
-統一編號: 94139082
+- 官網: https://www.dudustudio.monster/ （英文: https://www.dudustudio.monster/en/）
+- 聯絡信箱: info@dudustudio.monster
+- 商務電話: 0971-753-062
+- 統一編號: 94139082
+- 登記地址: 806002 高雄市前鎮區一心二路42號3樓
+- GitHub: https://github.com/zhixuli0406
 
-## 產品線
+## 三大事業線
 
-### DuDuClaw — 本地端 AI 員工平台
-把 AI 變成有職務與權限的員工，從自己的 macOS／Linux／Windows 電腦開始，透過 LINE／Telegram／Slack 等通道交辦與回報，依設定接 MCP 工具與 Odoo 等系統，並有審批與稽核。Apache 2.0 開源核心。
-- 產品: https://duduclaw.dudustudio.monster/
-- 原始碼: https://github.com/zhixuli0406/DuDuClaw
+### 一、AI 系統與資安工具
+- **Vettalon**: 100% 離線 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核。
+  - Open Source (Apache-2.0): `scan` / `hunt` / `toolchain audit`
+  - Commercial Pro: Desktop / Enterprise Report（由本公司直接提供）
+  - 官網: https://vettalon.dudustudio.monster/
+  - 原始碼: https://github.com/zhixuli0406/vettalon
+- **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（Apache-2.0 開源核心）與 pre-GA Yocto Linux 專機映像（具 QEMU 開機驗證，真機尚未驗證）。
+  - 原廠產品與文件: https://duduclaw.dudustudio.monster/ 、 https://os.duduclaw.dudustudio.monster/
+  - 台灣企業商業授權與導入（總經銷 Future Corp 未來企業股份有限公司）: https://www.futurecorp.tw/
+  - Google 資料隱私政策: https://www.dudustudio.monster/duduclaw/privacy/
 
-### DuDuClaw OS — 整合平台的 x86-64 Linux 作業系統
-Yocto 映像整合桌面、DuDuClaw 平台、唯讀根目錄與 A/B 更新回退。pre-GA、技術試用：已有 QEMU 開機驗證，真機尚未驗證。
-- 產品: https://os.duduclaw.dudustudio.monster/
+### 二、創意科技與互動娛樂
+- **Gigra**: AI 與人類協作的 Mac 原生 DAW（僅支援 Apple silicon Mac、macOS 15+；64 軌編曲實測約 315 MB，200 軌混音約 373 MB）。目前為 0.4 封閉私測階段，預計 2027-03 開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490 / US$99.99）。內含開發中之 ToneLab 可拆分 AI 音色引擎（Tech Preview）。
+  - 預熱頁: https://www.dudustudio.monster/gigra/ （英文: https://www.dudustudio.monster/en/gigra/）
+  - 專屬法務頁: /gigra/privacy/ 、 /gigra/terms/ 、 /gigra/refund/
+- **港暮工作室（Harbor Dusk Games (In Development)）**: 旗下原創 3D 動作冒險《打狗城隍錄》開發中（寫實風格化台灣高雄旗津老街 × 異界侵蝕世界觀）。
 
-### Vettalon — 多模型對抗式程式碼資安稽核
-讓不同家族的 AI 模型分頭找洞、再交叉覆核彼此的發現，壓低誤報。預設 quick 模式在使用者機器上執行開源掃描器，不經本廠；deep 模式接雲端模型時，程式碼會送到所選模型廠商，全部改用本機 Ollama 才完全留在本機。開源核心可塞進 CI；企業版加上桌面 App、企業報告與供應鏈獵捕。Apache 2.0 開源核心。
-- 產品: https://vettalon.dudustudio.monster/
-- 原始碼: https://github.com/zhixuli0406/vettalon
+### 三、企業系統與 AI 工程研發諮詢（台灣）
+- 面向台灣企業提供高可靠性內部系統架構設計與 AI 工作流工程整合諮詢，專案依個案書面合約約定範圍與智財權歸屬。
 
-## 商業關係
-- DuDuClaw 的企業商業授權、導入與支援由正式總經銷 Future Corp（未來企業股份有限公司，futurecorp.tw）提供。
-- Vettalon 的企業版與商業授權由 Dudu Technology Ltd. 直接提供。
-
-## 內容原則
-原廠研發與總經銷導入分開；對未完成驗證的項目（如 DuDuClaw OS 真機、示意流程）誠實標註，不誇大。
+## 隱私與法務原則
+- 網站採無 Cookie Plausible Analytics，不載入 GA4 或外部字型 CDN。
+- 準據法為中華民國法律，第一審管轄法院為臺灣高雄地方法院（保留《消費者保護法》第 47 條等法定管轄但書）。

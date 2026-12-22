@@ -4,96 +4,84 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>服務條款 | Dudu Technology Ltd.</title>
-  <meta name="description" content="嘟嘟數位科技有限公司服務條款，規範您使用我們服務的相關權利與義務。">
+  <meta name="description" content="嘟嘟數位科技有限公司（Dudu Technology Ltd.）官方網站服務條款，說明網站使用規範、產品授權與總經銷分工及管轄法院約定。">
+  <link rel="canonical" href="https://www.dudustudio.monster/terms.html" />
   <link rel="icon" href="/favicon.ico?v=c1-color-20261016" sizes="any">
   <link rel="icon" href="/favicon-32.png?v=c1-color-20261016" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon-48.png?v=c1-color-20261016" type="image/png" sizes="48x48">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=c1-color-20261016">
   <meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1E33" media="(prefers-color-scheme: dark)">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/UncutSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script defer data-domain="www.dudustudio.monster" src="https://plausible.io/js/script.js"></script>
   <style>
+    @font-face {
+      font-family: "Uncut Sans";
+      src: url("/fonts/UncutSans-Variable.woff2") format("woff2");
+      font-weight: 300 700;
+      font-style: normal;
+      font-display: swap;
+    }
     :root {
       color-scheme: light;
-      --navy: #102B48; --silver: #7F858C; --amber: #CC8B2D; --cream: #F5F4F0; --white: #FFFFFF;
+      --navy: #102B48; --silver: #7F858C; --teal: #0C7580; --cream: #F5F4F0; --white: #FFFFFF;
       --bg: var(--cream); --surface: var(--white); --text: var(--navy); --text-muted: #5B6470;
-      --rule: #D4D7D8; --accent: var(--silver); --accent-text: #5B6470;
-      --link: var(--navy);
-      --font-sans: "Avenir Next", "Nunito Sans", system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --rule: #D4D7D8; --accent: var(--silver); --link: var(--navy);
+      --font-sans: "Uncut Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
       --gutter: 24px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         color-scheme: dark;
         --bg: #0B1E33; --surface: #102B48; --text: #F5F4F0; --text-muted: #B7BDC4;
-        --rule: #24405F; --accent-text: #B7BDC4; --link: var(--cream);
+        --rule: #24405F; --link: var(--cream);
       }
     }
     @media (max-width: 480px) { :root { --gutter: 16px; } }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      font-family: var(--font-sans); font-size: 17px; line-height: 1.75;
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.75;
       color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased;
     }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
     .skip-link { position: absolute; left: 16px; top: -80px; z-index: 20; padding: 8px 12px; background: var(--surface); }
     .skip-link:focus { top: 8px; }
-    main { scroll-margin-top: 80px; }
     .wrap { width: 100%; max-width: calc(1120px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter); }
-
     .header { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--rule); }
     .header-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; }
     .logo-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); min-width: 0; }
     .logo-link .brand-mark { width: 32px; height: 32px; flex-shrink: 0; display: block; }
     .brand-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
     .logo-text { display: grid; line-height: 1.2; }
-    .logo-text b { font-weight: 600; font-size: 16px; letter-spacing: -0.01em; }
-    .logo-text span { font-size: 12px; color: var(--text-muted); letter-spacing: .04em; }
+    .logo-text b { font-weight: 600; font-size: 16px; }
+    .logo-text span { font-size: 12px; color: var(--text-muted); }
     .back-link {
       flex-shrink: 0; display: inline-flex; align-items: center; min-height: 40px;
-      color: var(--text); text-decoration: none; font-size: 15px; font-weight: 600;
+      color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600;
       padding: 8px 14px; border: 1px solid var(--rule); border-radius: 8px;
-      transition: border-color .15s ease-out;
     }
     .back-link:hover { border-color: var(--text); }
-
-    .hero { padding: 72px 0 40px; }
+    .hero { padding: 64px 0 36px; }
     .hero .wrap { max-width: calc(800px + 2 * var(--gutter)); }
     .hero .wrap > div { border-left: 4px solid var(--accent); padding-left: 24px; }
-    .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--text-muted); }
-    .hero h1 { margin-top: 12px; font-size: 40px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
-
-    .container { max-width: calc(800px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 96px; }
-    .content { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 48px; }
-    .update-date { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
-    h2 { font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; margin: 48px 0 16px; padding-top: 24px; border-top: 1px solid var(--rule); }
-    h2:first-of-type { margin-top: 32px; }
-    h3 { font-size: 20px; font-weight: 600; line-height: 1.15; margin: 28px 0 12px; }
-    p { margin-bottom: 16px; }
-    ul, ol { margin: 16px 0; padding-left: 24px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .hero h1 { margin-top: 10px; font-size: 36px; font-weight: 600; line-height: 1.15; }
+    .container { max-width: calc(800px + 2 * var(--gutter)); margin: 0 auto; padding: 0 var(--gutter) 88px; }
+    .content { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 44px; }
+    .update-date { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+    h2 { font-size: 24px; font-weight: 600; line-height: 1.25; margin: 40px 0 14px; padding-top: 22px; border-top: 1px solid var(--rule); }
+    h2:first-of-type { margin-top: 24px; }
+    p { margin-bottom: 14px; }
+    ul { margin: 12px 0 16px; padding-left: 22px; }
     li { margin-bottom: 8px; }
     strong { font-weight: 600; }
-    a { color: var(--link); text-decoration-color: var(--accent); text-underline-offset: .25em; }
-
-    .highlight-box, .warning-box {
-      border: 1px solid var(--rule); border-left: 4px solid var(--accent);
-      padding: 16px 20px; margin: 24px 0; border-radius: 8px;
+    a { color: var(--link); text-decoration-color: var(--teal); text-underline-offset: .25em; }
+    .highlight-box {
+      border: 1px solid var(--rule); border-left: 4px solid var(--teal);
+      padding: 16px 20px; margin: 22px 0; border-radius: 8px;
     }
-    .warning-box { border-left-color: var(--text); }
-    .highlight-box ul, .warning-box ul { margin-bottom: 0; }
-
-    .contact-info { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 40px; }
-    .contact-info h3 { margin-top: 0; }
-
-    .table-scroll { overflow-x: auto; margin: 16px 0; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { border-bottom: 1px solid var(--rule); padding: 12px 16px 12px 0; text-align: left; }
-    th { font-weight: 600; }
-
+    .contact-info { border-top: 1px solid var(--rule); padding-top: 24px; margin-top: 36px; }
     .footer { border-top: 1px solid var(--rule); color: var(--text-muted); font-size: 14px; }
     .footer .wrap { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 24px; padding-block: 40px; }
     .footer-co { display: flex; gap: 16px; align-items: flex-start; }
@@ -102,20 +90,14 @@
     .footer-co b { color: var(--text); font-weight: 600; font-size: 16px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; }
     .footer a { color: var(--text-muted); text-decoration: none; }
-    .footer a:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); }
+    .footer a:hover { color: var(--text); text-decoration: underline; }
     .footer .copy { width: 100%; border-top: 1px solid var(--rule); padding-top: 20px; margin: 0; font-size: 13px; }
-
     @media (max-width: 760px) {
-      body { font-size: 16px; }
-      .hero { padding: 48px 0 32px; }
+      .hero { padding: 44px 0 28px; }
       .hero .wrap > div { padding-left: 16px; }
-      .hero h1 { font-size: 30px; }
-      .container { padding-bottom: 56px; }
+      .hero h1 { font-size: 28px; }
       .content { padding: 24px 20px; }
-      h2 { font-size: 24px; margin-top: 40px; }
-      h3 { font-size: 18px; }
       .logo-text span { display: none; }
-      table { font-size: 15px; }
     }
   </style>
 </head>
@@ -132,203 +114,82 @@
   </header>
 
   <main id="main" tabindex="-1">
-  <section class="hero">
-    <div class="wrap"><div>
-      <p class="eyebrow">Terms of Service</p>
-      <h1>服務條款</h1>
-    </div></div>
-  </section>
+    <section class="hero">
+      <div class="wrap"><div>
+        <p class="eyebrow">Terms of Service</p>
+        <h1>服務條款</h1>
+      </div></div>
+    </section>
 
-  <div class="container">
-    <article class="content">
-      <p class="update-date">最後更新日期：2026 年 1 月 26 日</p>
-      
-      <p>歡迎使用嘟嘟數位科技有限公司（以下簡稱「本公司」）提供的服務。請仔細閱讀以下服務條款。當您使用我們的服務時，即表示您同意受本條款的約束。</p>
+    <div class="container">
+      <article class="content">
+        <p class="update-date">最後更新日期：2026 年 12 月 22 日</p>
 
-      <h2>一、服務說明</h2>
-      
-      <h3>1.1 服務範圍</h3>
-      <p>本公司提供以下服務：</p>
-      <ul>
-        <li><strong>網頁設計開發</strong>：品牌官網、電商平台、客製化網站</li>
-        <li><strong>APP 設計開發</strong>：iOS、Android 應用程式開發</li>
-        <li><strong>系統架設</strong>：雲端架構、伺服器管理</li>
-        <li><strong>SEO 優化</strong>：搜尋引擎優化服務</li>
-        <li><strong>AI 甘特圖生成器</strong>：AI 驅動的專案時程規劃工具</li>
-        <li><strong>AI 專案看板</strong>：敏捷專案管理看板工具</li>
-      </ul>
+        <p>歡迎瀏覽嘟嘟數位科技有限公司（英文名稱：Dudu Technology Ltd.，統一編號：94139082，以下稱「本公司」）官方網站（<code>www.dudustudio.monster</code>）。本條款規範您使用本官方網站資訊之相關權利義務；各別產品之授權、商業購買與退款條件，適用下列各該產品專屬條款或書面合約。</p>
 
-      <h3>1.2 服務變更</h3>
-      <p>本公司保留隨時修改、暫停或終止任何服務的權利，恕不另行通知。我們會盡力提前通知重大變更。</p>
-
-      <h2>二、帳戶註冊</h2>
-      
-      <h3>2.1 帳戶建立</h3>
-      <p>使用部分服務需要註冊帳戶。您可以透過 Google 帳戶登入。註冊時，您同意：</p>
-      <ul>
-        <li>提供真實、準確、完整的資訊</li>
-        <li>維護並及時更新您的帳戶資訊</li>
-        <li>保護您的帳戶憑證安全</li>
-        <li>對您帳戶下的所有活動負責</li>
-      </ul>
-
-      <h3>2.2 帳戶安全</h3>
-      <p>如果您發現任何未經授權使用您帳戶的情況，請立即通知我們。本公司不對因您未能保護帳戶安全而造成的損失負責。</p>
-
-      <h2>三、付費服務</h2>
-      
-      <h3>3.1 AI 甘特圖生成器計費方式</h3>
-      <div class="table-scroll"><table>
-        <tr>
-          <th>方案</th>
-          <th>張數</th>
-          <th>價格</th>
-        </tr>
-        <tr>
-          <td>單次體驗</td>
-          <td>1 張</td>
-          <td>NT$ 79</td>
-        </tr>
-        <tr>
-          <td>輕量包</td>
-          <td>5 張</td>
-          <td>NT$ 349</td>
-        </tr>
-        <tr>
-          <td>標準包</td>
-          <td>20 張</td>
-          <td>NT$ 999</td>
-        </tr>
-        <tr>
-          <td>專業包</td>
-          <td>50 張</td>
-          <td>NT$ 1,999</td>
-        </tr>
-      </table></div>
-
-      <h3>3.2 付款方式</h3>
-      <p>我們接受透過統一金流（藍新金流）提供的各種付款方式，包括信用卡、ATM 轉帳等。所有價格均以新台幣計算，並已含稅。</p>
-
-      <h3>3.3 退款政策</h3>
-      <div class="warning-box">
-        <strong>退款須知：</strong>
+        <h2>一、網站定位與產品線分流</h2>
+        <p>本網站為本公司之軟體研發母站與產品資訊入口，本身不提供線上直接收款或會員帳號系統。各產品線與合作業務之適用條款如下：</p>
         <ul>
-          <li>已使用的生成券不予退款</li>
-          <li>未使用的生成券可於購買後 7 日內申請退款</li>
-          <li>退款將扣除金流手續費後退還</li>
-          <li>申請退款請聯繫客服</li>
+          <li><strong>DuDuClaw（含 DuDuClaw-OS）</strong>：開源核心依 Apache-2.0 授權提供。台灣地區之企業商業授權、顧問導入、建置與技術支援由授權總經銷 <strong>未來企業股份有限公司（Future Corp）</strong> 承接，其商業交易、服務條件與售後條款依您與未來企業簽訂之合約為準。</li>
+          <li><strong>Vettalon</strong>：開源核心（含 <code>scan</code>、<code>hunt</code>、<code>toolchain audit</code>）依 Apache-2.0 授權提供；商業版本（Desktop／Enterprise Report）之授權、售價與服務條款以 <a href="https://vettalon.dudustudio.monster/" target="_blank" rel="noopener noreferrer">Vettalon 官方網站</a> 公告之專屬條款為準。</li>
+          <li><strong>Gigra 音訊創作軟體</strong>：目前處於封閉私測階段，尚未公開販售；適用專屬 <a href="/gigra/terms/">Gigra 服務與銷售條款</a>、<a href="/gigra/refund/">Gigra 退款政策</a> 及 <a href="/gigra/privacy/">Gigra 隱私權政策</a>。</li>
+          <li><strong>企業系統與 AI 工程研發諮詢</strong>：依雙方另行簽署之書面委託、顧問或授權合約個別約定工作範圍、費用與智慧財產權歸屬。</li>
         </ul>
-      </div>
 
-      <h2>四、使用規範</h2>
-      
-      <h3>4.1 禁止行為</h3>
-      <p>使用本服務時，您同意不會：</p>
-      <ul>
-        <li>違反任何適用的法律或法規</li>
-        <li>侵犯他人的智慧財產權或隱私權</li>
-        <li>上傳或傳播惡意軟體、病毒或有害程式碼</li>
-        <li>嘗試未經授權存取系統或其他用戶帳戶</li>
-        <li>干擾或破壞服務的正常運作</li>
-        <li>使用自動化工具大量存取或擷取資料</li>
-        <li>冒充他人或虛假陳述您與任何人的關係</li>
-        <li>發送垃圾郵件或未經請求的商業訊息</li>
-      </ul>
+        <div class="highlight-box">
+          <strong>開發中資訊聲明：</strong>網站上標示為「封閉私測中」、「pre-GA」、「技術預覽（Tech Preview）」或「開發中」之產品與功能，僅供了解研發進度與技術方向，不構成正式上市時間、規格或商轉保證。
+        </div>
 
-      <h3>4.2 內容責任</h3>
-      <p>您對使用本服務產生的所有內容負完全責任。本公司不對用戶產生的內容進行預先審查，但保留移除違反本條款內容的權利。</p>
+        <h2>二、網站使用規範</h2>
+        <p>瀏覽或使用本網站時，您同意遵守中華民國及適用地區之法令，不得為下列行為：</p>
+        <ul>
+          <li>以自動化工具進行干擾伺服器運作、惡意探測或阻斷服務之攻擊；</li>
+          <li>冒用本公司、本公司產品名稱或合作夥伴名義從事詐欺或誤導行為；</li>
+          <li>侵害本公司或第三人之著作權、商標權或其他合法權益。</li>
+        </ul>
 
-      <h2>五、智慧財產權</h2>
-      
-      <h3>5.1 本公司權利</h3>
-      <p>本服務及其原創內容、功能和設計均為本公司或其授權人的財產，受著作權、商標及其他智慧財產權法律保護。</p>
+        <h2>三、智慧財產權</h2>
+        <p>本網站之文字、視覺設計、品牌標誌與專屬軟體文件，除明確標示採開源授權（如 Apache-2.0 或 SIL OFL 1.1）之專案與字型資產外，其智慧財產權均屬本公司或合法授權人所有。未經授權不得重製、改作或作商業性挪用。</p>
 
-      <h3>5.2 用戶內容</h3>
-      <p>您保留您上傳或透過服務創建的內容的所有權利。但您授予本公司非專屬、全球性、免權利金的許可，以便我們提供和改善服務。</p>
+        <h2>四、免責聲明與責任限制</h2>
+        <p>本網站資訊係按「現況」提供，供訪客了解本公司產品與技術方向。除法律另有強制規定或因本公司故意或重大過失所致外，本公司不就第三方網站內容、網路傳輸中斷或超出合理控制範圍之損害負擔賠償責任。</p>
 
-      <h3>5.3 客製化開發專案</h3>
-      <p>針對客製化開發專案，智慧財產權歸屬將依據個別合約約定。若無特別約定，專案交付後的成品著作權歸客戶所有。</p>
+        <h2>五、條款修訂</h2>
+        <p>本公司得因應業務與法規變動修訂本條款，修訂後將公告於本頁面並更新日期。若您於修訂後繼續使用本網站，視為同意修訂後之內容。</p>
 
-      <h2>六、免責聲明</h2>
-      
-      <h3>6.1 服務提供方式</h3>
-      <p>本服務按「現狀」提供，不提供任何明示或暗示的保證，包括但不限於適銷性、特定用途適用性及不侵權的保證。</p>
+        <h2>六、準據法與管轄法院</h2>
+        <p>本條款之解釋與適用均以中華民國法律為準據法。因本條款所生之爭議，雙方同意以<strong>臺灣高雄地方法院</strong>為第一審管轄法院；但法律另有專屬管轄規定，或屬《消費者保護法》第 47 條所定消費訴訟者，不排除各該法定管轄法院之適用。</p>
 
-      <h3>6.2 AI 生成內容</h3>
-      <div class="highlight-box">
-        <strong>AI 生成內容聲明：</strong>本公司的 AI 工具所生成的內容僅供參考。AI 可能產生不準確或不適當的結果，用戶應自行驗證並對使用結果負責。
-      </div>
-
-      <h3>6.3 責任限制</h3>
-      <p>在法律允許的最大範圍內，本公司不對以下情況負責：</p>
-      <ul>
-        <li>服務中斷或無法使用造成的損失</li>
-        <li>資料遺失或損壞</li>
-        <li>因使用本服務而產生的任何間接、附帶、特殊或衍生性損害</li>
-        <li>第三方的行為或內容</li>
-      </ul>
-
-      <h2>七、賠償</h2>
-      <p>您同意就因您違反本條款、違反任何法律或侵犯第三方權利而引起的任何索賠、損失、損害、責任、成本和費用，為本公司及其員工、董事、代理人進行辯護、賠償並使其免受損害。</p>
-
-      <h2>八、終止</h2>
-      
-      <h3>8.1 用戶終止</h3>
-      <p>您可以隨時停止使用本服務或刪除您的帳戶。</p>
-
-      <h3>8.2 本公司終止</h3>
-      <p>本公司保留在以下情況下暫停或終止您帳戶的權利：</p>
-      <ul>
-        <li>違反本服務條款</li>
-        <li>從事非法或有害活動</li>
-        <li>長期未使用帳戶</li>
-        <li>本公司自行決定的其他原因</li>
-      </ul>
-
-      <h2>九、爭議解決</h2>
-      <p>本條款受中華民國法律管轄。任何因本條款引起的爭議，雙方同意以台灣高雄地方法院為第一審管轄法院。</p>
-
-      <h2>十、條款變更</h2>
-      <p>本公司保留隨時修改本條款的權利。修改後的條款將在本頁面公布，並更新「最後更新日期」。繼續使用服務即表示您接受修改後的條款。</p>
-
-      <h2>十一、其他規定</h2>
-      <ul>
-        <li><strong>完整協議</strong>：本條款構成您與本公司之間關於服務使用的完整協議</li>
-        <li><strong>可分割性</strong>：若本條款的任何部分被認定為無效，其餘部分仍然有效</li>
-        <li><strong>棄權</strong>：本公司未行使任何權利不構成對該權利的放棄</li>
-        <li><strong>轉讓</strong>：您不得轉讓本條款下的權利或義務</li>
-      </ul>
-
-      <div class="contact-info">
-        <h3>聯絡我們</h3>
-        <p>如果您對本服務條款有任何疑問，請透過以下方式聯繫我們：</p>
-        <p>
-          <strong>嘟嘟數位科技有限公司</strong><br>
-          統一編號：94139082<br>
-          電子郵件：<a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a><br>
-          電話：<a href="tel:0971753062">0971-753-062</a><br>
-          服務時間：週一至週五 09:00 - 18:00
-        </p>
-      </div>
-    </article>
-  </div>
+        <div class="contact-info">
+          <p><strong>聯絡我們</strong></p>
+          <p>
+            嘟嘟數位科技有限公司（Dudu Technology Ltd.）<br>
+            統一編號：94139082<br>
+            登記地址：806002 高雄市前鎮區一心二路42號3樓<br>
+            電子郵件：<a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a><br>
+            電話：<a href="tel:+886971753062">0971-753-062</a>
+          </p>
+        </div>
+      </article>
+    </div>
   </main>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer-co">
         <picture class="brand-mark"><img src="/brand/company-mark.png" alt="" width="36" height="36"></picture>
-        <p><b>Dudu Technology Ltd.</b><span>嘟嘟數位科技有限公司 · 統編 94139082</span></p>
+        <p><b>Dudu Technology Ltd.</b><span>嘟嘟數位科技有限公司 · 統一編號 94139082</span><span>806002 高雄市前鎮區一心二路42號3樓</span></p>
       </div>
       <p class="footer-links">
         <a href="/">首頁</a>
-        <a href="https://duduclaw.dudustudio.monster/">DuDuClaw</a>
         <a href="https://vettalon.dudustudio.monster/">Vettalon</a>
-        <a href="https://github.com/zhixuli0406">GitHub</a>
+        <a href="https://duduclaw.dudustudio.monster/">DuDuClaw</a>
+        <a href="/gigra/">Gigra</a>
         <a href="/privacy.html">隱私權政策</a>
         <a href="/terms.html">服務條款</a>
+        <a href="/duduclaw/privacy/">DuDuClaw 隱私權政策</a>
       </p>
-      <p class="copy">© 2026 Dudu Technology Ltd. · 嘟嘟數位科技有限公司 版權所有</p>
+      <p class="copy">© 2026 嘟嘟數位科技有限公司（Dudu Technology Ltd.）· 統一編號 94139082 · 保留所有權利。</p>
     </div>
   </footer>
 </body>

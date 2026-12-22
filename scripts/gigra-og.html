@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: "Uncut Sans";
+    src: url("../public/fonts/UncutSans-Variable.woff2") format("woff2");
+    font-weight: 300 700;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #161A20;
+    color: #F4F5F7;
+    font-family: "Uncut Sans", "PingFang TC", "Noto Sans TC", -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    background: #161A20;
+    padding: 72px;
+    display: grid;
+    grid-template-columns: 580px 1fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .icon {
+    width: 128px;
+    height: 128px;
+    display: block;
+    margin-left: -12px;
+  }
+  .title {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: #F4F5F7;
+  }
+  .sub-en {
+    margin-top: 22px;
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: #E8E9EC;
+  }
+  .sub-zh {
+    margin-top: 8px;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #A3A7AE;
+  }
+  .pills {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #1E232B;
+    border: 1px solid #2E343E;
+    color: #D7DBE2;
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill--accent {
+    border-color: rgba(111, 208, 193, 0.45);
+    color: #6FD0C1;
+    background: rgba(111, 208, 193, 0.08);
+  }
+  .right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .timeline {
+    background: #111214;
+    border: 1px solid #2A2C31;
+    border-radius: 16px;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+  }
+  .tl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 12px;
+    color: #7D838E;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #23252A;
+  }
+  .tl-top span:last-child {
+    color: #F5C451;
+  }
+  .lane {
+    background: #17181B;
+    border: 1px solid #26282E;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 8px;
+  }
+  .lane--ai {
+    border-color: rgba(111, 208, 193, 0.48);
+    background: #131B1C;
+  }
+  .lane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: #A3A7AE;
+  }
+  .lane--ai .lane-head {
+    color: #6FD0C1;
+  }
+  .tag-muted {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(111, 208, 193, 0.45);
+    color: #6FD0C1;
+  }
+  .wave-svg {
+    width: 100%;
+    height: 44px;
+    display: block;
+  }
+  .endorsement {
+    position: absolute;
+    right: 72px;
+    bottom: 40px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #A3A7AE;
+    letter-spacing: 0.01em;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="left">
+      <div class="brand-row">
+        <img class="icon" src="../public/gigra/icon.svg" width="128" height="128" alt="" />
+        <div class="title">Gigra</div>
+      </div>
+      <div class="sub-en">Native Mac DAW with Human-Led AI</div>
+      <div class="sub-zh">AI 與人類協作的 Mac 原生 DAW</div>
+      <div class="pills">
+        <span class="pill">macOS 15+ Apple silicon</span>
+        <span class="pill pill--accent">315 MB / 64 Tracks</span>
+        <span class="pill">One-Time Purchase</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="timeline">
+        <div class="tl-top">
+          <span>BAR 17 · 124 BPM · 4/4</span>
+          <span>07A CONSOLE</span>
+        </div>
+
+        <div class="lane">
+          <div class="lane-head"><span>01 · Lead Vocal (Original)</span><span>-6.2 dB</span></div>
+          <svg class="wave-svg" viewBox="0 0 380 44" fill="none">
+            <g fill="#5C626E">
+              <rect x="2" y="18" width="5" height="8" rx="2"/><rect x="12" y="12" width="5" height="20" rx="2"/>
+              <rect x="22" y="8" width="5" height="28" rx="2"/><rect x="32" y="14" width="5" height="16" rx="2"/>
+              <rect x="42" y="10" width="5" height="24" rx="2"/><rect x="52" y="16" width="5" height="12" rx="2"/>
+              <rect x="62" y="6" width="5" height="32" rx="2"/><rect x="72" y="11" width="5" height="22" rx="2"/>
+              <rect x="82" y="15" width="5" height="14" rx="2"/><rect x="92" y="9" width="5" height="26" rx="2"/>
+              <rect x="102" y="13" width="5" height="18" rx="2"/><rect x="112" y="7" width="5" height="30" rx="2"/>
+              <rect x="122" y="12" width="5" height="20" rx="2"/><rect x="132" y="17" width="5" height="10" rx="2"/>
+              <rect x="142" y="10" width="5" height="24" rx="2"/><rect x="152" y="14" width="5" height="16" rx="2"/>
+              <rect x="162" y="8" width="5" height="28" rx="2"/><rect x="172" y="12" width="5" height="20" rx="2"/>
+              <rect x="182" y="16" width="5" height="12" rx="2"/><rect x="192" y="9" width="5" height="26" rx="2"/>
+              <rect x="202" y="13" width="5" height="18" rx="2"/><rect x="212" y="6" width="5" height="32" rx="2"/>
+              <rect x="222" y="11" width="5" height="22" rx="2"/><rect x="232" y="15" width="5" height="14" rx="2"/>
+              <rect x="242" y="10" width="5" height="24" rx="2"/><rect x="252" y="14" width="5" height="16" rx="2"/>
+              <rect x="262" y="8" width="5" height="28" rx="2"/><rect x="272" y="13" width="5" height="18" rx="2"/>
+              <rect x="282" y="17" width="5" height="10" rx="2"/><rect x="292" y="11" width="5" height="22" rx="2"/>
+              <rect x="302" y="9" width="5" height="26" rx="2"/><rect x="312" y="14" width="5" height="16" rx="2"/>
+              <rect x="322" y="12" width="5" height="20" rx="2"/><rect x="332" y="16" width="5" height="12" rx="2"/>
+              <rect x="342" y="10" width="5" height="24" rx="2"/><rect x="352" y="15" width="5" height="14" rx="2"/>
+              <rect x="362" y="18" width="5" height="8" rx="2"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="lane lane--ai">
+          <div class="lane-head"><span>02 · AI Candidate Take</span><span class="tag-muted">MUTED · A/B READY</span></div>
+          <svg class="wave-svg" viewBox="0 0 380 44" fill="none">
+            <g fill="#6FD0C1">
+              <rect x="2" y="15" width="5" height="14" rx="2"/><rect x="12" y="9" width="5" height="26" rx="2"/>
+              <rect x="22" y="5" width="5" height="34" rx="2"/><rect x="32" y="11" width="5" height="22" rx="2"/>
+              <rect x="42" y="7" width="5" height="30" rx="2"/><rect x="52" y="12" width="5" height="20" rx="2"/>
+              <rect x="62" y="4" width="5" height="36" rx="2"/><rect x="72" y="8" width="5" height="28" rx="2"/>
+              <rect x="82" y="12" width="5" height="20" rx="2"/><rect x="92" y="6" width="5" height="32" rx="2"/>
+              <rect x="102" y="10" width="5" height="24" rx="2"/><rect x="112" y="5" width="5" height="34" rx="2"/>
+              <rect x="122" y="9" width="5" height="26" rx="2"/><rect x="132" y="14" width="5" height="16" rx="2"/>
+              <rect x="142" y="7" width="5" height="30" rx="2"/><rect x="152" y="11" width="5" height="22" rx="2"/>
+              <rect x="162" y="5" width="5" height="34" rx="2"/><rect x="172" y="9" width="5" height="26" rx="2"/>
+              <rect x="182" y="13" width="5" height="18" rx="2"/><rect x="192" y="6" width="5" height="32" rx="2"/>
+              <rect x="202" y="10" width="5" height="24" rx="2"/><rect x="212" y="4" width="5" height="36" rx="2"/>
+              <rect x="222" y="8" width="5" height="28" rx="2"/><rect x="232" y="12" width="5" height="20" rx="2"/>
+              <rect x="242" y="7" width="5" height="30" rx="2"/><rect x="252" y="11" width="5" height="22" rx="2"/>
+              <rect x="262" y="5" width="5" height="34" rx="2"/><rect x="272" y="10" width="5" height="24" rx="2"/>
+              <rect x="282" y="14" width="5" height="16" rx="2"/><rect x="292" y="8" width="5" height="28" rx="2"/>
+              <rect x="302" y="6" width="5" height="32" rx="2"/><rect x="312" y="11" width="5" height="22" rx="2"/>
+              <rect x="322" y="9" width="5" height="26" rx="2"/><rect x="332" y="13" width="5" height="18" rx="2"/>
+              <rect x="342" y="7" width="5" height="30" rx="2"/><rect x="352" y="12" width="5" height="20" rx="2"/>
+              <rect x="362" y="15" width="5" height="14" rx="2"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="lane">
+          <div class="lane-head"><span>03 · Keys &amp; Bass Bus</span><span>PRE-RENDERED</span></div>
+          <svg class="wave-svg" viewBox="0 0 380 44" fill="none">
+            <g fill="#474C56">
+              <rect x="2" y="16" width="5" height="12" rx="2"/><rect x="12" y="14" width="5" height="16" rx="2"/>
+              <rect x="22" y="12" width="5" height="20" rx="2"/><rect x="32" y="15" width="5" height="14" rx="2"/>
+              <rect x="42" y="13" width="5" height="18" rx="2"/><rect x="52" y="16" width="5" height="12" rx="2"/>
+              <rect x="62" y="11" width="5" height="22" rx="2"/><rect x="72" y="14" width="5" height="16" rx="2"/>
+              <rect x="82" y="15" width="5" height="14" rx="2"/><rect x="92" y="12" width="5" height="20" rx="2"/>
+              <rect x="102" y="14" width="5" height="16" rx="2"/><rect x="112" y="11" width="5" height="22" rx="2"/>
+              <rect x="122" y="14" width="5" height="16" rx="2"/><rect x="132" y="17" width="5" height="10" rx="2"/>
+              <rect x="142" y="13" width="5" height="18" rx="2"/><rect x="152" y="15" width="5" height="14" rx="2"/>
+              <rect x="162" y="12" width="5" height="20" rx="2"/><rect x="172" y="14" width="5" height="16" rx="2"/>
+              <rect x="182" y="16" width="5" height="12" rx="2"/><rect x="192" y="12" width="5" height="20" rx="2"/>
+              <rect x="202" y="14" width="5" height="16" rx="2"/><rect x="212" y="11" width="5" height="22" rx="2"/>
+              <rect x="222" y="13" width="5" height="18" rx="2"/><rect x="232" y="15" width="5" height="14" rx="2"/>
+              <rect x="242" y="13" width="5" height="18" rx="2"/><rect x="252" y="15" width="5" height="14" rx="2"/>
+              <rect x="262" y="12" width="5" height="20" rx="2"/><rect x="272" y="14" width="5" height="16" rx="2"/>
+              <rect x="282" y="17" width="5" height="10" rx="2"/><rect x="292" y="13" width="5" height="18" rx="2"/>
+              <rect x="302" y="12" width="5" height="20" rx="2"/><rect x="312" y="15" width="5" height="14" rx="2"/>
+              <rect x="322" y="14" width="5" height="16" rx="2"/><rect x="332" y="16" width="5" height="12" rx="2"/>
+              <rect x="342" y="13" width="5" height="18" rx="2"/><rect x="352" y="15" width="5" height="14" rx="2"/>
+              <rect x="362" y="17" width="5" height="10" rx="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="endorsement">Dudu Technology Ltd.</div>
+  </div>
+</body>
+</html>
