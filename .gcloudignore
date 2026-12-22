@@ -4,8 +4,12 @@
 # Node modules
 node_modules/
 
-# Source files (not needed for deployment)
-src/
+# Generated frontend output (the container builds from source)
+dist/
+
+# Internal operations documentation and local environment files
+docs/
+.env*
 
 # Development files
 *.log

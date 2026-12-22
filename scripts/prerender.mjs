@@ -109,16 +109,19 @@ try {
     sitemapEntries.push({ loc: meta.url, priority: path === '/' ? '1.0' : '0.9' });
   }
 
-  // 2. Prerender Gigra Pages (10 pages × 2 locales = 20 pages)
+  // 2. Prerender both Gigra locales.
   for (const lang of ['zh-TW', 'en']) {
     for (const page of gigraPages) {
       const meta = gigraMetadata(lang, page);
       const bodyHtml = renderToString(createElement(Gigra, { lang, page }));
       const htmlLang = lang === 'en' ? 'en' : 'zh-Hant';
+      const template = meta.noindex
+        ? baseTemplate.replace(/<script data-site-analytics[^>]*>[\s\S]*?<\/script>\s*/g, '')
+        : baseTemplate;
       const tags = [
         `<meta name="title" content="${escapeAttr(meta.title)}" />`,
         `<meta name="description" content="${escapeAttr(meta.description)}" />`,
-        `<meta name="robots" content="index, follow" />`,
+        `<meta name="robots" content="${meta.noindex ? 'noindex, nofollow' : 'index, follow'}" />`,
         `<meta name="theme-color" content="#161A20" />`,
         `<link rel="canonical" href="${escapeAttr(meta.url)}" />`,
         ...gigraIconLinks.map(
@@ -152,7 +155,7 @@ try {
         `<script type="application/ld+json">${JSON.stringify(gigraStructuredData(lang, page)).replaceAll('<', '\\u003c')}</script>`,
       ].join('\n    ');
 
-      const html = baseTemplate
+      const html = template
         .replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`)
         .replace('<title>__TITLE__</title>', `<title>${escapeAttr(meta.title)}</title>`)
         .replace('</head>', `    ${tags}\n  </head>`)
@@ -161,7 +164,7 @@ try {
       const outDir = resolve('dist', gigraPathFor(lang, page).slice(1));
       await mkdir(outDir, { recursive: true });
       await writeFile(resolve(outDir, 'index.html'), html);
-      sitemapEntries.push({ loc: meta.url, priority: page === '' ? '0.8' : '0.6' });
+      if (!meta.noindex) sitemapEntries.push({ loc: meta.url, priority: page === '' ? '0.8' : '0.6' });
     }
   }
 
@@ -182,7 +185,7 @@ try {
   ].join('\n');
 
   await writeFile(resolve('dist/sitemap.xml'), sitemapXml);
-  console.log(`Prerendered 22 pages (2 company + 20 Gigra) and generated dist/sitemap.xml (${sitemapEntries.length} URLs).`);
+  console.log(`Prerendered ${companyPages.length + gigraPages.length * 2} pages and generated dist/sitemap.xml (${sitemapEntries.length} URLs).`);
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }

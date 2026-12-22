@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import App from './App';
 import Gigra from './gigra/Gigra';
 import { applyCompanyMetadata, matchCompany } from './data/companyContent';
-import { applyMetadata as applyGigraMetadata, matchGigra } from './gigra/data';
+import { applyMetadata as applyGigraMetadata, isWaitlistAction, matchGigra } from './gigra/data';
 
 function resolveRoute(pathname) {
   const gigra = matchGigra(pathname);
@@ -18,9 +18,9 @@ function isSpaManagedPath(pathname) {
 
 export default function Router() {
   const [location, setLocation] = useState(
-    () => window.location.pathname + window.location.hash,
+    () => window.location.pathname + window.location.search + window.location.hash,
   );
-  const pathname = location.split('#')[0];
+  const pathname = location.split(/[?#]/)[0];
   const route = resolveRoute(pathname);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Router() {
         window.location.reload();
         return;
       }
-      setLocation(window.location.pathname + window.location.hash);
+      setLocation(window.location.pathname + window.location.search + window.location.hash);
     };
 
     const navigate = (event) => {
@@ -51,6 +51,7 @@ export default function Router() {
       if (url.origin !== window.location.origin || !isSpaManagedPath(url.pathname)) {
         return;
       }
+      if (isWaitlistAction(matchGigra(url.pathname)?.page)) return;
       // Let same-page hash jumps work natively without breaking smooth scrolling.
       if (url.pathname === window.location.pathname && url.hash) {
         return;
@@ -70,6 +71,12 @@ export default function Router() {
 
   const routeKey = route.kind === 'gigra' ? `gigra:${route.lang}:${route.page}` : `company:${route.lang}`;
 
+  const actionPage = route.kind === 'gigra' && isWaitlistAction(route.page);
+  const actionToken = actionPage
+    ? new URLSearchParams(window.location.search).get('token') ??
+      new URLSearchParams(window.location.hash.slice(1)).get('token') ?? ''
+    : undefined;
+
   useEffect(() => {
     if (route.kind === 'gigra') {
       applyGigraMetadata(route.lang, route.page);
@@ -79,7 +86,7 @@ export default function Router() {
 
     const frame = requestAnimationFrame(() => {
       const hash = window.location.hash;
-      if (hash) {
+      if (hash && !hash.startsWith('#token=')) {
         let id;
         try {
           id = decodeURIComponent(hash.slice(1));
@@ -100,7 +107,7 @@ export default function Router() {
   }, [routeKey, location, route.kind, route.lang, route.page]);
 
   if (route.kind === 'gigra') {
-    return <Gigra key={routeKey} lang={route.lang} page={route.page} />;
+    return <Gigra key={routeKey} lang={route.lang} page={route.page} actionToken={actionToken} />;
   }
   return <App key={routeKey} lang={route.lang} />;
 }

@@ -1067,6 +1067,12 @@
   margin-bottom: 12px;
 }
 
+.gx-legal-section a {
+  color: var(--gx-ai);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .gx-legal-section ul {
   margin: 12px 0 0;
   padding-left: 20px;
@@ -1407,4 +1413,49 @@
     scroll-behavior: auto !important;
     transition: none !important;
   }
+}
+
+.gx-waitlist input,
+.gx-waitlist select {
+  margin-top: 6px;
+}
+
+.gx-waitlist-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.gx-waitlist select {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 1px solid #3A3D44;
+  border-radius: 12px;
+  background: #0C0D0F;
+  color: var(--gx-text);
+  color-scheme: dark;
+}
+
+.gx-waitlist label span {
+  font-size: 12px;
+}
+
+.gx-pdpa-notice p {
+  margin: 0;
+}
+
+.gx-pdpa-notice p + p {
+  margin-top: 6px;
+}
+
+.gx-waitlist-status:not(:empty) {
+  margin-top: 14px;
+  color: var(--gx-text);
+}
+
+.gx-button:disabled {
+  opacity: 0.65;
+  cursor: default;
 }

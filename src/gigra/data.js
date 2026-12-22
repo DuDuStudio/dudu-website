@@ -32,7 +32,11 @@ export const pages = [
   'privacy',
   'terms',
   'refund',
+  'waitlist/confirm',
+  'waitlist/unsubscribe',
 ];
+
+export const isWaitlistAction = (page) => page === 'waitlist/confirm' || page === 'waitlist/unsubscribe';
 
 export const pathFor = (lang, page = '') =>
   `${lang === 'en' ? '/en' : ''}/gigra${page ? `/${page}` : ''}/`;
@@ -55,6 +59,8 @@ export const labels = {
     '隱私權政策',
     '服務與銷售條款',
     '退款政策',
+    '確認候補名單登記',
+    '退訂並刪除候補名單資料',
   ],
   en: [
     'Home',
@@ -67,6 +73,8 @@ export const labels = {
     'Privacy Policy',
     'Terms of Service & Sale',
     'Refund Policy',
+    'Confirm waitlist signup',
+    'Unsubscribe and delete waitlist data',
   ],
 };
 
@@ -86,24 +94,28 @@ export function metadata(lang, page) {
         'Multitrack recording, MIDI, mixing, automation, instruments, video scoring and AI collaboration in a lightweight Apple silicon Mac DAW.',
         'Listen, describe, get a targeted proposal, choose and A/B compare. Timeline AI collaboration uses no Gigra credits.',
         'One-time US$99.99 (NT$3,490) with free 1.x updates, 30-day trial, 3 Macs and 90-day offline grace. Founder price NT$2,490 in March 2027.',
-        'Gigra paid early access opens March 2027 for Apple silicon Macs on macOS 15+. Waitlist submission channel is being deployed.',
+        'Gigra paid early access opens March 2027 for Apple silicon Macs on macOS 15+. Join the waitlist for launch and testing updates.',
         'Gigra 0.4 private testing status and 0.2.0 release notes: AI collaboration, version lane, score editor, clip launcher and gigra-mcp.',
         'Get started with Gigra, follow the five-step AI workflow, connect Claude Code / Codex / Claude Desktop via gigra-mcp, and check Mac requirements.',
         'Gigra Privacy Policy: local-first projects, no model training, RunPod US-IL-1 cloud AI processing boundary, and cookieless website analytics.',
         'Gigra Terms of Service & Sale: perpetual license, 30-day trial, 3 Macs, 90-day offline grace, private testing notice and Kaohsiung court jurisdiction.',
         'Gigra Refund Policy: 30-day try-before-you-buy, Polar MoR processing, automatic failed-job credit refunds and private testing notice.',
+        'Confirm your Gigra waitlist signup.',
+        'Unsubscribe and permanently delete your Gigra waitlist entry.',
       ]
     : [
         'AI 與人類協作的 Mac 原生 DAW，買斷制、檔案留在本機。64 軌編曲實測記憶體峰值約 315 MB（200 軌約 373 MB）。2027 年 3 月搶先體驗創始價 NT$2,490。',
         'Gigra 完整功能：多軌錄音、MIDI、混音、自動化、內建樂器、影片配樂、匯出與輕量播放引擎。',
         '聽、說、AI 提出改法、你選、A/B 對照聽。人和 AI 一起改歌不扣 Gigra 點數，每一次修改都留版本。',
         'Gigra 買斷 NT$3,490（US$99.99），1.x 更新免費、30 天試用、3 台 Mac、90 天離線寬限；2027-03 搶先體驗創始價 NT$2,490。',
-        'Gigra 付費搶先體驗 2027 年 3 月開放，僅支援 Apple silicon Mac 與 macOS 15+。候補名單收件通道部署中。',
+        'Gigra 付費搶先體驗 2027 年 3 月開放，僅支援 Apple silicon Mac 與 macOS 15+。加入候補名單以接收上市與測試通知。',
         'Gigra 0.4 封閉私測進度與 0.2.0 版本紀錄：AI 協作、版本軌、樂譜編輯器、片段格與 gigra-mcp。',
         '從 Gigra 入門、五步驟 AI 協作，到 Claude Code、Codex、Claude Desktop 的 gigra-mcp 連線設定與系統需求。',
         'Gigra 隱私權政策：本機專案優先、不拿音訊訓練模型、美國伊利諾州 RunPod（US-IL-1）雲端處理邊界與無 Cookie 網站統計說明。',
         'Gigra 服務與銷售條款：買斷授權、30 天試用、3 台 Mac、90 天離線寬限、私測宣告與臺灣高雄地方法院管轄約定。',
         'Gigra 退款政策：先試用再購買、Polar 登錄商退款原則、失敗自動退點與私測階段尚未收費宣告。',
+        '確認加入 Gigra 候補名單。',
+        '退訂並永久刪除 Gigra 候補名單資料。',
       ];
 
   return {
@@ -112,7 +124,7 @@ export function metadata(lang, page) {
       descriptions[index] || (en ? 'This Gigra page could not be found.' : '找不到這個 Gigra 頁面。'),
     url: origin + pathFor(lang, page),
     image: origin + icons.share,
-    noindex: index < 0,
+    noindex: index < 0 || isWaitlistAction(page),
   };
 }
 
@@ -182,7 +194,7 @@ export function applyMetadata(lang, page) {
 
   set('meta[name="description"]', { name: 'description', content: meta.description });
   set('meta[name="title"]', { name: 'title', content: meta.title });
-  set('meta[name="robots"]', { name: 'robots', content: meta.noindex ? 'noindex, follow' : 'index, follow' });
+  set('meta[name="robots"]', { name: 'robots', content: meta.noindex ? 'noindex, nofollow' : 'index, follow' });
   set('link[rel="canonical"]', { rel: 'canonical', href: meta.url });
 
   // Enforce 07A Console dark theme-color on all Gigra pages.

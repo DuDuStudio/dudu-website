@@ -40,15 +40,29 @@ export const gigraLegal = {
           ],
         },
         {
-          heading: '5. 候補名單資料用途',
+          heading: "5. 候補名單資料用途",
           paragraphs: [
-            '候補名單收件通道部署完成並啟用後，你主動提交之電子郵件僅用於通知 Gigra 搶先體驗資格與 2027 年 3 月創始價開賣資訊，不作其他行銷用途。通道啟用前，本網站不收集任何電子郵件。',
+            "候補名單由嘟嘟數位科技有限公司（Dudu Technology Ltd.，統一編號 94139082，地址 806002 高雄市前鎮區一心二路42號3樓）蒐集，基於您的明確同意（以雙重驗證留存確認紀錄），僅用於通知 Gigra 上市、測試資格與重大版本更新。名單資料不出售、不出租，也不提供予第三方作廣告用途。",
+            "電子郵件地址為登記必填，用於寄送雙重驗證信與上述通知。目前主要使用的 DAW 及主要創作類型為兩道選填問題，僅供相容性開發優先序與分批測試邀請參考。未填寫不影響加入名單。",
+            "提交表單時會一併記錄介面語系（zh-TW／en）及造訪來源參數（UTM），用於決定信件語言及評估推廣管道成效。網站不使用跨站廣告 Cookie。",
+            "未驗證紀錄於提交 7 天後立即失效，並由資料庫 TTL 背景排程自動刪除（通常於 24 小時內完成）。已驗證紀錄保存至您使用信件內的退訂刪除連結、來信請求刪除或候補名單計畫結束為止。刪除會一併清除電子郵件、兩題選填回答、語系與來源參數。主機標準存取紀錄依資安維運需求另行保存，最長 30 天。",
+            "候補名單資料儲存於 Google Cloud 台灣機房（asia-east1）。為寄送驗證信與通知信，電子郵件地址與信件內容會由 Resend 及其底層 Amazon SES 日本東京區域（ap-northeast-1）與服務商營運地區（美國）傳輸處理。",
+            "您可自由選擇是否提供電子郵件。不提供僅無法接收上市、測試與版本更新通知，不影響網站瀏覽。您可依《個人資料保護法》第 3 條及適用隱私法規（含 GDPR），透過信件內退訂刪除連結或來信 info@dudustudio.monster 行使查詢、更正、撤回同意、停止利用或刪除權。撤回同意不影響撤回前依法進行的處理。",
           ],
         },
         {
           heading: '6. 當事人權利（《個資法》第 3 條）',
           paragraphs: [
             '你可以隨時來信 info@dudustudio.monster 請求查詢、閱覽、製給複製本、補充更正、停止處理利用或刪除我們所持有的個人資料與候補名單信箱。我們將於確認身分後依法定合理期限內回覆處理。',
+          ],
+        },
+        {
+          heading: "7. 候補名單與網站統計服務商",
+          providers: [
+            ["Google LLC", "https://cloud.google.com/terms/cloud-privacy-notice", "Google Cloud Firestore，用於儲存候補名單資料（台灣 asia-east1）。"],
+            ["Plus Five Five, Inc.", "https://resend.com/legal/privacy-policy", "Resend 寄送確認信與上市／測試通知（美國營運，透過東京節點派送）。"],
+            ["Amazon Web Services, Inc.", "https://aws.amazon.com/privacy/", "Amazon SES 為 Resend 提供郵件傳輸（日本東京 ap-northeast-1）。"],
+            ["Plausible Insights OÜ", "https://plausible.io/privacy", "Plausible Analytics 提供無 Cookie 彙總流量統計（歐盟），不接收候補名單電子郵件。"],
           ],
         },
       ],
@@ -93,15 +107,29 @@ export const gigraLegal = {
           ],
         },
         {
-          heading: '5. Waitlist Email Notice',
+          heading: "5. Waitlist Email Notice",
           paragraphs: [
-            'Once the waitlist submission channel is deployed and enabled, submitted emails will be used strictly to notify you about Gigra early access availability and the March 2027 founder price launch. Until enabled, no email is collected.',
+            "The Gigra waitlist is operated by Dudu Technology Ltd. (Tax ID 94139082, 3F., No. 42, Yixin 2nd Rd., Qianzhen Dist., Kaohsiung City 806002, Taiwan). With your explicit consent, recorded through double opt-in, we use your entry solely for Gigra launch announcements, testing invitations and major release updates. We never sell, rent or share waitlist data with third-party advertisers.",
+            "An email address is required to send your double opt-in message and waitlist updates. Your primary DAW and main type of creation are two optional questions used to prioritise compatibility work and group testing invitations. You can leave both blank and still join.",
+            "We record your interface language (zh-TW/en) and referral parameters (UTM) when you submit the form. We use them to choose the language of your emails and measure campaign effectiveness. The site uses no cross-site advertising cookies.",
+            "Unverified entries expire immediately after 7 days and are automatically deleted in the background by Firestore TTL (typically within 24 hours). Verified entries remain until you follow the unsubscribe and deletion link in an email, request deletion by email or the waitlist ends. Deletion removes your email address, both optional answers, language and referral parameters together. Standard host access logs are kept separately for security for up to 30 days.",
+            "Waitlist records are stored in Taiwan on Google Cloud (asia-east1). For verification and update emails, your email address and message content are processed through Resend and its underlying Amazon SES infrastructure in Tokyo, Japan (ap-northeast-1), as well as the provider’s US operating region.",
+            "Providing an email address is your choice. If you decline, you can still browse the site and will not receive launch, testing or release emails. Under Taiwan’s Personal Data Protection Act and applicable privacy laws, including the GDPR, you can request access, correction, restriction or deletion or withdraw consent using the unsubscribe and deletion link or by emailing info@dudustudio.monster. Withdrawing consent does not affect prior lawful processing.",
           ],
         },
         {
           heading: '6. Your Rights',
           paragraphs: [
             'You may email info@dudustudio.monster at any time to access, export, correct, restrict or delete your personal data or waitlist subscription.',
+          ],
+        },
+        {
+          heading: "7. Waitlist and website analytics providers",
+          providers: [
+            ["Google LLC", "https://cloud.google.com/terms/cloud-privacy-notice", "Google Cloud Firestore stores waitlist entries in Taiwan (asia-east1)."],
+            ["Plus Five Five, Inc.", "https://resend.com/legal/privacy-policy", "Resend sends confirmation, launch and testing emails (US operations, delivery through Tokyo)."],
+            ["Amazon Web Services, Inc.", "https://aws.amazon.com/privacy/", "Amazon SES provides mail delivery for Resend in Tokyo, Japan (ap-northeast-1)."],
+            ["Plausible Insights OÜ", "https://plausible.io/privacy", "Plausible Analytics provides cookieless aggregate traffic statistics in the EU and receives no waitlist email addresses."],
           ],
         },
       ],

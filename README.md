@@ -10,20 +10,23 @@ npm run dev
 npm run lint
 npm run build
 npm run check
-npm run preview
+npm test
+node server/index.mjs
 ```
 
 - 技術棧：React 19、Vite 6、lucide-react、原生 CSS Variables（`src/styles/c1-tokens.css`）與靜態 SSR 預渲染（`scripts/prerender.mjs`）。
 - 字型與分析：全面採用本地自託管 `Uncut Sans`（`/fonts/UncutSans-Variable.woff2`，SIL OFL 1.1）搭配系統繁中字體堆疊，以及無 Cookie Plausible Analytics；不載入 GA4 與外部字型 CDN。
-- `npm run build` 會先執行 `vite build`，再預渲染共 22 頁靜態 HTML（母站雙語 2 頁＋Gigra 中英各 10 頁含專屬法務頁）並生成 `dist/sitemap.xml`。
+- `npm run build` 會先執行 `vite build`，再預渲染共 26 頁靜態 HTML（母站雙語 2 頁＋Gigra 中英各 12 頁含專屬法務頁）並生成 `dist/sitemap.xml`。
 - `npm run check` 會串接 `npm run lint && npm run build && node scripts/compliance-gate.mjs`，自動檢查法務紅線、禁用字樣、PR #14 保護區完整性與必要靜態資產。
+
+網站正式環境以 Node.js 22 同時提供 `dist/` 與同源候補名單 API。`npm test` 使用記憶體 Firestore 與假寄信服務，正式環境設定見 [Gigra 候補名單上線手冊](docs/ops/gigra-waitlist-setup.md)。
 
 ## 專案結構
 
 ```text
 src/
   main.jsx                     # 入口（載入 c1-tokens.css、index.css 與 Router）
-  Router.jsx                   # 母站雙語（/、/en/）與 Gigra 雙語 10 頁路由
+  Router.jsx                   # 母站雙語（/、/en/）與 Gigra 雙語 12 頁路由
   App.jsx                      # 母站五區塊組合（Hero、Divisions、About、Contact、Footer）
   prerender-entry.jsx          # 靜態預渲染共用匯出（母站＋Gigra）
   styles/c1-tokens.css         # 跨站共用 C1 設計 Token 與深淺雙宣告
@@ -52,8 +55,9 @@ public/
   privacy.html                 # 母站隱私權政策（含無 Cookie Plausible 與個資法 §8）
   terms.html                   # 母站服務條款（高雄地院管轄＋產品分流）
   llms.txt, llms-full.txt      # AI 檢索摘要
+server/                        # 同源 HTTP、Firestore、Resend 與候補名單測試
 scripts/
-  prerender.mjs                # 22 頁靜態 HTML 與 sitemap.xml 預渲染腳本
+  prerender.mjs                # 26 頁靜態 HTML 與 sitemap.xml 預渲染腳本
   compliance-gate.mjs          # dist/ 自動化合規紅線閘門
 ```
 

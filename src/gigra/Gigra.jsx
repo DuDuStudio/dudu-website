@@ -1,3 +1,4 @@
+import { WaitlistAction, WaitlistForm } from './WaitlistForm';
 import { useEffect, useRef, useState } from 'react';
 import {
   Menu,
@@ -851,47 +852,7 @@ function Waitlist({ lang }) {
                 ? 'Native Mac DAW with human-led AI. Paid early access opens March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490).'
                 : 'AI 與人類協作的 Mac 原生 DAW。預計 2027 年 3 月開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490）。'}
             </p>
-            <form
-              className="gx-waitlist"
-              onSubmit={(event) => event.preventDefault()}
-              aria-describedby="waitlist-status waitlist-pdpa"
-            >
-              <fieldset disabled>
-                <legend>{en ? 'Waitlist notification' : '搶先體驗通知登記'}</legend>
-                <label htmlFor="gigra-email">Email</label>
-                <div className="gx-actions">
-                  <input
-                    id="gigra-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    autoComplete="off"
-                  />
-                  <button className="gx-button" type="submit">
-                    {en ? 'Deploying channel' : '通道部署中'}
-                  </button>
-                </div>
-              </fieldset>
-              <p id="waitlist-status" className="gx-pending">
-                {en
-                  ? 'The waitlist submission channel is being deployed and will be enabled here once ready. No email is collected yet.'
-                  : '候補名單收件通道部署中，開放後將於此啟用。目前不收集任何電子郵件。'}
-              </p>
-              <p id="waitlist-pdpa" className="gx-pdpa-notice">
-                {en ? (
-                  <>
-                    This email is used solely to notify you about Gigra early access availability and the March 2027 founder price launch, with no other marketing use. You may unsubscribe or request deletion anytime via{' '}
-                    <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a>. See the{' '}
-                    <a href={pathFor(lang, 'privacy')}>Gigra Privacy Policy</a>.
-                  </>
-                ) : (
-                  <>
-                    此信箱僅用於通知 Gigra 搶先體驗資格與 2027-03 創始價開賣資訊，不作其他行銷用途，您可隨時來信{' '}
-                    <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a> 退訂刪除。詳見{' '}
-                    <a href={pathFor(lang, 'privacy')}>Gigra 隱私權政策</a>。
-                  </>
-                )}
-              </p>
-            </form>
+            <WaitlistForm lang={lang} />
           </div>
 
           <div className="gx-panel">
@@ -1182,6 +1143,13 @@ function LegalPage({ lang, docKey }) {
             {section.paragraphs?.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
+            {section.providers && (
+              <ul>
+                {section.providers.map(([name, url, description]) => (
+                  <li key={name}><a href={url}>{name}</a> · {description}</li>
+                ))}
+              </ul>
+            )}
             {section.list && (
               <ul>
                 {section.list.map((item) => (
@@ -1196,7 +1164,7 @@ function LegalPage({ lang, docKey }) {
   );
 }
 
-export default function Gigra({ lang = 'zh-TW', page = '' }) {
+export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
   const [menu, setMenu] = useState(false);
   const menuRef = useRef(null);
   const en = lang === 'en';
@@ -1222,6 +1190,8 @@ export default function Gigra({ lang = 'zh-TW', page = '' }) {
     'features/ai': Ai,
     pricing: Pricing,
     waitlist: Waitlist,
+    'waitlist/confirm': (props) => <WaitlistAction {...props} action="confirm" token={actionToken} />,
+    'waitlist/unsubscribe': (props) => <WaitlistAction {...props} action="unsubscribe" token={actionToken} />,
     'release-notes': Releases,
     manual: Manual,
     privacy: (props) => <LegalPage {...props} docKey="privacy" />,
@@ -1279,7 +1249,7 @@ export default function Gigra({ lang = 'zh-TW', page = '' }) {
 
           <a
             className="gx-language"
-            href={pathFor(en ? 'zh-TW' : 'en', page)}
+            href={pathFor(en ? 'zh-TW' : 'en', page) + (actionToken ? `#token=${encodeURIComponent(actionToken)}` : '')}
             lang={en ? 'zh-TW' : 'en'}
             hrefLang={en ? 'zh-TW' : 'en'}
             onClick={closeMenu}

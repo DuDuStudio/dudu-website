@@ -1,3 +1,4 @@
+import { securityHeaders } from '../server/security.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
@@ -21,6 +22,7 @@ const textExts = new Set([
 ]);
 
 const forbiddenRules = [
+  { label: 'Internal GCP project ID', pattern: /louis-460302/i },
   { label: 'Fake LINE URL', pattern: /line\.me\/R\/ti\/p\/@dudustudio/i },
   { label: 'Fake LINE label', pattern: /LINE\s*@dudustudio/i },
   { label: 'Fake LINE handle', pattern: /@dudustudio(?!\.monster\b)/i },
@@ -186,11 +188,11 @@ for (const [relPath, expectedCanonical] of [
   }
 }
 
-// 6. Verify all 22 prerendered routes & sitemap entries
+// 6. Verify all 26 prerendered routes & sitemap entries
 const expectedRoutes = [
   '/',
   '/en/',
-  ...['', 'features', 'features/ai', 'pricing', 'waitlist', 'release-notes', 'manual', 'privacy', 'terms', 'refund'].flatMap(
+  ...['', 'features', 'features/ai', 'pricing', 'waitlist', 'release-notes', 'manual', 'privacy', 'terms', 'refund', 'waitlist/confirm', 'waitlist/unsubscribe'].flatMap(
     (p) => [`/gigra${p ? `/${p}` : ''}/`, `/en/gigra${p ? `/${p}` : ''}/`],
   ),
 ];
@@ -202,30 +204,37 @@ if (!sitemapXml) {
 }
 
 for (const route of expectedRoutes) {
+  const actionPage = /waitlist\/(?:confirm|unsubscribe)\/$/.test(route);
   const htmlPath = route === '/' ? join(distDir, 'index.html') : join(distDir, route.slice(1), 'index.html');
   if (!existsSync(htmlPath)) {
     errors.push(`[ROUTE] Missing prerendered page: dist${route}index.html`);
   } else {
     const html = readFileSync(htmlPath, 'utf8');
+    if (actionPage && (!html.includes('content="noindex, nofollow"') || html.includes('data-site-analytics'))) {
+      errors.push(`[ROUTE] Action page must disable indexing and analytics: ${route}`);
+    }
     if (html.includes('<div id="root"></div>')) {
       errors.push(`[SSR] Empty root div in dist${route}index.html`);
     }
   }
   const fullUrl = `https://www.dudustudio.monster${route}`;
-  if (sitemapXml && !sitemapXml.includes(`<loc>${fullUrl}</loc>`)) {
-    errors.push(`[SITEMAP] Missing URL in dist/sitemap.xml: ${fullUrl}`);
+  if (sitemapXml && sitemapXml.includes(`<loc>${fullUrl}</loc>`) === actionPage) {
+    errors.push(`[SITEMAP] Incorrect visibility in dist/sitemap.xml: ${fullUrl}`);
   }
 }
 
-// 7. Verify nginx.conf CSP hygiene
-const nginxConf = readFileSync(resolve('nginx.conf'), 'utf8');
-for (const bad of ['googletagmanager.com', 'google-analytics.com', 'analytics.google.com', 'fonts.googleapis.com', 'fonts.gstatic.com', "'unsafe-eval'"]) {
-  if (nginxConf.includes(bad)) {
-    errors.push(`[CSP] nginx.conf still contains prohibited directive/domain: ${bad}`);
+// 7. Verify the active CSP and the archived Nginx policy.
+const policies = {
+  'server/security.mjs': securityHeaders['Content-Security-Policy'],
+  'nginx.conf': readFileSync(resolve('nginx.conf'), 'utf8'),
+};
+for (const [source, policy] of Object.entries(policies)) {
+  if (!policy.includes('https://plausible.io')) {
+    errors.push(`[CSP] ${source} must allow https://plausible.io`);
   }
-}
-if (!nginxConf.includes('https://plausible.io')) {
-  errors.push('[CSP] nginx.conf must allow https://plausible.io');
+  if (/googletagmanager|google-analytics|analytics\.google\.com|fonts\.googleapis|fonts\.gstatic|unsafe-eval|G-VBQXEDKNMH/i.test(policy)) {
+    errors.push(`[CSP] ${source} contains a prohibited directive, identifier or domain`);
+  }
 }
 
 if (errors.length > 0) {
@@ -237,5 +246,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, nginx.conf, README.md; verified 22 prerendered routes, ${pr14Summary}, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and nginx CSP.`,
+  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, nginx.conf, README.md; verified 26 prerendered routes, ${pr14Summary}, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and Node/Nginx CSP.`,
 );
