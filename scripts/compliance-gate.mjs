@@ -57,7 +57,11 @@ const forbiddenRules = [
   { label: 'Legacy ironvox name', pattern: /\bironvox\b/i },
   { label: 'Stale date 2026-12-03', pattern: /2026-12-03/ },
   { label: 'Local absolute macOS path', pattern: /\/Users\// },
+  { label: 'Legacy Plausible script', pattern: /plausible\.io\/js\/script[^"'\s]*/i },
 ];
+
+const expectedPlausibleScript = 'https://plausible.io/js/pa-S9W9p3LC1_yYc_S0fq0Ce.js';
+const expectedPlausibleInit = '/plausible-init.js';
 
 function walk(dir, acc = []) {
   if (!existsSync(dir)) return acc;
@@ -92,8 +96,9 @@ if (!existsSync(distDir)) {
   process.exit(1);
 }
 
-// 1. Scan src/, public/, dist/, nginx.conf, README.md (excluding this script)
+// 1. Scan index.html, src/, public/, dist/, nginx.conf, README.md (excluding this script)
 const scanTargets = [
+  resolve('index.html'),
   ...walk(resolve('src')),
   ...walk(resolve('public')),
   ...walk(distDir),
@@ -171,13 +176,27 @@ if (!existsSync(ogPath)) {
   }
 }
 
-// 4. Verify local self-hosted font
+// 4. Verify local self-hosted font and Plausible init script
 const fontPath = join(distDir, 'fonts/UncutSans-Variable.woff2');
 if (!existsSync(fontPath) || statSync(fontPath).size < 10000) {
   errors.push('[REQUIRED] Missing or invalid dist/fonts/UncutSans-Variable.woff2');
 }
+const plausibleInitPath = join(distDir, 'plausible-init.js');
+if (!existsSync(plausibleInitPath)) {
+  errors.push('[REQUIRED] Missing dist/plausible-init.js');
+} else {
+  const initContent = readFileSync(plausibleInitPath, 'utf8');
+  if (!initContent.includes('window.plausible') || !/plausible\.init\s*\(\s*\{/.test(initContent)) {
+    errors.push('[ANALYTICS] dist/plausible-init.js is missing Plausible initialization options');
+  }
+  for (const key of ['formSubmissions', 'fileDownloads', 'outboundLinks']) {
+    if (!new RegExp(`\\b${key}\\s*:\\s*false\\b`).test(initContent)) {
+      errors.push(`[ANALYTICS] dist/plausible-init.js must disable ${key}`);
+    }
+  }
+}
 
-// 5. Verify canonical tags on static legal pages
+// 5. Verify canonical tags and Plausible script on static legal pages
 for (const [relPath, expectedCanonical] of [
   ['dist/privacy.html', 'https://www.dudustudio.monster/privacy.html'],
   ['dist/terms.html', 'https://www.dudustudio.monster/terms.html'],
@@ -185,6 +204,9 @@ for (const [relPath, expectedCanonical] of [
   const html = readFileSync(resolve(relPath), 'utf8');
   if (!html.includes(`rel="canonical" href="${expectedCanonical}"`)) {
     errors.push(`[SEO] Missing canonical link ${expectedCanonical} in ${relPath}`);
+  }
+  if (!html.includes(`src="${expectedPlausibleScript}"`) || !html.includes(`src="${expectedPlausibleInit}"`)) {
+    errors.push(`[ANALYTICS] Missing upgraded Plausible scripts in ${relPath}`);
   }
 }
 
@@ -210,8 +232,20 @@ for (const route of expectedRoutes) {
     errors.push(`[ROUTE] Missing prerendered page: dist${route}index.html`);
   } else {
     const html = readFileSync(htmlPath, 'utf8');
-    if (actionPage && (!html.includes('content="noindex, nofollow"') || html.includes('data-site-analytics'))) {
-      errors.push(`[ROUTE] Action page must disable indexing and analytics: ${route}`);
+    if (actionPage) {
+      if (
+        !html.includes('content="noindex, nofollow"') ||
+        html.includes('data-site-analytics') ||
+        html.includes('plausible.io') ||
+        html.includes(expectedPlausibleInit)
+      ) {
+        errors.push(`[ROUTE] Action page must disable indexing and analytics: ${route}`);
+      }
+    } else if (
+      !html.includes(`src="${expectedPlausibleScript}"`) ||
+      !html.includes(`src="${expectedPlausibleInit}"`)
+    ) {
+      errors.push(`[ANALYTICS] Missing upgraded Plausible scripts on route: ${route}`);
     }
     if (html.includes('<div id="root"></div>')) {
       errors.push(`[SSR] Empty root div in dist${route}index.html`);
@@ -231,6 +265,18 @@ const policies = {
 for (const [source, policy] of Object.entries(policies)) {
   if (!policy.includes('https://plausible.io')) {
     errors.push(`[CSP] ${source} must allow https://plausible.io`);
+  }
+  const scriptSrcMatch = policy.match(/script-src\s+([^;"]+)/i);
+  if (!scriptSrcMatch) {
+    errors.push(`[CSP] ${source} is missing a script-src directive`);
+  } else {
+    const scriptSrc = scriptSrcMatch[1];
+    if (scriptSrc.includes('unsafe-inline')) {
+      errors.push(`[CSP] ${source} script-src must not allow unsafe-inline`);
+    }
+    if (!scriptSrc.includes('https://plausible.io')) {
+      errors.push(`[CSP] ${source} script-src must allow https://plausible.io`);
+    }
   }
   if (/googletagmanager|google-analytics|analytics\.google\.com|fonts\.googleapis|fonts\.gstatic|unsafe-eval|G-VBQXEDKNMH/i.test(policy)) {
     errors.push(`[CSP] ${source} contains a prohibited directive, identifier or domain`);

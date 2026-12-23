@@ -5,6 +5,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { FieldValue } from '@google-cloud/firestore';
 import { createResendMailer } from '../email.mjs';
 import { createFirestoreStore, PENDING_TTL_MS, RESEND_COOLDOWN_MS } from '../firestore.mjs';
@@ -39,6 +40,7 @@ before(async () => {
     writeFile(join(distDir, 'assets/index-Ab123_-9.js'), 'export {};'),
     cp('public/duduclaw/privacy/index.html', join(distDir, 'duduclaw/privacy/index.html')),
     cp('public/fonts/UncutSans-Variable.woff2', join(distDir, 'fonts/UncutSans-Variable.woff2')),
+    cp('public/plausible-init.js', join(distDir, 'plausible-init.js')),
   ]);
 });
 after(() => rm(distDir, { recursive: true, force: true }));
@@ -223,8 +225,23 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   assert.equal(await health.text(), 'ok');
   const home = await f.get('/', { 'Accept-Encoding': 'gzip' });
   const csp = home.headers.get('content-security-policy');
-  assert.match(csp, /https:\/\/plausible\.io/);
+  assert.match(csp, /script-src 'self' https:\/\/plausible\.io;/);
+  assert.match(csp, /connect-src 'self' https:\/\/plausible\.io;/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/i);
   assert.doesNotMatch(csp, /unsafe-eval|google-analytics|googletagmanager|fonts\.google/i);
+  const initScript = await f.get('/plausible-init.js');
+  assert.equal(initScript.status, 200);
+  assert.match(initScript.headers.get('content-type'), /text\/javascript/);
+  const initSource = await initScript.text();
+  const sandbox = {};
+  sandbox.window = sandbox;
+  runInNewContext(initSource, sandbox);
+  assert.equal(typeof sandbox.plausible, 'function');
+  assert.deepEqual({ ...sandbox.plausible.o }, {
+    formSubmissions: false,
+    fileDownloads: false,
+    outboundLinks: false,
+  });
   for (const header of ['x-frame-options', 'x-content-type-options', 'x-xss-protection', 'referrer-policy', 'permissions-policy', 'strict-transport-security']) {
     assert.ok(home.headers.get(header));
   }

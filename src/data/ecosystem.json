@@ -16,7 +16,10 @@
   },
   "analytics": {
     "provider": "plausible",
-    "cookieless": true
+    "cookieless": true,
+    "domain": "dudustudio.monster",
+    "scriptUrl": "https://plausible.io/js/pa-S9W9p3LC1_yYc_S0fq0Ce.js",
+    "initScript": "/plausible-init.js"
   },
   "tracks": {
     "devsec": {
