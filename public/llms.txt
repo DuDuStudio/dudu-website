@@ -12,9 +12,12 @@
 ## 三大事業線
 
 ### 一、AI 系統與資安工具
-- **Vettalon**: 100% 離線 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核。
-  - Open Source (Apache-2.0): `scan` / `hunt` / `toolchain audit`
-  - Commercial Pro: Desktop / Enterprise Report（由本公司直接提供）
+- **Vettalon**: 預設 100% 離線的 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核（`deps-check` 與 `toolchain audit` 預設 100% 離線零連網，其他選配聯網模式（如 `--online`、`--profile deep`、`hunt`、`mal-index update`、`intake` 等）依指令需求連線）。
+  - Open Source CLI (`v0.11.0`, Apache-2.0，支援 macOS & Linux，不含 Windows): `scan` / `hunt` / `deps-check` / `toolchain audit`
+    - 預設 100% 離線 `vettalon deps-check .`（`dc-rules-1` 5 條：`DC001`–`DC005`，防範 AI 幻覺套件 Slopsquatting 與未宣告幽靈依賴；`DC004`/`DC005` 為選配 `--online`）
+    - `toolchain audit` 採 `tc-rules-5` 35 條規則（新增 `TC015` 套件指令供應鏈風險與 `MC008` 選配 `--online` MCP 名稱風險，`MC002` 擴展至 npm＋PyPI MCP 啟動器）
+    - GitHub Action: `vettalon-action v1.1.0`（`@v1`）支援 `mode: toolchain`
+  - Commercial Pro: Desktop (`0.7.0`) / Enterprise Report（由本公司直接提供）
   - 官網: https://vettalon.dudustudio.monster/
   - 原始碼: https://github.com/zhixuli0406/vettalon
 - **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（Apache-2.0 開源核心）與 pre-GA Yocto Linux 專機映像（具 QEMU 開機驗證，真機尚未驗證）。
@@ -25,6 +28,7 @@
 ### 二、創意科技與互動娛樂
 - **Gigra**: AI 與人類協作的 Mac 原生 DAW（僅支援 Apple silicon Mac、macOS 15+；64 軌編曲實測約 315 MB，200 軌混音約 373 MB）。目前為 0.4 封閉私測階段，預計 2027-03 開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490 / US$99.99）。內含開發中之 ToneLab 可拆分 AI 音色引擎（Tech Preview）。
   - 預熱頁: https://www.dudustudio.monster/gigra/ （英文: https://www.dudustudio.monster/en/gigra/）
+  - 候補名單: https://www.dudustudio.monster/gigra/waitlist/ （繁中候補名單，雙重驗證通知上市與測試資格） · https://www.dudustudio.monster/en/gigra/waitlist/ （English Waitlist, Double Opt-in for launch and beta notifications）
   - 專屬法務頁: /gigra/privacy/ 、 /gigra/terms/ 、 /gigra/refund/
 - **港暮工作室（Harbor Dusk Games (In Development)）**: 旗下原創 3D 動作冒險《打狗城隍錄》開發中（寫實風格化台灣高雄旗津老街 × 異界侵蝕世界觀）。
 
@@ -32,5 +36,5 @@
 - 面向台灣企業提供高可靠性內部系統架構設計與 AI 工作流工程整合諮詢，專案依個案書面合約約定範圍與智財權歸屬。
 
 ## 隱私與法務原則
-- 網站採無 Cookie Plausible Analytics，不載入 GA4 或外部字型 CDN。
+- 全站採無 Cookie 之 Plausible Analytics 匿名彙總統計，不設追蹤 Cookie、不載入第三方廣告追蹤或外部字體 CDN。
 - 準據法為中華民國法律，第一審管轄法院為臺灣高雄地方法院（保留《消費者保護法》第 47 條等法定管轄但書）。

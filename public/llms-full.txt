@@ -9,17 +9,20 @@
 - 商務電話: 0971-753-062
 - GitHub: https://github.com/zhixuli0406
 - 官網: https://www.dudustudio.monster/ （英文: https://www.dudustudio.monster/en/）
-- 最後更新: 2026-12-22
+- 最後更新: 2026-12-24
 
 ---
 
 ## 一、AI 系統與資安工具
 
 ### Vettalon
-100% 離線 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核工具，採確定性規則與多模型對抗式覆核降低誤報。
-- **開源核心（Apache-2.0）**: 包含 `scan`、`hunt`（供應鏈獵捕）與 `toolchain audit`，可直接整合至開發環境與 CI。
-- **商業版本（Commercial Pro）**: 包含 Desktop 桌面應用程式與 Enterprise Report 企業報告，由 Dudu Technology Ltd. 直接提供。
-- **資料流向**: 預設於本機離線執行；使用 deep 模式接雲端模型時，程式碼片段僅送往使用者自行設定的模型供應商；全部改用本機 Ollama 則完全不出本機。
+預設 100% 離線的 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核工具，採確定性規則與多模型對抗式覆核降低誤報（`deps-check` 與 `toolchain audit` 預設 100% 離線零連網，其他選配聯網模式（如 `--online`、`--profile deep`、`hunt`、`mal-index update`、`intake` 等）依指令需求連線）。
+- **開源核心 CLI（`v0.11.0`，Apache-2.0，支援 macOS & Linux，不含 Windows）**: 包含 `scan`、`hunt`（供應鏈獵捕）、`deps-check` 與 `toolchain audit`，可直接整合至開發環境與 CI。
+  - **依賴供應鏈檢查（`vettalon deps-check .`）**: 預設 100% 離線執行，`dc-rules-1` 共 5 條規則（`DC001`–`DC005`），防範 AI 幻覺套件（Slopsquatting）與未宣告幽靈依賴；`DC004`/`DC005` 為選配 `--online` 規則。
+  - **工具鏈稽核（`toolchain audit`）**: 升級至 `tc-rules-5` 共 35 條規則，新增 `TC015` 套件指令供應鏈風險與 `MC008` 選配 `--online` MCP 名稱風險，`MC002` 擴展至 npm＋PyPI MCP 啟動器。
+  - **CI 整合**: `vettalon-action v1.1.0`（`@v1`）支援 `mode: toolchain`。
+- **商業版本（Commercial Pro）**: 包含 Desktop 桌面應用程式（現行版本 `0.7.0`）與 Enterprise Report 企業報告，由 Dudu Technology Ltd. 直接提供。
+- **資料流向**: 預設於本機離線執行（`deps-check` 之 `DC004`/`DC005` 與 `toolchain audit` 之 `MC008` 僅於明確指定 `--online` 選配參數時進行線上查詢）；使用 deep 模式接雲端模型時，程式碼片段僅送往使用者自行設定的模型供應商；全部改用本機 Ollama 則完全不出本機。
 - 官網: https://vettalon.dudustudio.monster/
 - 原始碼: https://github.com/zhixuli0406/vettalon
 
@@ -46,6 +49,7 @@ AI 與人類協作的 macOS 數位音訊工作站，僅支援 Apple silicon Mac 
   - 分軌功能為私測保留項目，若 1.0 前未取得乾淨商業授權來源將移除。
 - **ToneLab（Tech Preview）**: 開發中之可拆分 AI 音色引擎，支援文字、音訊與器材照片辨識器材種類並開啟對應單元，目前尚未商轉。
 - 預熱頁: https://www.dudustudio.monster/gigra/ （英文: https://www.dudustudio.monster/en/gigra/）
+- 候補名單: https://www.dudustudio.monster/gigra/waitlist/ （繁中候補名單，雙重驗證通知上市與測試資格） · https://www.dudustudio.monster/en/gigra/waitlist/ （English Waitlist, Double Opt-in for launch and beta notifications）
 - 專屬法務頁: /gigra/privacy/ 、 /gigra/terms/ 、 /gigra/refund/
 
 ### 港暮工作室（Harbor Dusk Games (In Development)）
@@ -62,6 +66,6 @@ AI 與人類協作的 macOS 數位音訊工作站，僅支援 Apple silicon Mac 
 
 ## 四、合規、隱私與管轄聲明
 
-- **網站追蹤與字型**: 全站採用無 Cookie Plausible Analytics（歐盟處理者 Plausible Insights OÜ）與本地自託管 `Uncut Sans` 字型，不載入 GA4 或外部字型 CDN。
+- **網站追蹤與字型**: 全站採無 Cookie 之 Plausible Analytics 匿名彙總統計（歐盟處理者 Plausible Insights OÜ）與本地自託管 `Uncut Sans` 字型，不設追蹤 Cookie、不載入第三方廣告追蹤或外部字體 CDN。
 - **準據法與管轄**: 適用中華民國法律，第一審管轄法院統一為臺灣高雄地方法院（保留《消費者保護法》第 47 條等法定管轄但書）。
 - **誠實標註原則**: 未完成實機驗證或尚未公開販售之項目一律清楚標示狀態，不誇大能力或虛構未開通之聯絡管道。
