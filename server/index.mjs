@@ -27,6 +27,8 @@ const mimeTypes = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.m4a': 'audio/mp4',
+  '.mp3': 'audio/mpeg',
 };
 
 function cachePolicy(pathname, extension) {
@@ -34,9 +36,59 @@ function cachePolicy(pathname, extension) {
   if (pathname.startsWith('/fonts/') || /^\/assets\/.+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i.test(pathname)) {
     return 'public, max-age=31536000, immutable';
   }
-  if (/^\.(?:jpe?g|png|gif|ico|svg|webp|woff2)$/.test(extension)) return 'public, max-age=2592000';
+  if (/^\.(?:jpe?g|png|gif|ico|svg|webp|woff2|m4a|mp3)$/.test(extension)) return 'public, max-age=2592000';
   if (extension === '.js' || extension === '.css') return 'public, max-age=604800';
   return 'no-cache';
+}
+
+const singleByteRangePattern = /^bytes=(\d*)-(\d*)$/i;
+
+function parseByteRange(header, size) {
+  if (typeof header !== 'string') return null;
+  const match = singleByteRangePattern.exec(header);
+  if (!match) return null;
+
+  const [, startText, endText] = match;
+  if (startText === '' && endText === '') return null;
+
+  const sizeBig = BigInt(size);
+  if (startText === '') {
+    const suffix = BigInt(endText);
+    if (suffix === 0n || sizeBig === 0n) return 'unsatisfiable';
+    const start = suffix >= sizeBig ? 0n : sizeBig - suffix;
+    return { start: Number(start), end: size - 1 };
+  }
+
+  const start = BigInt(startText);
+  if (endText === '') {
+    if (start >= sizeBig) return 'unsatisfiable';
+    return { start: Number(start), end: size - 1 };
+  }
+
+  const end = BigInt(endText);
+  if (start > end || start >= sizeBig) return 'unsatisfiable';
+  const clampedEnd = end >= sizeBig ? sizeBig - 1n : end;
+  return { start: Number(start), end: Number(clampedEnd) };
+}
+
+async function streamFile(filePath, response, { start, end, gzip = false } = {}) {
+  const options = start !== undefined ? { start, end } : undefined;
+  const stream = createReadStream(filePath, options);
+  const cleanup = () => {
+    if (!stream.destroyed) stream.destroy();
+  };
+  stream.on('error', () => {
+    cleanup();
+  });
+  response.once('close', cleanup);
+  try {
+    await (gzip ? pipeline(stream, createGzip({ level: 6 }), response) : pipeline(stream, response));
+  } catch (error) {
+    cleanup();
+    throw error;
+  } finally {
+    response.off('close', cleanup);
+  }
 }
 
 function acceptsGzip(header = '') {
@@ -118,18 +170,45 @@ export function createSiteServer({
 
       const extension = extname(file.physical).toLowerCase();
       const type = mimeTypes[extension] || 'application/octet-stream';
+      const cacheControl = actionPage ? 'no-store' : cachePolicy(pathname, extension);
       const compressible = file.size >= 1024 && /^(?:text\/|application\/(?:json|manifest)|image\/svg\+xml|font\/woff2)/.test(type);
+      // Per RFC 9110 §14.2 and §13.1.5, ignore Range on HEAD or when If-Range is present without validators.
+      const allowRange = request.method === 'GET' && !request.headers['if-range'] && !compressible;
+      const byteRange = allowRange ? parseByteRange(request.headers.range, file.size) : null;
+
+      if (byteRange === 'unsatisfiable') {
+        response.writeHead(416, {
+          'Content-Range': `bytes */${file.size}`,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': cacheControl,
+        });
+        return response.end();
+      }
+
+      if (byteRange) {
+        const length = byteRange.end - byteRange.start + 1;
+        response.writeHead(206, {
+          'Content-Type': type,
+          'Content-Length': length,
+          'Content-Range': `bytes ${byteRange.start}-${byteRange.end}/${file.size}`,
+          'Accept-Ranges': 'bytes',
+          'Cache-Control': cacheControl,
+        });
+        await streamFile(file.physical, response, { start: byteRange.start, end: byteRange.end });
+        return;
+      }
+
       const gzip = compressible && acceptsGzip(request.headers['accept-encoding']);
       if (compressible) response.setHeader('Vary', 'Accept-Encoding');
+      else response.setHeader('Accept-Ranges', 'bytes');
       if (gzip) response.setHeader('Content-Encoding', 'gzip');
       else response.setHeader('Content-Length', file.size);
       response.writeHead(200, {
         'Content-Type': type,
-        'Cache-Control': actionPage ? 'no-store' : cachePolicy(pathname, extension),
+        'Cache-Control': cacheControl,
       });
       if (request.method === 'HEAD') return response.end();
-      const stream = createReadStream(file.physical);
-      await (gzip ? pipeline(stream, createGzip({ level: 6 }), response) : pipeline(stream, response));
+      await streamFile(file.physical, response, { gzip });
     } catch {
       if (response.destroyed) return;
       console.error('Website request failed');

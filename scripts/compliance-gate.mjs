@@ -43,9 +43,14 @@ const forbiddenRules = [
   { label: 'Legacy Portaly billing', pattern: /\bPortaly\b/i },
   { label: 'Stale 0.3.0 release mention', pattern: /\b0\.3\.0\b/ },
   { label: 'Deprecated repaint claim', pattern: /\brepaint\b/i },
+  { label: 'Deprecated song.repaint claim', pattern: /song\.repaint/i },
+  { label: 'Deprecated partial repaint (zh)', pattern: /局部重繪/ },
   { label: 'Deprecated partial redo (zh)', pattern: /局部重做/ },
   { label: 'Deprecated partial redo (en)', pattern: /partial redo/i },
   { label: 'Unfinished draft marker', pattern: /draft under review/i },
+  { label: 'Unapproved Pair 02 asset reference', pattern: /02-vocal-retake/i },
+  { label: 'Stale demo placeholder (zh)', pattern: /0\.4\s*私測實錄準備中/ },
+  { label: 'Stale demo placeholder (en)', pattern: /0\.4 private test recording in progress/i },
   { label: 'TBC placeholder', pattern: /\bTBC\b/i },
   { label: 'Unconfirmed placeholder (zh)', pattern: /待確認/ },
   { label: 'Deletion receipt claim (zh)', pattern: /刪除收據/ },
@@ -162,7 +167,43 @@ if (!existsSync(publicPrivacyPath) || !existsSync(distPrivacyPath)) {
   }
 }
 
-// 3. Verify Gigra 1200x630 OG image
+function readWebpDimensions(buf) {
+  if (buf.length < 30 || buf.subarray(0, 4).toString('ascii') !== 'RIFF' || buf.subarray(8, 12).toString('ascii') !== 'WEBP') {
+    return null;
+  }
+  const chunk = buf.subarray(12, 16).toString('ascii');
+  if (chunk === 'VP8X') {
+    const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+    const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    return { width, height };
+  }
+  if (chunk === 'VP8L' && buf.length >= 25 && buf[20] === 0x2f) {
+    const bits = buf.readUInt32LE(21);
+    return { width: 1 + (bits & 0x3fff), height: 1 + ((bits >> 14) & 0x3fff) };
+  }
+  if (chunk === 'VP8 ' && buf.length >= 30) {
+    return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  }
+  return null;
+}
+
+function parseCspDirectives(policyValue, sourceLabel) {
+  const directives = new Map();
+  for (const rawPart of policyValue.split(';')) {
+    const trimmed = rawPart.trim();
+    if (!trimmed) continue;
+    const tokens = trimmed.split(/\s+/);
+    const name = tokens[0].toLowerCase();
+    if (directives.has(name)) {
+      errors.push(`[CSP] ${sourceLabel} contains duplicate directive "${name}"`);
+      continue;
+    }
+    directives.set(name, tokens.slice(1).join(' '));
+  }
+  return directives;
+}
+
+// 3. Verify Gigra 1200x630 OG image and Wave 1 Hero + Demo assets
 const ogPath = join(distDir, 'gigra/og-1200x630.png');
 if (!existsSync(ogPath)) {
   errors.push('[REQUIRED] Missing dist/gigra/og-1200x630.png');
@@ -173,6 +214,167 @@ if (!existsSync(ogPath)) {
   const height = buf.readUInt32BE(20);
   if (pngSig !== '89504e470d0a1a0a' || width !== 1200 || height !== 630) {
     errors.push(`[ASSET] dist/gigra/og-1200x630.png invalid PNG dimensions: ${width}x${height} (expected 1200x630)`);
+  }
+}
+
+const wave1AssetSpecs = [
+  {
+    rel: 'gigra/hero-workspace-2x.png',
+    bytes: 194394,
+    sha256: 'de6e1cd3f4db68d3fb30bf4990be1e5e62f9d76f95ee35bb9a81ce18d152ebca',
+    kind: 'png',
+    width: 1440,
+    height: 900,
+  },
+  {
+    rel: 'gigra/hero-workspace-2x.webp',
+    bytes: 76456,
+    sha256: 'e88e9a51fa14a7c0aafa34d6b8054c60693d2190082de5cf2268898d7d7eb8ad',
+    kind: 'webp',
+    width: 1440,
+    height: 900,
+  },
+  {
+    rel: 'gigra/demos/01-vocal-sing-before.m4a',
+    bytes: 149489,
+    sha256: '2f5a8a4248a98da1a6597f54e8fe77e253ed500986f9c661ac8fb0e6fffc84a8',
+    kind: 'm4a',
+  },
+  {
+    rel: 'gigra/demos/01-vocal-sing-before.mp3',
+    bytes: 145197,
+    sha256: '1e8fc7d95f6fca91a618e0e12d93e76356b29d77f032629c75dabfe98f0651ce',
+    kind: 'mp3',
+  },
+  {
+    rel: 'gigra/demos/01-vocal-sing-after.m4a',
+    bytes: 149509,
+    sha256: 'a1bf2b72084a9bce183b1dcb0aef41dacd6e8a3c34f59d0b5cf7beb7bb06b9f1',
+    kind: 'm4a',
+  },
+  {
+    rel: 'gigra/demos/01-vocal-sing-after.mp3',
+    bytes: 145197,
+    sha256: '615eb0d442d7033fc74f35908f2ab8d44863e466d7f42c797cff08cf2ee9e443',
+    kind: 'mp3',
+  },
+  {
+    rel: 'gigra/demos/03-song-generate-before.m4a',
+    bytes: 369638,
+    sha256: '3eac95c39772b0bcc357a103fb32a15398b66f77e54c1f6d024ed7a868f641b2',
+    kind: 'm4a',
+  },
+  {
+    rel: 'gigra/demos/03-song-generate-before.mp3',
+    bytes: 361197,
+    sha256: 'fccd68880c9f544669032133f834f24112d3ccec5b6a4e12b9cd1ad0b39f5823',
+    kind: 'mp3',
+  },
+  {
+    rel: 'gigra/demos/03-song-generate-after.m4a',
+    bytes: 369869,
+    sha256: 'd2ae68d594329a692dfa5b1759744ff93d2c0c0a04de3802d797a361ab5396dd',
+    kind: 'm4a',
+  },
+  {
+    rel: 'gigra/demos/03-song-generate-after.mp3',
+    bytes: 361197,
+    sha256: '346b2afce49c5d85eee1a547420fc0c0453ae9c8e1289d0ad6c9d8676a1b1b5e',
+    kind: 'mp3',
+  },
+];
+
+const verifiedAssetHashes = { public: new Map(), dist: new Map() };
+
+for (const baseLabel of ['public', 'dist']) {
+  const baseDir = baseLabel === 'public' ? resolve('public') : distDir;
+  for (const spec of wave1AssetSpecs) {
+    const full = join(baseDir, spec.rel);
+    if (!existsSync(full)) {
+      errors.push(`[REQUIRED] Missing Wave 1 asset: ${baseLabel}/${spec.rel}`);
+      continue;
+    }
+    const buf = readFileSync(full);
+    if (buf.length !== spec.bytes) {
+      errors.push(`[ASSET] ${baseLabel}/${spec.rel} unexpected byte size: ${buf.length} (expected ${spec.bytes})`);
+      continue;
+    }
+    const actualHash = sha256(buf);
+    verifiedAssetHashes[baseLabel].set(spec.rel, actualHash);
+    if (actualHash !== spec.sha256) {
+      errors.push(`[ASSET] ${baseLabel}/${spec.rel} SHA-256 mismatch: ${actualHash} (expected ${spec.sha256})`);
+    }
+    if (spec.kind === 'png') {
+      const pngSig = buf.subarray(0, 8).toString('hex');
+      const width = buf.readUInt32BE(16);
+      const height = buf.readUInt32BE(20);
+      if (pngSig !== '89504e470d0a1a0a' || width !== spec.width || height !== spec.height) {
+        errors.push(`[ASSET] ${baseLabel}/${spec.rel} invalid PNG header or dimensions: ${width}x${height}`);
+      }
+    } else if (spec.kind === 'webp') {
+      const dims = readWebpDimensions(buf);
+      if (!dims || dims.width !== spec.width || dims.height !== spec.height) {
+        errors.push(`[ASSET] ${baseLabel}/${spec.rel} invalid WebP header or dimensions`);
+      }
+    } else if (spec.kind === 'm4a') {
+      if (buf.length < 12 || buf.subarray(4, 8).toString('ascii') !== 'ftyp') {
+        errors.push(`[ASSET] ${baseLabel}/${spec.rel} missing ISO ftyp box header`);
+      }
+    } else if (spec.kind === 'mp3') {
+      const hasId3 = buf.length >= 3 && buf.subarray(0, 3).toString('ascii') === 'ID3';
+      const hasMpegSync = buf.length >= 2 && buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0;
+      if (!hasId3 && !hasMpegSync) {
+        errors.push(`[ASSET] ${baseLabel}/${spec.rel} missing ID3 or MPEG frame sync header`);
+      }
+    }
+  }
+}
+
+for (const spec of wave1AssetSpecs) {
+  const pubHash = verifiedAssetHashes.public.get(spec.rel);
+  const distHash = verifiedAssetHashes.dist.get(spec.rel);
+  if (pubHash && distHash && pubHash !== distHash) {
+    errors.push(`[ASSET] public/${spec.rel} and dist/${spec.rel} SHA-256 diverged (${pubHash} vs ${distHash})`);
+  }
+}
+
+const allowedGigraStaticFiles = new Set([
+  'icon-32.png',
+  'icon-180.png',
+  'icon-192.png',
+  'icon-512.png',
+  'icon.svg',
+  'og-1200x630.png',
+  'site.webmanifest',
+  ...wave1AssetSpecs.map((spec) => spec.rel.replace(/^gigra\//, '')),
+]);
+
+const allowedDistGigraRoutes = new Set([
+  'index.html',
+  'features/index.html',
+  'features/ai/index.html',
+  'pricing/index.html',
+  'waitlist/index.html',
+  'waitlist/confirm/index.html',
+  'waitlist/unsubscribe/index.html',
+  'release-notes/index.html',
+  'manual/index.html',
+  'privacy/index.html',
+  'terms/index.html',
+  'refund/index.html',
+]);
+
+for (const [label, dirToCheck, allowRoutes] of [
+  ['public/gigra', resolve('public/gigra'), false],
+  ['dist/gigra', join(distDir, 'gigra'), true],
+]) {
+  for (const filePath of walk(dirToCheck)) {
+    const relFromGigra = relative(dirToCheck, filePath).replaceAll('\\', '/');
+    const isAllowed =
+      allowedGigraStaticFiles.has(relFromGigra) || (allowRoutes && allowedDistGigraRoutes.has(relFromGigra));
+    if (!isAllowed) {
+      errors.push(`[BOUNDARY] Unexpected file in ${label}: ${relFromGigra}`);
+    }
   }
 }
 
@@ -257,26 +459,26 @@ for (const route of expectedRoutes) {
   }
 }
 
-// 7. Verify the active CSP and the archived Nginx policy.
+// 7. Verify the active CSP and the archived Nginx policy via full directive parsing.
+const nginxConfig = readFileSync(resolve('nginx.conf'), 'utf8');
+const nginxCspMatch = nginxConfig.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"/i);
+if (!nginxCspMatch) {
+  errors.push('[CSP] nginx.conf is missing a Content-Security-Policy header');
+}
+
 const policies = {
   'server/security.mjs': securityHeaders['Content-Security-Policy'],
-  'nginx.conf': readFileSync(resolve('nginx.conf'), 'utf8'),
+  ...(nginxCspMatch ? { 'nginx.conf': nginxCspMatch[1] } : {}),
 };
 for (const [source, policy] of Object.entries(policies)) {
-  if (!policy.includes('https://plausible.io')) {
-    errors.push(`[CSP] ${source} must allow https://plausible.io`);
+  const directives = parseCspDirectives(policy, source);
+  const scriptSrc = directives.get('script-src');
+  if (scriptSrc !== "'self' https://plausible.io") {
+    errors.push(`[CSP] ${source} script-src must be exactly "'self' https://plausible.io" (got ${JSON.stringify(scriptSrc)})`);
   }
-  const scriptSrcMatch = policy.match(/script-src\s+([^;"]+)/i);
-  if (!scriptSrcMatch) {
-    errors.push(`[CSP] ${source} is missing a script-src directive`);
-  } else {
-    const scriptSrc = scriptSrcMatch[1];
-    if (scriptSrc.includes('unsafe-inline')) {
-      errors.push(`[CSP] ${source} script-src must not allow unsafe-inline`);
-    }
-    if (!scriptSrc.includes('https://plausible.io')) {
-      errors.push(`[CSP] ${source} script-src must allow https://plausible.io`);
-    }
+  const mediaSrc = directives.get('media-src');
+  if (mediaSrc !== "'self'") {
+    errors.push(`[CSP] ${source} media-src must be exactly "'self'" (got ${JSON.stringify(mediaSrc)})`);
   }
   if (/googletagmanager|google-analytics|analytics\.google\.com|fonts\.googleapis|fonts\.gstatic|unsafe-eval|G-VBQXEDKNMH/i.test(policy)) {
     errors.push(`[CSP] ${source} contains a prohibited directive, identifier or domain`);

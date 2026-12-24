@@ -169,7 +169,7 @@ export const gigraLegal = {
         {
           heading: '4. 雲端 AI 能力、點數與上傳權利責任',
           list: [
-            '現行私測能力：0.4 私測階段涵蓋 SoulX（vocal.sing、vocal.retake 局部重唱）與 ACE（song.generate 短樂句草稿）。',
+            '現行私測能力：0.4 私測階段涵蓋 SoulX（vocal.sing、vocal.retake 局部重唱）與 ACE（song.generate 編曲草稿）。',
             '透明扣點與退點：每次執行前顯示點數上限，你確認後才開始；工作失敗或未啟動時，預扣點數自動退回。點數包自購買起 12 個月內有效。',
             '素材合法授權與聲音同意：你上傳至雲端 AI 之任何音訊、歌詞與參考人聲，必須為你有權使用或已取得本人明確同意之素材，禁止冒充真人或從事侵權、違法行為。',
             '自有 API 金鑰與 MCP：透過你自有之 Anthropic／OpenAI API 金鑰或本機 MCP 客戶端執行之操作，其費用與合規責任依該服務條款辦理。',

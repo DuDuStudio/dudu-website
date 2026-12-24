@@ -1,4 +1,6 @@
 import { WaitlistAction, WaitlistForm } from './WaitlistForm';
+import { DemosSection } from './DemoPlayerSection';
+import { HERO_CAPTURE } from './demosData';
 import { useEffect, useRef, useState } from 'react';
 import {
   Menu,
@@ -18,8 +20,26 @@ import preview from './app-preview.html?raw';
 import { faqFor, icons as appIcons, labels, pages, pathFor } from './data';
 import './gigra.css';
 
-const WAVE_BARS_BEFORE = [24, 38, 30, 48, 34, 52, 28, 44, 32, 40, 26, 46, 36, 30, 42, 24, 38, 30];
-const WAVE_BARS_AFTER = [36, 62, 54, 78, 66, 84, 58, 72, 64, 76, 52, 82, 68, 56, 74, 48, 62, 50];
+function HeroShot({ lang }) {
+  return (
+    <figure className="gx-shot gx-shot-hero">
+      <div className="gx-shot-frame">
+        <picture>
+          <source srcSet={HERO_CAPTURE.webpSrc} type="image/webp" />
+          <img
+            src={HERO_CAPTURE.pngSrc}
+            width={HERO_CAPTURE.width}
+            height={HERO_CAPTURE.height}
+            alt={HERO_CAPTURE.alt[lang]}
+            decoding="async"
+            fetchPriority="high"
+          />
+        </picture>
+      </div>
+      <figcaption>{HERO_CAPTURE.caption[lang]}</figcaption>
+    </figure>
+  );
+}
 
 function Shot({ crop = 'full', lang }) {
   const ref = useRef(null);
@@ -47,8 +67,8 @@ function Shot({ crop = 'full', lang }) {
         role="img"
         aria-label={
           lang === 'en'
-            ? 'Gigra multi-track workspace preview: tracks, timeline, version lane and muted candidate track'
-            : 'Gigra 多軌工作區預覽：音軌、時間軸、版本軌與靜音候選軌'
+            ? 'Gigra multi-track workspace illustrative preview: tracks, timeline, version lane and muted candidate track'
+            : 'Gigra 多軌工作區介面示意圖：音軌、時間軸、版本軌與靜音候選軌'
         }
         style={{ aspectRatio: `${w}/${h}` }}
       >
@@ -65,8 +85,8 @@ function Shot({ crop = 'full', lang }) {
       </div>
       <figcaption>
         {lang === 'en'
-          ? 'Gigra 07A workspace layout preview (Chinese UI)'
-          : 'Gigra 07A 多軌工作區介面預覽'}
+          ? 'Gigra 07A workspace layout illustrative preview (Chinese UI)'
+          : 'Gigra 07A 多軌工作區介面示意圖'}
       </figcaption>
     </figure>
   );
@@ -94,75 +114,6 @@ function StatusGrid({ lang }) {
                 ))}
               </ul>
             </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function DemoCard({ demo, en }) {
-  const [mode, setMode] = useState('after');
-  const bars = mode === 'after' ? WAVE_BARS_AFTER : WAVE_BARS_BEFORE;
-
-  return (
-    <article className="gx-panel gx-demo-card">
-      <div className="gx-demo-head">
-        <span>{demo.num}</span>
-        <span>{demo.engine}</span>
-      </div>
-      <h3>{demo.title}</h3>
-      <div className="gx-demo-toggle" role="group" aria-label={en ? 'A/B mode toggle' : 'A/B 模式切換'}>
-        <button
-          type="button"
-          className={mode === 'before' ? 'is-active' : ''}
-          aria-pressed={mode === 'before'}
-          onClick={() => setMode('before')}
-        >
-          Before
-        </button>
-        <button
-          type="button"
-          className={mode === 'after' ? 'is-active is-ai' : ''}
-          aria-pressed={mode === 'after'}
-          onClick={() => setMode('after')}
-        >
-          After (AI)
-        </button>
-      </div>
-      <div className={`gx-wave${mode === 'after' ? ' is-after' : ''}`} aria-hidden="true">
-        {bars.map((height, idx) => (
-          <span key={idx} style={{ height: `${height}%` }} />
-        ))}
-      </div>
-      <p className="gx-demo-meta">
-        <strong>{mode === 'after' ? demo.afterLabel : demo.beforeLabel}</strong>
-        {' — '}
-        {mode === 'after' ? demo.afterNote : demo.beforeNote}
-      </p>
-      <p className="gx-demo-status">{demo.status}</p>
-    </article>
-  );
-}
-
-function DemosSection({ lang }) {
-  const en = lang === 'en';
-  const demos = content[lang].demos;
-  return (
-    <section className="gx-section gx-muted-bg" id="demos">
-      <div className="gx-container">
-        <span className="gx-badge gx-badge--mint">
-          {en ? 'Raw engine output · No external commercial mastering' : '真實引擎輸出 · 無額外商業母帶後製'}
-        </span>
-        <h2 style={{ marginTop: 14 }}>{en ? 'A/B audio demo slots (0.4 private testing)' : '3 組 A/B 實錄試聽卡位'}</h2>
-        <p className="gx-lead">
-          {en
-            ? 'Every cloud AI render drops onto a muted candidate track for side-by-side auditioning. Real 0.4 private test recordings are being prepared; we do not publish synthetic placeholder audio.'
-            : '所有雲端 AI 結果都會以靜音候選軌進入時間軸供你 A/B 對照試聽。以下保留 3 組真實引擎實錄卡位，不放置假音檔，待 0.4 私測實錄驗收完成後直接掛載。'}
-        </p>
-        <div className="gx-grid gx-three">
-          {demos.map((demo) => (
-            <DemoCard key={demo.id} demo={demo} en={en} />
           ))}
         </div>
       </div>
@@ -466,7 +417,7 @@ function Home({ lang }) {
               ))}
             </dl>
           </div>
-          <Shot lang={lang} />
+          <HeroShot lang={lang} />
         </div>
       </section>
 

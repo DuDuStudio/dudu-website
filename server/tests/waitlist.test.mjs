@@ -27,17 +27,23 @@ const signup = {
 };
 const emailHash = sha256('artist@example.net');
 const deletion = FieldValue.delete();
+const audioFixture = Buffer.from(
+  Array.from({ length: 1024 }, (_, idx) => String.fromCharCode(65 + (idx % 26))).join(''),
+  'ascii',
+);
 let distDir;
 
 before(async () => {
   distDir = await mkdtemp(join(tmpdir(), 'gigra-waitlist-'));
-  const paths = ['duduclaw/privacy', 'en/gigra/waitlist/confirm', 'en/gigra/waitlist/unsubscribe', 'fonts', 'assets'];
+  const paths = ['duduclaw/privacy', 'en/gigra/waitlist/confirm', 'en/gigra/waitlist/unsubscribe', 'fonts', 'assets', 'gigra/demos'];
   await Promise.all(paths.map((path) => mkdir(join(distDir, path), { recursive: true })));
   await Promise.all([
     writeFile(join(distDir, 'index.html'), '<main>Website</main>'.repeat(100)),
     writeFile(join(distDir, 'en/gigra/waitlist/confirm/index.html'), '<h1>Confirm your Gigra waitlist signup</h1>'),
     writeFile(join(distDir, 'en/gigra/waitlist/unsubscribe/index.html'), '<h1>Delete your waitlist entry</h1>'),
     writeFile(join(distDir, 'assets/index-Ab123_-9.js'), 'export {};'),
+    writeFile(join(distDir, 'gigra/demos/sample.m4a'), audioFixture),
+    writeFile(join(distDir, 'gigra/demos/sample.mp3'), audioFixture),
     cp('public/duduclaw/privacy/index.html', join(distDir, 'duduclaw/privacy/index.html')),
     cp('public/fonts/UncutSans-Variable.woff2', join(distDir, 'fonts/UncutSans-Variable.woff2')),
     cp('public/plausible-init.js', join(distDir, 'plausible-init.js')),
@@ -110,6 +116,7 @@ async function fixture(t, { mailer, ...rateOptions } = {}) {
   t.after(() => new Promise((done) => server.close(done)));
   const port = server.address().port;
   const get = (path, headers) => fetch(`http://127.0.0.1:${port}${path}`, { headers });
+  const head = (path, headers) => fetch(`http://127.0.0.1:${port}${path}`, { method: 'HEAD', headers });
   const post = (path, data, headers = {}) => fetch(`http://127.0.0.1:${port}${path}`, {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
@@ -123,7 +130,7 @@ async function fixture(t, { mailer, ...rateOptions } = {}) {
     req.on('error', reject);
     req.end();
   });
-  return { ...memory, mail, store, get, post, raw, now, advance: (ms) => { time += ms; } };
+  return { ...memory, mail, store, get, head, post, raw, now, advance: (ms) => { time += ms; } };
 }
 
 test('signup normalizes the email and stores optional answers, locale, UTM and hash-only tokens', async (t) => {
@@ -226,6 +233,7 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   const home = await f.get('/', { 'Accept-Encoding': 'gzip' });
   const csp = home.headers.get('content-security-policy');
   assert.match(csp, /script-src 'self' https:\/\/plausible\.io;/);
+  assert.match(csp, /media-src 'self';/);
   assert.match(csp, /connect-src 'self' https:\/\/plausible\.io;/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/i);
   assert.doesNotMatch(csp, /unsafe-eval|google-analytics|googletagmanager|fonts\.google/i);
@@ -260,6 +268,97 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   const missing = await f.get('/api/foo');
   assert.equal(missing.status, 404);
   assert.deepEqual(await missing.json(), { error: 'not_found' });
+});
+
+test('serves audio MIME types and enforces RFC 9110 Range boundaries', async (t) => {
+  const f = await fixture(t);
+  const fullText = audioFixture.toString('ascii');
+
+  // Full audio fetch verifies MIME, Accept-Ranges, and 30-day caching.
+  const m4a = await f.get('/gigra/demos/sample.m4a');
+  assert.equal(m4a.status, 200);
+  assert.equal(m4a.headers.get('content-type'), 'audio/mp4');
+  assert.equal(m4a.headers.get('accept-ranges'), 'bytes');
+  assert.equal(m4a.headers.get('content-length'), '1024');
+  assert.match(m4a.headers.get('cache-control'), /2592000/);
+  assert.equal(await m4a.text(), fullText);
+
+  // Prefix range returns 206 with exact Content-Range and Content-Length.
+  const prefix = await f.get('/gigra/demos/sample.mp3', { Range: 'bytes=0-99' });
+  assert.equal(prefix.status, 206);
+  assert.equal(prefix.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(prefix.headers.get('accept-ranges'), 'bytes');
+  assert.equal(prefix.headers.get('content-range'), 'bytes 0-99/1024');
+  assert.equal(prefix.headers.get('content-length'), '100');
+  assert.equal(await prefix.text(), fullText.slice(0, 100));
+
+  // Case-insensitive range unit per RFC 9110 §14.1.1 returns 206.
+  const upperUnit = await f.get('/gigra/demos/sample.mp3', { Range: 'Bytes=0-15' });
+  assert.equal(upperUnit.status, 206);
+  assert.equal(upperUnit.headers.get('content-range'), 'bytes 0-15/1024');
+  assert.equal(upperUnit.headers.get('content-length'), '16');
+  assert.equal(await upperUnit.text(), fullText.slice(0, 16));
+
+  // Suffix range returns 206 with exact last 500 bytes.
+  const suffix = await f.get('/gigra/demos/sample.mp3', { Range: 'bytes=-500' });
+  assert.equal(suffix.status, 206);
+  assert.equal(suffix.headers.get('content-range'), 'bytes 524-1023/1024');
+  assert.equal(suffix.headers.get('content-length'), '500');
+  assert.equal(await suffix.text(), fullText.slice(524));
+
+  // Open-ended and end-clamped ranges return 206 up to the last byte.
+  const openEnded = await f.get('/gigra/demos/sample.mp3', { Range: 'bytes=1000-' });
+  assert.equal(openEnded.status, 206);
+  assert.equal(openEnded.headers.get('content-range'), 'bytes 1000-1023/1024');
+  assert.equal(await openEnded.text(), fullText.slice(1000));
+
+  const clamped = await f.get('/gigra/demos/sample.mp3', { Range: 'bytes=1000-5000' });
+  assert.equal(clamped.status, 206);
+  assert.equal(clamped.headers.get('content-range'), 'bytes 1000-1023/1024');
+  assert.equal(await clamped.text(), fullText.slice(1000));
+
+  // HEAD with Range ignores Range and returns 200 with full Content-Length and empty body.
+  const headRange = await f.head('/gigra/demos/sample.mp3', { Range: 'bytes=0-99' });
+  assert.equal(headRange.status, 200);
+  assert.equal(headRange.headers.get('content-length'), '1024');
+  assert.equal(headRange.headers.get('accept-ranges'), 'bytes');
+  assert.equal(headRange.headers.get('content-range'), null);
+  assert.equal(await headRange.text(), '');
+
+  // If-Range without validators ignores Range and returns full 200.
+  const ifRange = await f.get('/gigra/demos/sample.mp3', {
+    Range: 'bytes=0-99',
+    'If-Range': '"v1"',
+  });
+  assert.equal(ifRange.status, 200);
+  assert.equal(ifRange.headers.get('content-length'), '1024');
+  assert.equal(ifRange.headers.get('content-range'), null);
+  assert.equal(await ifRange.text(), fullText);
+
+  // Malformed or multi-range headers are ignored and return full 200.
+  for (const malformed of [
+    'bytes=0x0-10',
+    'bytes=1e2-200',
+    'bytes=+1-10',
+    'bytes= 0-10',
+    'bytes=0-10,20-30',
+    'bytes=-',
+    'items=0-10',
+    'invalid-range',
+  ]) {
+    const res = await f.get('/gigra/demos/sample.mp3', { Range: malformed });
+    assert.equal(res.status, 200, `expected 200 for malformed Range "${malformed}"`);
+    assert.equal(res.headers.get('content-length'), '1024');
+    assert.equal(await res.text(), fullText);
+  }
+
+  // Unsatisfiable single decimal ranges return 416 with Content-Range: bytes */<size>.
+  for (const unsatisfiable of ['bytes=99999999-', 'bytes=-0', 'bytes=1024-1030', 'bytes=50-10']) {
+    const res = await f.get('/gigra/demos/sample.mp3', { Range: unsatisfiable });
+    assert.equal(res.status, 416, `expected 416 for Range "${unsatisfiable}"`);
+    assert.equal(res.headers.get('content-range'), 'bytes */1024');
+    assert.equal(res.headers.get('accept-ranges'), 'bytes');
+  }
 });
 
 test('rejects cross-origin, non-JSON, oversized and malformed requests before writes', async (t) => {
