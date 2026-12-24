@@ -11,7 +11,7 @@ const Nav = ({ lang = 'zh-TW' }) => {
   const homeHref = lang === 'en' ? '/en/' : '/';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 48);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -40,7 +40,7 @@ const Nav = ({ lang = 'zh-TW' }) => {
           aria-label="Dudu Technology Ltd. 嘟嘟數位科技有限公司"
           onClick={closeMenu}
         >
-          <BrandMark name="company" size={32} />
+          <BrandMark name="company" size={34} loading="eager" />
           <span className="nav__word">
             <span className="nav__word-en">Dudu Technology Ltd.</span>
             <span className="nav__word-zh">嘟嘟數位科技有限公司</span>

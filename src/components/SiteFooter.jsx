@@ -15,10 +15,10 @@ const SiteFooter = ({ lang = 'zh-TW' }) => {
     <footer className="footer">
       <div className="footer__in">
         <div className="footer__co">
-          <BrandMark name="company" size={36} className="footer__mark" />
+          <BrandMark name="company" size={36} className="footer__mark" loading="lazy" />
           <p className="footer__id">
             <b>{legalEntity.nameEn}</b>
-            <span>
+            <span className="num">
               {legalEntity.nameZh} · {copy.taxPrefix} {legalEntity.taxId}
             </span>
             <span>{address}</span>
@@ -38,7 +38,7 @@ const SiteFooter = ({ lang = 'zh-TW' }) => {
         <div className="footer__grp">
           <span>{copy.contact}</span>
           <a href={`mailto:${legalEntity.legalEmail}`}>{legalEntity.legalEmail}</a>
-          <a href={`tel:${legalEntity.companyPhone.replace(/-/g, '')}`} className="mono">
+          <a href={`tel:${legalEntity.companyPhone.replace(/-/g, '')}`} className="num">
             {legalEntity.companyPhoneDisplay}
           </a>
           <a href={legalEntity.githubUrl} target="_blank" rel="noopener noreferrer">

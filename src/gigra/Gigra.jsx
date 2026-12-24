@@ -1,6 +1,7 @@
 import { WaitlistAction, WaitlistForm } from './WaitlistForm';
 import { DemosSection } from './DemoPlayerSection';
 import { HERO_CAPTURE } from './demosData';
+import ParallaxStage from '../components/ParallaxStage';
 import { useEffect, useRef, useState } from 'react';
 import {
   Menu,
@@ -11,7 +12,6 @@ import {
   SlidersHorizontal,
   AudioLines,
   ShieldCheck,
-  Cpu,
 } from 'lucide-react';
 import content from './content.json';
 import { gigraLegal } from './legalContent';
@@ -31,8 +31,7 @@ function HeroShot({ lang }) {
             width={HERO_CAPTURE.width}
             height={HERO_CAPTURE.height}
             alt={HERO_CAPTURE.alt[lang]}
-            decoding="async"
-            fetchPriority="high"
+            loading="lazy"
           />
         </picture>
       </div>
@@ -101,12 +100,12 @@ function StatusGrid({ lang }) {
         <h2>{en ? 'Current progress' : '目前進度'}</h2>
         <p className="gx-lead">
           {en
-            ? 'Gigra is in 0.4 private testing and not on public sale yet. Here is the exact line between what works today and what is planned.'
-            : 'Gigra 目前處於 0.4 封閉私測階段，尚未公開販售。以下清楚區分已就緒功能、私測能力與發售里程碑。'}
+            ? 'Gigra is in 0.4.0 private testing and not on public sale yet. Here is the exact line between what works today and what is planned.'
+            : 'Gigra 目前處於 0.4.0 封閉私測階段，尚未公開販售。以下清楚區分已就緒功能、私測能力與發售里程碑。'}
         </p>
         <div className="gx-grid gx-four">
           {cards.map((card) => (
-            <article className={`gx-status-card gx-status-card--${card.tone}`} key={card.stage}>
+            <article className={`gx-status-col gx-status-col--${card.tone}`} key={card.stage}>
               <h3>{card.stage}</h3>
               <ul>
                 {card.items.map((item) => (
@@ -126,60 +125,24 @@ function Light({ lang }) {
   return (
     <section className="gx-section gx-light" id="light">
       <div className="gx-container">
-        <h2>{en ? '64 tracks. About 315 MB while arranging.' : '64 軌編曲實測，記憶體峰值約 315 MB'}</h2>
+        <h2>
+          {en
+            ? 'Native Apple silicon core built to stay light'
+            : '為 Apple silicon 打造的輕量原生核心'}
+        </h2>
         <p className="gx-lead">
           {en
-            ? 'Tracks play pre-rendered audio by default. Only the track you are actively editing loads its live plug-ins.'
-            : '每一軌平常播放已算好的音訊，只有你正在編輯的那一軌載入即時外掛。'}
+            ? 'Tracks play pre-rendered audio by default. Only the track you are actively editing loads its live Audio Unit plug-ins, keeping projects local on your Mac.'
+            : '每一軌平常播放預先算好的音訊，只有你正在編輯的那一軌載入即時 Audio Unit 外掛，工程檔預設完全留在本機 Mac。'}
         </p>
-        <div className="gx-grid gx-two">
-          <div className="gx-panel">
-            <h3>{en ? 'Measured peak memory' : '記憶體峰值實測'}</h3>
-            <p className="gx-number">
-              315 <small>MB</small>
-            </p>
-            <div className="gx-memory" aria-hidden="true">
-              <span />
-            </div>
-            <div className="gx-ticks" aria-hidden="true">
-              <span>0</span>
-              <span>4 GB</span>
-              <span>8 GB</span>
-              <span>12 GB</span>
-              <span>16 GB</span>
-            </div>
-            <p className="gx-fine">
-              {en
-                ? '64 tracks × 200 regions each while arranging. The same run peaked at ~373 MB overall with a 200-track mixer open. Measured 2026-12-05 (Release build, 1440×900 window, Apple silicon Mac mini).'
-                : '64 軌 × 每軌 200 區段編曲階段實測約 315 MB；同一次測試開至 200 軌混音台整段最高約 373 MB。2026-12-05 實測（Release 版、1440×900 視窗、Apple silicon Mac mini）。'}
-            </p>
-          </div>
-          <div className="gx-panel">
-            <h3>{en ? 'Frame budget' : '畫面更新預算'}</h3>
-            <p className="gx-number">
-              16 <small>ms</small>
-            </p>
-            <div className="gx-frames" aria-hidden="true">
-              {[45, 58, 49, 63, 51, 67, 53, 42, 59, 52, 65, 47, 58, 50, 61, 46, 55, 48, 63, 51].map(
-                (height, i) => (
-                  <i key={i} style={{ height: `${height}%` }} />
-                ),
-              )}
-            </div>
-            <p className="gx-fine">
-              {en
-                ? 'Timeline, 200-track mixer and piano roll targeted within a 16 ms frame budget. Bars are illustrative rather than per-frame telemetry.'
-                : '時間軸、200 軌混音台與鋼琴捲簾以每幀 16 ms 預算設計；上圖為示意，非逐幀數據。'}
-            </p>
-          </div>
-        </div>
+
         <div className="gx-split gx-explain">
           <div>
-            <h3>{en ? 'Why it stays light' : '為什麼能保持輕量'}</h3>
+            <h3>{en ? 'Audition the full mix while editing one track' : '編輯單軌時流暢聆聽完整編曲'}</h3>
             <p>
               {en
-                ? 'Keep auditioning the entire arrangement while editing a single track.'
-                : '一邊修改單一音軌，一邊流暢聆聽完整編曲。'}
+                ? 'Designed for macOS 15+ on Apple silicon with a 16 ms UI frame target across the timeline, mixer, and piano roll. Full formal memory benchmarks will be published once the original benchmark report is finalized.'
+                : '專為 Apple silicon 與 macOS 15 以上打造，時間軸、混音台與鋼琴捲簾皆以低延遲回應為目標；完整記憶體與回歸基準數據將於原始基準報告定稿後公開。'}
             </p>
           </div>
           <div className="gx-track-stack">
@@ -207,32 +170,30 @@ function PrivacyBoundary({ lang }) {
   return (
     <section className="gx-section" id="privacy-boundary">
       <div className="gx-container">
-        <div className="gx-panel gx-boundary-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ShieldCheck size={22} color="#6FD0C1" aria-hidden="true" />
-            <h2 style={{ margin: 0, fontSize: 24 }}>
-              {en ? 'Cloud AI & Privacy Boundary' : '雲端處理誠實邊界（RunPod US-IL-1）'}
-            </h2>
+        <div className="gx-boundary-block">
+          <div className="gx-boundary-head">
+            <ShieldCheck size={22} aria-hidden="true" />
+            <h2>{en ? 'Cloud AI and privacy boundary' : '雲端處理誠實邊界（RunPod US-IL-1）'}</h2>
           </div>
           <ul className="gx-boundary-list">
             <li>
               {en
-                ? 'Local-first projects: your DAW projects and recordings stay on your Mac by default. We never train AI models on your audio, vocals or lyrics.'
-                : '工程檔預設留在本機 Mac：不拿你的錄音、人聲或歌詞訓練 AI 模型，目前 0.4 測試版亦未內建使用統計。'}
+                ? 'Local-first projects: your DAW projects and recordings stay on your Mac by default. We never train AI models on your audio, vocals, or lyrics, and current 0.4 test builds include zero usage telemetry.'
+                : '工程檔預設留在本機 Mac：不拿你的錄音、人聲或歌詞訓練 AI 模型，目前 0.4 測試版亦為 0 筆使用統計程式碼。'}
             </li>
             <li>
               {en ? (
                 <>
-                  RunPod US-IL-1 processing &amp; cleanup: job inputs and reference vocals are staged in Taiwan (Google Cloud asia-east1), processed on RunPod GPU hosts in Illinois, USA (US-IL-1), and deleted upon job completion. Taiwan staging includes automatic retry with a ~1-day cleanup rule, and generated outputs are cleaned up after ~7 days. See the{' '}
-                  <a className="gx-more" href={pathFor(lang, 'privacy')} style={{ display: 'inline' }}>
+                  RunPod US-IL-1 processing and cleanup (cloud AI only; does not apply when connecting directly with your own Anthropic or OpenAI API key): when you actively run cloud SoulX or ACE jobs, required input audio, reference vocals (limited to your own or explicitly authorized recordings), MIDI, lyrics, and parameters are staged in Taiwan (Google Cloud asia-east1), processed on RunPod GPU hosts in Illinois, USA (US-IL-1), and deleted upon job completion. Taiwan staging includes automatic retry with a roughly 1-day cleanup rule, and generated outputs are cleaned up after roughly 7 days. See the{' '}
+                  <a className="gx-more-inline" href={pathFor(lang, 'privacy')}>
                     Gigra Privacy Policy
                   </a>
                   .
                 </>
               ) : (
                 <>
-                  美國伊利諾州 RunPod（US-IL-1）處理與清理：使用雲端 AI（SoulX / ACE）時，輸入與參考音檔先暫存於 Google Cloud 台灣區，傳送至美國伊利諾州 RunPod（US-IL-1）GPU 主機處理，並於工作結束後刪除工作暫存；台灣區暫存設有失敗自動重試與約 1 天清理規則，產生結果約 7 天後自動刪除。詳見{' '}
-                  <a className="gx-more" href={pathFor(lang, 'privacy')} style={{ display: 'inline' }}>
+                  美國伊利諾州 RunPod（US-IL-1）處理與清理（僅限雲端 SoulX／ACE 任務，自有 Anthropic 或 OpenAI 金鑰直連不適用此路徑）：主動觸發時依任務需要上傳輸入音訊、參考人聲（限本人或取得明確同意之素材）、MIDI、歌詞與參數，先於台灣 Google Cloud Storage 暫存，再交美國伊利諾州 RunPod GPU 主機處理，並於工作結束後刪除；台灣區暫存刪除失敗具自動重試與約 1 天清理規則，產生結果約 7 天後自動清理。詳見{' '}
+                  <a className="gx-more-inline" href={pathFor(lang, 'privacy')}>
                     Gigra 隱私權政策
                   </a>
                   。
@@ -240,26 +201,24 @@ function PrivacyBoundary({ lang }) {
               )}
             </li>
           </ul>
-          <p className="gx-warn-pill">
+          <p className="gx-boundary-note">
             {en
-              ? 'Stem separation reminder: private-testing feature only — will be removed before 1.0 unless a clean commercial license source is secured.'
-              : '分軌功能提醒：私測保留功能，若 1.0 前未取得乾淨商業授權來源將移除。'}
+              ? 'Stem separation notice: held in private testing only, not promised for commercial release, and will be removed before 0.6.0 unless a clean commercial license source is secured.'
+              : '分軌功能說明：僅為私測保留項目，不列為商業版保證賣點，若未取得乾淨商業授權來源將於 0.6.0 前移除。'}
           </p>
         </div>
 
-        <div className="gx-panel gx-tonelab" id="tonelab" style={{ marginTop: 20 }}>
-          <div>
-            <span className="gx-badge gx-badge--mint">
-              <Cpu size={13} aria-hidden="true" />
-              {en ? 'Tech Preview · In Development' : 'Tech Preview · 開發中'}
-            </span>
-            <h3>{en ? 'ToneLab — Modular AI Tone Engine' : 'ToneLab — 可拆分 AI 音色引擎'}</h3>
-            <p style={{ marginBottom: 0 }}>
-              {en
-                ? 'An audio ecosystem engine under internal R&D that recognizes gear types from text descriptions, reference audio, or gear photos and opens the corresponding signal blocks. Not commercially released yet.'
-                : '研發中的音訊生態音色引擎，支援透過文字描述、音訊片段與器材照片辨識器材種類並開啟對應音色單元。目前僅為技術預覽階段，尚未商轉。'}
-            </p>
-          </div>
+        <div className="gx-tonelab" id="tonelab">
+          <h3>
+            {en
+              ? 'ToneLab: modular AI tone engine (Tech Preview in development)'
+              : 'ToneLab：可拆分 AI 音色引擎（Tech Preview 開發中）'}
+          </h3>
+          <p>
+            {en
+              ? 'An audio ecosystem engine under internal R&D that recognizes gear types from text descriptions, reference audio, or gear photos and opens the corresponding signal blocks. Not commercially released and pending human blind listening review.'
+              : '研發中的音訊生態延伸引擎，透過文字描述、音訊片段或器材照片辨識器材種類並開啟對應音色單元。目前僅為技術預覽階段，尚未商轉亦尚未完成真人盲聽驗證。'}
+          </p>
         </div>
       </div>
     </section>
@@ -269,10 +228,28 @@ function PrivacyBoundary({ lang }) {
 function Requirements({ lang }) {
   const en = lang === 'en';
   const rows = [
-    [en ? 'Platform' : '支援平台', en ? 'Apple silicon Mac, macOS 15 or later only (Intel Macs not supported)' : '僅支援 Apple silicon Mac、macOS 15 以上（不支援 Intel Mac）'],
-    [en ? 'Measured footprint' : '實測記憶體參考', en ? '~315 MB arranging 64 tracks; ~373 MB with 200-track mixer (2026-12-05)' : '64 軌編曲約 315 MB、200 軌混音台約 373 MB（2026-12-05 實測）'],
-    [en ? 'License & offline' : '授權與離線寬限', en ? '30-day trial (7-day offline), up to 3 Macs, 90-day offline grace' : '30 天試用（離線 7 天）、3 台 Mac、90 天離線寬限'],
-    [en ? 'Internet' : '網路需求', en ? 'Not required for local DAW work; required only for your AI API key or cloud AI' : '本機錄音編曲完全離線；僅使用自有 AI 金鑰或雲端 AI 時需連線'],
+    [
+      en ? 'Platform' : '支援平台',
+      en
+        ? 'Apple silicon Mac, macOS 15 or later only (Intel Macs and Windows not supported)'
+        : '僅支援 Apple silicon Mac、macOS 15 以上（不支援 Intel Mac 或 Windows）',
+    ],
+    [
+      en ? 'Trial and devices' : '試用與裝置',
+      en
+        ? '30-day trial (including 7-day offline trial) · up to 3 Macs per license'
+        : '30 天試用（其中支援 7 天離線試用）· 單份授權可用於 3 台 Mac',
+    ],
+    [
+      en ? 'Offline license grace' : '授權離線寬限',
+      en ? '90-day offline license grace period' : '90 天授權離線寬限',
+    ],
+    [
+      en ? 'Internet' : '網路需求',
+      en
+        ? 'Not required for local DAW work; required only for your AI API key or cloud AI'
+        : '本機錄音編曲完全離線；僅使用自有 AI 金鑰或雲端 AI 時需連線',
+    ],
   ];
 
   return (
@@ -289,7 +266,7 @@ function Requirements({ lang }) {
         </dl>
         <p className="gx-fine">
           {en
-            ? 'Windows and Linux versions are planned with no release date set.'
+            ? 'Windows and Linux versions are long-term plans with no release date set.'
             : 'Windows 與 Linux 版本在遠期規劃中，尚未排定時程。'}
         </p>
       </div>
@@ -320,9 +297,9 @@ function Steps({ lang, full = false }) {
         <section key={title} className="gx-section" id={`step-${i + 1}`}>
           <div className="gx-container gx-split">
             <div>
-              <span className={`gx-step-no ${i === 2 ? 'gx-ai-text' : ''}`}>
-                {String(i + 1).padStart(2, '0')} · {i === 2 ? 'AI' : en ? 'You' : '你'}
-              </span>
+              <p className={`gx-step-role ${i === 2 ? 'gx-ai-text' : ''}`}>
+                {i === 2 ? 'AI' : en ? 'You' : '你'}
+              </p>
               <h2>{title}</h2>
               <p className="gx-lead">{text}</p>
               {i === 4 && <p>{content[lang].intro[1]}</p>}
@@ -344,8 +321,8 @@ function Cta({ lang }) {
           <h2>{en ? 'Built for musicians who keep final say.' : '讓 AI 協助起稿，由你掌握最終版本。'}</h2>
           <p>
             {en
-              ? 'Paid early access opens March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490 one-time, free 1.x updates).'
-              : '付費搶先體驗預計 2027 年 3 月開放，創始價 NT$2,490（正式買斷 NT$3,490 / US$99.99，1.x 更新免費）。'}
+              ? 'Paid early access is previewed for March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490 one-time, free 1.x updates). Currently in 0.4 private testing.'
+              : '付費搶先體驗預告 2027 年 3 月開放，創始價 NT$2,490（正式買斷 NT$3,490 / US$99.99，1.x 更新免費）。目前為 0.4 私測階段，尚未開放收單。'}
           </p>
         </div>
         <a className="gx-button" href={pathFor(lang, 'waitlist')}>
@@ -359,70 +336,67 @@ function Cta({ lang }) {
 
 function Home({ lang }) {
   const en = lang === 'en';
-  const stats = en
-    ? [
-        ['Measured 2026-12-05 · 64 tracks (200-track mixer ~373 MB)', '≈ 315 MB'],
-        ['March 2027 founder price (regular NT$3,490 / US$99.99)', 'NT$2,490'],
-        ['90-day offline grace · up to 3 Macs per license', '30-day trial'],
-      ]
-    : [
-        ['2026-12-05 64 軌實測（200 軌混音約 373 MB）', '≈ 315 MB'],
-        ['2027-03 創始價（正式 NT$3,490 / US$99.99）', 'NT$2,490'],
-        ['離線寬限 90 天 · 3 台 Mac 啟用', '30 天試用'],
-      ];
 
   return (
     <>
-      <section className="gx-hero">
-        <div className="gx-container">
-          <div className="gx-hero-grid">
-            <div>
-              <span className="gx-badge">
-                {en
-                  ? 'Early access March 2027 · macOS 15+ Apple silicon'
-                  : '2027 年 3 月搶先體驗 · macOS 15+ Apple silicon'}
-              </span>
-              <h1>
-                {en ? (
-                  <>
-                    Native Mac DAW with <em>human-led AI</em>.
-                  </>
-                ) : (
-                  <>
-                    <em>AI</em> 與人類協作的 Mac 原生 DAW
-                  </>
-                )}
-              </h1>
-              <p className="gx-lead">
-                {en
-                  ? 'One-time purchase, projects stay on your Mac, and AI never replaces the artist. Listen, drop a marker, audition muted candidate tracks, and keep every version.'
-                  : '買斷制、檔案留在本機、不取代創作者。在輕量 Mac 原生工作區裡錄音編曲，讓 AI 以靜音候選軌提出建議，每一步都由你決定。'}
-              </p>
-              <div className="gx-actions">
-                <a className="gx-button" href={pathFor(lang, 'waitlist')}>
-                  {en ? 'Join waitlist' : '加入候補名單'}
-                  <ArrowRight size={17} aria-hidden="true" />
-                </a>
-                <a className="gx-button gx-secondary" href={pathFor(lang, 'pricing')}>
-                  {en ? 'Pricing & license' : '價格與授權'}
-                </a>
-              </div>
+      <ParallaxStage
+        className="gx-parallax-hero"
+        sceneSrc="/assets/parallax/gigra-s1-scene.webp"
+        midSrc="/assets/parallax/gigra-s1-mid.webp"
+        nearSrc="/assets/parallax/gigra-s1-near.webp"
+        mobileSrc="/assets/parallax/gigra-s1-mobile.webp"
+        coverTitle="Gigra"
+        coverTitleClassName="gx-cover-wrap"
+      >
+        <div className="gx-container gx-hero-in">
+          <div className="gx-hero-pocket">
+            <h1>
+              {en ? (
+                'Native Mac DAW with human-led AI.'
+              ) : (
+                <>
+                  <span className="h1-clause">AI 與人類協作的</span>{' '}
+                  <span className="h1-clause">Mac 原生 DAW</span>
+                </>
+              )}
+            </h1>
+            <p className="gx-lead">
+              {en
+                ? 'One-time purchase with local-first projects for Apple silicon Macs. Optional cloud AI always lands on a muted candidate track so you keep final say.'
+                : '為 Apple silicon 打造的買斷制數位音訊工作站，工程檔留在本機。選配雲端 AI 結果一律放入靜音候選軌，把創作主導權留在你手上。'}
+            </p>
+            <div className="gx-actions">
+              <a
+                className="gx-button gx-button--mint"
+                href={pathFor(lang, 'waitlist')}
+                data-qa-primary-cta="true"
+              >
+                {en ? 'Join waitlist' : '加入候補名單'}
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
             </div>
-            <dl className="gx-hero-stats">
-              {stats.map(([term, value]) => (
-                <div key={term}>
-                  <dt>{term}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
+        </div>
+      </ParallaxStage>
+
+      <section className="gx-section gx-capture-section" id="workspace-capture">
+        <div className="gx-container">
+          <h2>
+            {en
+              ? 'Actual native workspace capture (0.4.0 build 690)'
+              : '原生介面實機截圖（0.4.0 build 690）'}
+          </h2>
+          <p className="gx-lead">
+            {en
+              ? 'Captured directly from the notarized macOS build: multitrack arrangement, muted AI candidate track, take lane, and piano roll in a single window.'
+              : '直接取自 Apple 公證版實機畫面：多軌編曲、靜音 AI 候選軌、版本軌與鋼琴捲簾整合於同一個原生工作視窗。'}
+          </p>
           <HeroShot lang={lang} />
         </div>
       </section>
 
-      <StatusGrid lang={lang} />
       <DemosSection lang={lang} />
+      <StatusGrid lang={lang} />
       <Light lang={lang} />
       <PrivacyBoundary lang={lang} />
 
@@ -432,12 +406,14 @@ function Home({ lang }) {
             <h2>{labels[lang][2]}</h2>
             <p className="gx-lead">
               {en
-                ? 'Start from what you hear on the timeline—free with your own AI API key, zero Gigra credits.'
+                ? 'Start from what you hear on the timeline. Free with your own AI API key and zero Gigra credits.'
                 : '從你聽見的問題出發，使用自有 AI API 金鑰協作，不扣 Gigra 點數。'}
             </p>
             <Steps lang={lang} />
             <p className="gx-ai-text">
-              {en ? 'Every change is saved to the version lane.' : '每一次修改都保留在版本軌，隨時 A/B 對照。'}
+              {en
+                ? 'Every proposal waits for your approval before touching the song.'
+                : '每一項提案都須經你確認才會生效。'}
             </p>
           </div>
           <Shot crop="ai" lang={lang} />
@@ -485,7 +461,7 @@ function Features({ lang }) {
       <div className="gx-container">
         <nav className="gx-anchor-nav" aria-label={en ? 'Feature sections' : '功能章節'}>
           {[
-            ['light', en ? 'Lightweight' : '輕量實測'],
+            ['light', en ? 'Native core' : '原生架構'],
             ...groups.map(([name, id]) => [id, name]),
             ['cloud', en ? 'Cloud AI' : '雲端 AI'],
             ['requirements', en ? 'Requirements' : '系統需求'],
@@ -495,12 +471,12 @@ function Features({ lang }) {
             </a>
           ))}
         </nav>
-        <a className="gx-panel gx-highlight gx-split" href={pathFor(lang, 'features/ai')}>
+        <a className="gx-highlight gx-split" href={pathFor(lang, 'features/ai')}>
           <div>
             <h2>{labels[lang][2]}</h2>
             <p>
               {en
-                ? 'Listen, describe, get a proposal, choose and compare A/B. Free, using no Gigra credits.'
+                ? 'Listen, describe, get a proposal, choose and compare. Free, using no Gigra credits.'
                 : '聽、說、AI 提出改法、你選、對照聽。免費，不扣 Gigra 點數。'}
             </p>
             <span className="gx-more">
@@ -519,8 +495,8 @@ function Features({ lang }) {
           <section className="gx-section" id={id} key={id}>
             <div className={`gx-container ${group < 2 ? 'gx-split' : ''}`}>
               <div>
-                <GroupIcon size={26} aria-hidden="true" />
-                <h2 style={{ marginTop: 10 }}>{title}</h2>
+                <GroupIcon size={24} aria-hidden="true" />
+                <h2 className="gx-group-heading">{title}</h2>
                 <dl className="gx-feature-list">
                   {indexes.map((index) => {
                     const [name, text] = content[lang].features[index];
@@ -560,19 +536,19 @@ function Features({ lang }) {
           <h2>{en ? 'Cloud AI (0.4 Private Testing)' : '雲端 AI（0.4 封閉私測中）'}</h2>
           <div className="gx-grid gx-three">
             {content[lang].cloud.map(([title, text]) => (
-              <div className="gx-panel" key={title}>
+              <div className="gx-rule-col" key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>
             ))}
           </div>
-          <p style={{ marginTop: 24 }}>
+          <p className="gx-cloud-summary">
             {en
               ? 'Cloud AI is currently in 0.4 private testing. Before every job Gigra shows the maximum credit cost and starts only after you confirm; failed jobs refund automatically. Generated audio lands on a muted candidate track.'
               : '雲端 AI 目前處於 0.4 封閉私測階段。每次執行前均先顯示點數上限並經你確認才開始，失敗自動退點，結果以靜音候選軌放入時間軸供你試聽。'}
           </p>
           <a className="gx-more" href={pathFor(lang, 'pricing')}>
-            {en ? 'View pricing & credit overview' : '查看價格與點數規劃'} →
+            {en ? 'View pricing and credit overview' : '查看價格與點數規劃'} →
           </a>
         </div>
       </section>
@@ -601,7 +577,7 @@ function Ai({ lang }) {
         <Steps lang={lang} />
         <p className="gx-ai-text">
           {en
-            ? 'Free collaboration flow — uses no Gigra credits. Your Anthropic or OpenAI provider bills API usage directly.'
+            ? 'Free collaboration flow using no Gigra credits. Your Anthropic or OpenAI provider bills API usage directly.'
             : '這套協作流程免費，不扣 Gigra 點數；使用之 Anthropic 或 OpenAI API 用量由該服務商計費。'}
         </p>
       </div>
@@ -660,25 +636,25 @@ function Pricing({ lang }) {
         title={labels[lang][3]}
         text={
           en
-            ? 'One-time US$99.99 (NT$3,490) with free 1.x updates, 30-day trial, 3 Macs and 90-day offline grace. Founder price NT$2,490 during March 2027 early access.'
-            : 'Gigra 正式買斷 NT$3,490（US$99.99），1.x 更新免費、30 天試用、3 台 Mac、90 天離線寬限；2027 年 3 月搶先體驗創始價 NT$2,490。'
+            ? 'One-time US$99.99 (NT$3,490) with free 1.x updates, 30-day trial (7-day offline), 3 Macs, and 90-day offline license grace. Founder price NT$2,490 previewed for March 2027.'
+            : 'Gigra 正式買斷 NT$3,490（US$99.99），1.x 更新免費、30 天試用（含 7 天離線試用）、3 台 Mac、90 天授權離線寬限；2027 年 3 月搶先體驗預告創始價 NT$2,490。'
         }
       />
       <div className="gx-container gx-pricing-grid">
-        <div className="gx-panel">
+        <div className="gx-rule-block">
           <h2>{en ? 'DAW Perpetual License' : 'DAW 買斷授權'}</h2>
-          <p className="gx-price">{en ? 'US$99.99' : 'NT$3,490'}</p>
+          <p className="gx-price num">{en ? 'US$99.99' : 'NT$3,490'}</p>
           <p>
             {en
-              ? 'Paid early access founder price: NT$2,490 (opens March 2027). Currently in 0.4 private testing—not charging publicly yet.'
-              : '2027 年 3 月付費搶先體驗創始價 NT$2,490。目前處於 0.4 封閉私測階段，尚未公開收費。'}
+              ? 'Paid early access founder price previewed at NT$2,490 (March 2027). Currently in 0.4 private testing and not accepting orders yet.'
+              : '2027 年 3 月付費搶先體驗預告創始價 NT$2,490。目前處於 0.4 封閉私測階段，尚未開放收單或預購。'}
           </p>
           <ul className="gx-checks">
             {[
-              en ? 'All local DAW features & Audio Unit support' : '包含完整本機 DAW 功能與 Audio Unit 外掛支援',
+              en ? 'All local DAW features and Audio Unit support' : '包含完整本機 DAW 功能與 Audio Unit 外掛支援',
               en ? 'Free 1.x updates; upgrade pricing for 2.0' : '1.x 版更新免費，2.0 另提供升級方案',
-              en ? '30-day free trial (7-day offline trial)' : '30 天免費試用（支援 7 天離線試用）',
-              en ? 'Up to 3 Macs per license · 90-day offline grace' : '單份授權可用於 3 台 Mac · 90 天離線寬限',
+              en ? '30-day free trial (including 7-day offline trial)' : '30 天試用（其中支援 7 天離線試用）',
+              en ? 'Up to 3 Macs per license · 90-day offline license grace' : '單份授權可用於 3 台 Mac · 90 天授權離線寬限',
               en ? 'Sparkle checks for updates and asks before installing' : 'Sparkle 檢查更新，先詢問不自動強迫安裝',
             ].map((text) => (
               <li key={text}>
@@ -687,19 +663,19 @@ function Pricing({ lang }) {
               </li>
             ))}
           </ul>
-          <a className="gx-button" href={pathFor(lang, 'waitlist')}>
+          <a className="gx-button gx-button--mint" href={pathFor(lang, 'waitlist')}>
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
         </div>
 
-        <div className="gx-panel">
+        <div className="gx-rule-block">
           <h2>{en ? 'Cloud AI Credits (Planned)' : '雲端 AI 點數（規劃中）'}</h2>
           <div className="gx-table-wrap" role="region" aria-label={en ? 'Credit plans' : '點數規劃'} tabIndex="0">
             <table>
               <caption>
                 {en
-                  ? 'Not on sale yet. Planned to be processed via Polar (Merchant of Record); exact tax and credit counts will be shown at checkout before launch.'
-                  : '目前尚未公開販售。規劃由登錄商 Polar 代收，實際稅額與各包點數明細將於公開販售前於結帳頁公告。'}
+                  ? 'Not on sale yet. Planned to be processed via Polar (Merchant of Record); exact tax by buyer region and credit counts will be shown at checkout before launch.'
+                  : '目前尚未公開販售。規劃由登錄商 Polar 依買方地區計稅代收，實際稅額與各包點數明細將於公開販售前於結帳頁公告。'}
               </caption>
               <thead>
                 <tr>
@@ -714,14 +690,14 @@ function Pricing({ lang }) {
                 {plans.map(([name, price, validity]) => (
                   <tr key={name}>
                     <th scope="row">{name}</th>
-                    <td>{price}</td>
+                    <td className="num">{price}</td>
                     <td>{validity}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="gx-fine" style={{ marginTop: 18 }}>
+          <p className="gx-fine gx-table-note">
             {en
               ? 'Each cloud job displays its maximum credit cap before starting. Failed jobs refund automatically; credits spent on completed jobs are non-refundable.'
               : '每次雲端 AI 工作執行前顯示點數上限；工作失敗自動退點，已用於完成工作的點數不退款。'}
@@ -736,7 +712,7 @@ function Pricing({ lang }) {
             <table>
               <thead>
                 <tr>
-                  {(en ? ['Capability', 'DAW License', 'Cloud Credits'] : ['功能項目', 'DAW 買斷授權', '雲端 AI 點數']).map(
+                  {(en ? ['Capability', 'DAW license', 'Cloud credits'] : ['功能項目', 'DAW 買斷授權', '雲端 AI 點數']).map(
                     (text) => (
                       <th scope="col" key={text}>
                         {text}
@@ -758,12 +734,12 @@ function Pricing({ lang }) {
                     en ? 'None; provider bills API directly' : '不需要；由你所選 AI 服務商計費',
                   ],
                   [
-                    en ? 'SoulX (vocal.sing, vocal.retake) & ACE (song.generate)' : 'SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）',
+                    en ? 'SoulX (vocal.sing, vocal.retake) and ACE (song.generate)' : 'SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）',
                     en ? '0.4 private testing' : '0.4 封閉私測中',
-                    en ? 'Account & credits once launched' : '公開開放後登入帳號並依上限扣點',
+                    en ? 'Account and credits once launched' : '公開開放後登入帳號並依上限扣點',
                   ],
                   [
-                    en ? '1.x updates & 90-day offline grace' : '1.x 版更新與 90 天離線寬限',
+                    en ? '1.x updates and 90-day offline license grace' : '1.x 版更新與 90 天授權離線寬限',
                     en ? 'Included' : '包含',
                     en ? 'None' : '不需要',
                   ],
@@ -786,34 +762,43 @@ function Pricing({ lang }) {
   );
 }
 
+// Waitlist page: strictly ZERO parallax, clean high-contrast gemini-frontend-design alignment.
 function Waitlist({ lang }) {
   const en = lang === 'en';
   return (
     <>
-      <section className="gx-hero">
-        <div className="gx-container gx-split">
-          <div>
-            <img src={appIcons.svg} width="84" height="84" alt="Gigra" />
-            <span className="gx-badge" style={{ marginTop: 18 }}>
-              {en ? 'Early access March 2027' : '2027 年 3 月付費搶先體驗'}
-            </span>
+      <section className="gx-waitlist-hero">
+        <div className="gx-container gx-waitlist-grid">
+          <div className="gx-waitlist-main">
             <h1>{en ? 'Join the Gigra waitlist' : '加入 Gigra 候補名單'}</h1>
             <p className="gx-lead">
               {en
-                ? 'Native Mac DAW with human-led AI. Paid early access opens March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490).'
-                : 'AI 與人類協作的 Mac 原生 DAW。預計 2027 年 3 月開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490）。'}
+                ? 'Native Apple silicon Mac DAW with human-led AI. Paid early access is previewed for March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490).'
+                : 'AI 與人類協作的 Mac 原生買斷制 DAW。預告 2027 年 3 月開放付費搶先體驗，創始價 NT$2,490（正式買斷 NT$3,490）。'}
             </p>
             <WaitlistForm lang={lang} />
           </div>
 
-          <div className="gx-panel">
+          <aside className="gx-waitlist-summary" aria-label={en ? 'Release summary' : '版本與規格摘要'}>
             <h2>{en ? 'At a glance' : '版本與規格摘要'}</h2>
             <dl className="gx-feature-list">
               {[
-                [en ? 'License' : '授權方式', en ? 'NT$2,490 founder price · US$99.99 / NT$3,490 regular' : '創始價 NT$2,490 · 正式買斷 NT$3,490 / US$99.99'],
-                [en ? 'Trial & devices' : '試用與裝置', en ? '30-day trial (7-day offline) · 3 Macs · 90-day offline grace' : '30 天試用（離線 7 天）· 3 台 Mac · 90 天離線寬限'],
-                [en ? 'Platform' : '系統需求', en ? 'Apple silicon Mac, macOS 15+ only' : '僅支援 Apple silicon Mac、macOS 15 以上'],
-                [en ? 'Measured memory' : '輕量實測', en ? '~315 MB (64 tracks) · ~373 MB (200-track mixer)' : '64 軌約 315 MB · 200 軌混音台約 373 MB'],
+                [
+                  en ? 'Status' : '目前階段',
+                  en ? '0.4.0 private testing (not on public sale yet)' : '0.4.0 封閉私測中（尚未開放收單或預購）',
+                ],
+                [
+                  en ? 'License preview' : '買斷預告',
+                  en ? 'NT$2,490 founder price · US$99.99 / NT$3,490 regular' : '創始價 NT$2,490 · 正式買斷 NT$3,490 / US$99.99',
+                ],
+                [
+                  en ? 'Trial and devices' : '試用與裝置',
+                  en ? '30-day trial (7-day offline) · 3 Macs · 90-day offline license grace' : '30 天試用（含 7 天離線試用）· 3 台 Mac · 90 天授權離線寬限',
+                ],
+                [
+                  en ? 'Platform' : '系統需求',
+                  en ? 'Apple silicon Mac, macOS 15+ only' : '僅支援 Apple silicon Mac、macOS 15 以上',
+                ],
               ].map(([title, text]) => (
                 <div key={title}>
                   <dt>{title}</dt>
@@ -821,39 +806,39 @@ function Waitlist({ lang }) {
                 </div>
               ))}
             </dl>
-          </div>
+          </aside>
         </div>
       </section>
 
       <section className="gx-section gx-muted-bg">
         <div className="gx-container">
-          <h2>{en ? 'Downloads & documentation' : '下載與文件入口'}</h2>
+          <h2>{en ? 'Downloads and documentation' : '下載與文件入口'}</h2>
           <div className="gx-grid gx-three">
-            <div className="gx-panel">
+            <div className="gx-rule-col">
               <h3>{en ? 'Download Gigra' : '下載 Gigra'}</h3>
-              <button className="gx-button gx-secondary" type="button" disabled>
-                {en ? 'Opens March 2027' : '預計 2027-03 開放'}
-              </button>
-              <p className="gx-fine" style={{ marginTop: 12 }}>
+              <p>
                 {en
-                  ? 'Signed Apple silicon macOS installer and Polar licensing will be published when paid early access opens.'
-                  : '付費搶先體驗開放後提供 Apple silicon macOS 安裝檔與 30 天免費試用。'}
+                  ? 'Signed Apple silicon macOS installer and Polar licensing will be published when paid early access opens in March 2027.'
+                  : '付費搶先體驗預計 2027 年 3 月開放後提供 Apple silicon macOS 安裝檔與 30 天試用。'}
               </p>
+              <button className="gx-button gx-secondary" type="button" disabled>
+                {en ? 'Opens March 2027' : '預告 2027-03 開放'}
+              </button>
             </div>
-            <a className="gx-panel" href={pathFor(lang, 'release-notes')}>
+            <div className="gx-rule-col">
               <h3>{labels[lang][5]}</h3>
-              <p>{en ? 'Track 0.4 private testing and 0.2.0 changes.' : '檢視 0.4 私測狀態與 0.2.0 變更紀錄。'}</p>
-              <span className="gx-more">
+              <p>{en ? 'Track 0.4.0 private testing and 0.2.0 changes.' : '檢視 0.4.0 私測狀態與 0.2.0 變更紀錄。'}</p>
+              <a className="gx-more" href={pathFor(lang, 'release-notes')}>
                 {en ? 'Read notes' : '閱讀紀錄'} <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </a>
-            <a className="gx-panel" href={pathFor(lang, 'manual')}>
+              </a>
+            </div>
+            <div className="gx-rule-col">
               <h3>{labels[lang][6]}</h3>
               <p>{en ? 'Five-step AI workflow and gigra-mcp setup.' : '五步驟 AI 協作與 gigra-mcp 設定。'}</p>
-              <span className="gx-more">
+              <a className="gx-more" href={pathFor(lang, 'manual')}>
                 {en ? 'Read manual' : '閱讀手冊'} <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </a>
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -866,7 +851,7 @@ function Waitlist({ lang }) {
 const releaseItems = {
   'zh-TW': [
     ['圍著歌曲一起討論', '播放時留下聽感筆記，在時間軸打開協作泡泡。右側集中協作、候選、筆記與檢閱器，修改前先預覽。'],
-    ['版本看得見，也回得去', '新增版本軌，以作者配色區分修改；版本太密時合併顯示。點選切換，搭配 A/B 對照聽。'],
+    ['版本紀錄與對照', '記錄每次修改歷程，方便在時間軸檢視調整方向與前後差異。'],
     ['MCP 提案，由你接受', '自己的 AI 客戶端可以讀取工程，提出混音、MIDI、編排或歌詞修改。連線預設關閉，每次需核准，作品修改要在 App 接受。'],
     ['用樂譜編輯 MIDI', '新增樂譜分頁，支援譜號、顯示量化、雙聲部與歌詞，可匯出 PDF、列印或匯出 MusicXML 4.0。'],
     ['片段格與場景啟動', '音訊與 MIDI 片段可依拍或小節啟動，也能將演出錄成可復原的時間軸區段。'],
@@ -875,7 +860,7 @@ const releaseItems = {
   ],
   en: [
     ['Discuss the song in context', 'Drop listening notes during playback and open a collaboration bubble on the timeline. Collaboration, proposals, notes and inspector share the right panel.'],
-    ['See and revisit your versions', 'A version lane uses author colors, groups dense history and lets you switch versions alongside A/B comparison.'],
+    ['Track and review your edits', 'Keep clear history across manual and AI-assisted revisions so you can audit changes on the timeline.'],
     ['MCP proposals, accepted by you', 'Your AI client can read the project and propose mix, MIDI, arrangement or lyric edits. Connections are off by default and require approval in the app.'],
     ['Edit MIDI as a score', 'A score tab adds clefs, display quantization, two voices and lyrics, with PDF export, printing and MusicXML 4.0 export.'],
     ['Launch clips and scenes', 'Trigger audio and MIDI clips on beats or bars and record performances into undoable timeline regions.'],
@@ -896,13 +881,13 @@ function Releases({ lang }) {
       <div className="gx-container gx-reading">
         <article className="gx-release">
           <div className="gx-release-title">
-            <h2>0.4 Private Preview</h2>
-            <span className="gx-badge">{en ? 'In private testing' : '封閉私測中'}</span>
+            <h2>0.4.0 Private Preview</h2>
+            <span className="gx-release-meta">{en ? 'In private testing' : '封閉私測中'}</span>
           </div>
           <p>
             {en
-              ? 'Active private-testing branch validating SoulX (vocal.sing, vocal.retake) and ACE (song.generate) cloud workflows on RunPod US-IL-1, Apple & Google sign-in, gigra-mcp naming, and 315 MB / 373 MB memory baselines.'
-              : '現行封閉私測分支，驗證 RunPod（US-IL-1）雲端 SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）流程、Apple 與 Google 登入、gigra-mcp 正式命名與 315 MB / 373 MB 記憶體基準。'}
+              ? 'Active private-testing branch (build 690) validating SoulX (vocal.sing, vocal.retake) and ACE (song.generate) cloud workflows on RunPod US-IL-1, Sign in with Apple baseline, Sparkle updates, and gigra-mcp naming.'
+              : '現行封閉私測分支（build 690），驗證 RunPod（US-IL-1）雲端 SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）流程、Apple 帳號登入保底、Sparkle 更新軌道與 gigra-mcp 正式命名。'}
           </p>
         </article>
         <article className="gx-release">
@@ -960,22 +945,22 @@ function Manual({ lang }) {
             <h2>{en ? 'Getting started' : '開始使用'}</h2>
             <p className="gx-pending">
               {en
-                ? 'Public downloads open with paid early access in March 2027 (30-day free trial included).'
-                : '公開下載將於 2027 年 3 月付費搶先體驗開放時提供（含 30 天免費試用）。'}
+                ? 'Public downloads are previewed to open with paid early access in March 2027 (30-day trial included).'
+                : '公開下載預告於 2027 年 3 月付費搶先體驗開放時提供（含 30 天試用）。'}
             </p>
             <ol>
               {(en
                 ? [
                     'Open Gigra on an Apple silicon Mac (macOS 15+) and create or open a project.',
                     'Select your audio input and output device in Preferences before recording.',
-                    'Record audio, import stems or add MIDI tracks and arrange on the timeline.',
-                    'Save locally, revisit edits in the version lane with A/B playback, and export audio or MIDI.',
+                    'Record audio, import clips or add MIDI tracks and arrange on the timeline.',
+                    'Save locally, audit your revisions, and export audio or MIDI.',
                   ]
                 : [
                     '於 Apple silicon Mac（macOS 15 以上）開啟 Gigra，建立新工程或開啟既有工程。',
                     '錄音前於偏好設定選擇音訊輸入與輸出裝置。',
                     '錄音、匯入素材或新增 MIDI 樂器軌，在時間軸編排歌曲。',
-                    '儲存於本機，透過版本軌與 A/B 對照檢視修改，最後匯出音訊或 MIDI。',
+                    '儲存於本機，確認修改版本後匯出音訊或 MIDI。',
                   ]
               ).map((text) => (
                 <li key={text}>{text}</li>
@@ -1117,11 +1102,20 @@ function LegalPage({ lang, docKey }) {
 
 export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
   const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef(null);
   const en = lang === 'en';
   const titles = labels[lang];
   const { legalEntity, footerEndorsement } = ecosystem;
   const year = new Date().getFullYear();
+  const isHome = page === '';
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menu) return undefined;
@@ -1157,10 +1151,10 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
       <a className="gx-skip" href="#gigra-main">
         {en ? 'Skip to content' : '跳到主要內容'}
       </a>
-      <header className="gx-nav">
+      <header className={`gx-nav${isHome ? ' gx-nav--over-hero' : ''}${scrolled ? ' is-scrolled' : ''}`}>
         <div className="gx-container gx-nav-inner">
           <a className="gx-brand" href={pathFor(lang)} onClick={closeMenu}>
-            <img src={appIcons.svg} width="40" height="40" alt="" />
+            <img src={appIcons.svg} width="38" height="38" alt="" />
             <span>Gigra</span>
           </a>
 
@@ -1169,11 +1163,11 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
             className={`gx-navigation ${menu ? 'is-open' : ''}`}
             aria-label={en ? 'Main navigation' : '主選單'}
           >
-            <a href={`${pathFor(lang)}#status`} onClick={closeMenu}>
-              {en ? 'Progress' : '目前進度'}
-            </a>
             <a href={`${pathFor(lang)}#demos`} onClick={closeMenu}>
               {en ? 'Demos' : '實錄試聽'}
+            </a>
+            <a href={`${pathFor(lang)}#status`} onClick={closeMenu}>
+              {en ? 'Progress' : '目前進度'}
             </a>
             <a
               aria-current={page === 'features' ? 'page' : undefined}
@@ -1230,8 +1224,8 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
         ) : (
           <>
             <PageHeading lang={lang} title={en ? 'Page not found' : '找不到頁面'} />
-            <div className="gx-container" style={{ paddingBottom: 72 }}>
-              <a className="gx-button" href={pathFor(lang)}>
+            <div className="gx-container gx-not-found">
+              <a className="gx-button gx-button--mint" href={pathFor(lang)}>
                 {en ? 'Back to Gigra' : '回到 Gigra 首頁'}
               </a>
             </div>
@@ -1244,17 +1238,19 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
           <div className="gx-footer-grid">
             <div>
               <a className="gx-brand" href={pathFor(lang)}>
-                <img src={appIcons.svg} width="40" height="40" alt="" />
+                <img src={appIcons.svg} width="38" height="38" alt="" loading="lazy" />
                 Gigra
               </a>
               <p>
                 {en ? footerEndorsement.subsiteEn : footerEndorsement.subsiteZh}
                 <br />
-                {en
-                  ? `Tax ID ${legalEntity.taxId} · ${legalEntity.addressEn}`
-                  : `統一編號 ${legalEntity.taxId} · ${legalEntity.addressZh}`}
+                <span className="num">
+                  {en
+                    ? `Tax ID ${legalEntity.taxId} · ${legalEntity.addressEn}`
+                    : `統一編號 ${legalEntity.taxId} · ${legalEntity.addressZh}`}
+                </span>
               </p>
-              <a href={en ? '/en/' : '/'} style={{ textDecoration: 'underline' }}>
+              <a className="gx-footer-parent" href={en ? '/en/' : '/'}>
                 {legalEntity.nameEn}
               </a>
             </div>
@@ -1282,14 +1278,14 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
             </nav>
 
             <div>
-              <h2>{en ? 'Contact & Legal' : '聯絡與法律條款'}</h2>
+              <h2>{en ? 'Contact and Legal' : '聯絡與法律條款'}</h2>
               <a href={`mailto:${legalEntity.legalEmail}`}>{legalEntity.legalEmail}</a>
               <a href={pathFor(lang, 'privacy')}>{titles[7]}</a>
               <a href={pathFor(lang, 'terms')}>{titles[8]}</a>
               <a href={pathFor(lang, 'refund')}>{titles[9]}</a>
-              <p className="gx-fine" style={{ marginTop: 10 }}>
+              <p className="gx-fine">
                 {en
-                  ? 'Private testing phase — not charging publicly yet. Full sale and refund rules will be published before March 2027.'
+                  ? 'Private testing phase: not charging publicly yet. Full sale and refund rules will be published before March 2027.'
                   : '私測階段不對外收費，完整銷售與退款細則將於 2027-03 公開販售前公告。'}
               </p>
             </div>

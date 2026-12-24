@@ -28,7 +28,9 @@ async function post(path, body) {
 function OptionalSelect({ name, label, choices, en }) {
   return (
     <label>
-      {label} <span>{en ? '(Optional)' : '（選填）'}</span>
+      <span className="gx-field-label">
+        {label} <span className="gx-optional">{en ? '(Optional)' : '（選填）'}</span>
+      </span>
       <select name={name} defaultValue="">
         <option value="">{en ? 'Select if you like' : '請選擇'}</option>
         {choices.map(([value, zh]) => <option key={value} value={value}>{en ? value : zh}</option>)}
@@ -75,21 +77,21 @@ export function WaitlistForm({ lang }) {
     <form className="gx-waitlist" onSubmit={submit} method="post" action={endpoint}
       aria-describedby="waitlist-status waitlist-pdpa">
       <fieldset disabled={status === 'loading' || status === 'success'}>
-        <legend>{en ? 'Waitlist notification' : '搶先體驗通知登記'}</legend>
+        <legend className="sr-only">{en ? 'Waitlist notification' : '搶先體驗通知登記'}</legend>
         <label>
-          {en ? 'Email address (required)' : '電子郵件（必填）'}
+          <span className="gx-field-label">{en ? 'Email address (required)' : '電子郵件（必填）'}</span>
           <input name="email" type="email" required maxLength={254} placeholder="you@example.com" autoComplete="email" />
         </label>
         <div className="gx-waitlist-options">
-          <OptionalSelect name="primaryDaw" label={en ? 'Primary DAW' : '目前主要使用的 DAW'} choices={dawChoices} en={en} />
-          <OptionalSelect name="creationFocus" label={en ? 'Main type of creation' : '主要創作類型'} choices={focusChoices} en={en} />
+          <OptionalSelect name="primaryDaw" label={en ? 'Primary DAW' : '主要 DAW'} choices={dawChoices} en={en} />
+          <OptionalSelect name="creationFocus" label={en ? 'Creation focus' : '創作類型'} choices={focusChoices} en={en} />
         </div>
         <div hidden aria-hidden="true">
           <input name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />
         </div>
         <div className="gx-actions">
-          <button className="gx-button" type="submit">
-            {status === 'loading' ? (en ? 'Submitting…' : '送出中…') : (en ? 'Join waitlist' : '加入候補名單')}
+          <button className="gx-button" type="submit" data-qa-primary-cta="true">
+            {status === 'loading' ? (en ? 'Submitting...' : '送出中...') : (en ? 'Join waitlist' : '加入候補名單')}
           </button>
         </div>
       </fieldset>
@@ -99,10 +101,10 @@ export function WaitlistForm({ lang }) {
           : '本候補名單由嘟嘟數位科技有限公司（Dudu Technology Ltd.）蒐集，僅用於寄送 Gigra 上市、測試資格與版本更新通知。選填之 DAW／創作類型僅供開發優先序與測試邀請參考，不影響加入名單。'}</p>
         <p>
           {en
-            ? 'Stored on Google Cloud (Taiwan) and delivered via Resend (AWS Tokyo) with double opt-in. Unverified entries expire after 7 days and are automatically deleted. Unsubscribe and delete anytime via the email link or '
-            : '資料存於 Google Cloud 台灣機房，並經 Resend（透過 AWS 東京節點）寄送雙重驗證信。未驗證紀錄於 7 天後失效並自動刪除，您可隨時透過信件退訂連結或來信 '}
+            ? 'Stored on Google Cloud (Taiwan) and delivered via Resend (AWS Tokyo) with double opt-in. Unverified entries expire after 7 days and are automatically deleted. Open the unsubscribe link in any email and follow the page instructions to confirm deletion, or write to '
+            : '資料存於 Google Cloud 台灣機房，並經 Resend（透過 AWS 東京節點）寄送雙重驗證信。未驗證紀錄於 7 天後失效並自動刪除，您可隨時開啟信中的退訂連結，依頁面指示確認退訂並刪除資料，或來信 '}
           <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a>
-          {en ? '. See the ' : ' 刪除。詳見 '}
+          {en ? '. See the ' : ' 辦理。詳見 '}
           <a href={pathFor(lang, 'privacy')}>{en ? 'Gigra Privacy Policy' : 'Gigra 隱私權政策'}</a>
           {en ? '.' : '。'}
         </p>
@@ -129,7 +131,7 @@ export function WaitlistAction({ lang, action, token }) {
   const messages = {
     success: deleting
       ? (en ? 'You are unsubscribed. Your email, optional answers, language and referral parameters were permanently deleted from the waitlist.' : '已退訂。您的電子郵件、選填回答、語系與來源參數皆已從候補名單永久刪除。')
-      : (en ? 'Your email is confirmed. You’re on the Gigra waitlist.' : '電子郵件已確認，您已加入 Gigra 候補名單。'),
+      : (en ? 'Your email is confirmed. You are on the Gigra waitlist.' : '電子郵件已確認，您已加入 Gigra 候補名單。'),
     expired_token: en ? 'This link expired. Sign up again for a new confirmation email.' : '此連結已過期。請重新登記以取得新的確認信。',
     invalid_token: en ? 'This link is missing, invalid, or has already been used.' : '此連結缺少驗證資訊、無效或已使用。',
     unavailable: en ? 'The request could not be completed. Please try again later.' : '目前無法完成操作，請稍後再試。',
@@ -147,15 +149,15 @@ export function WaitlistAction({ lang, action, token }) {
 
   const message = status && status !== 'loading' ? messages[status] || messages.unavailable : '';
   return (
-    <section className="gx-hero">
+    <section className="gx-waitlist-hero">
       <div className="gx-container gx-reading">
         <h1>{heading}</h1>
         <p className="gx-lead">{deleting
           ? (en ? 'This permanently removes your waitlist entry and stops Gigra waitlist emails.' : '此操作會永久刪除候補名單資料，並停止寄送 Gigra 候補名單通知。')
           : (en ? 'Confirm your email to get Gigra launch, testing and release updates.' : '確認電子郵件後，即可接收 Gigra 上市、測試與版本更新通知。')}</p>
         {status !== 'success' && (
-          <button className="gx-button" type="button" disabled={!valid || status === 'loading'} onClick={submit}>
-            {status === 'loading' ? (en ? 'Processing…' : '處理中…') : button}
+          <button className="gx-button" type="button" disabled={!valid || status === 'loading'} onClick={submit} data-qa-primary-cta="true">
+            {status === 'loading' ? (en ? 'Processing...' : '處理中...') : button}
           </button>
         )}
         <p className="gx-waitlist-status" role="status">

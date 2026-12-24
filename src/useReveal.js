@@ -1,23 +1,26 @@
 import { useEffect } from 'react';
 
-/** Adds .is-in to every .rv element as it scrolls into view (once). */
+// Marks .rv elements visible when scrolling into view; keeps them visible under reduced motion.
 export function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll('.rv');
-    if (!('IntersectionObserver' in window)) {
+    const reducedQuery = new URLSearchParams(window.location.search).get('reducedMotion') === '1';
+    const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedQuery || reducedMedia || !('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('is-in'));
-      return;
+      return undefined;
     }
+
     const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-in');
-            io.unobserve(e.target);
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in');
+            io.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.08 },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();

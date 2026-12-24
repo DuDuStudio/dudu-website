@@ -306,12 +306,10 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
   const hasProgress = currentTime > 0.02 || isPlaying;
 
   return (
-    <article className="gx-panel gx-demo-card" data-demo-id={demo.id} data-demo-mode={mode}>
+    <article className="gx-demo-block" data-demo-id={demo.id} data-demo-mode={mode}>
       <div className="gx-demo-head">
-        <span>
-          {demo.num} · {demo.engine}
-        </span>
-        <span className="gx-demo-duration">{copy.durationBadge}</span>
+        <span className="gx-demo-engine">{demo.engine}</span>
+        <span className="gx-demo-duration num">{copy.durationBadge}</span>
       </div>
 
       <h3>{copy.title}</h3>
@@ -354,7 +352,7 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
           </button>
         </div>
 
-        <span className="gx-demo-time" aria-live="off">
+        <span className="gx-demo-time num" aria-live="off">
           {formatTime(currentTime)} / {formatTime(activeDuration)}
         </span>
       </div>
@@ -416,7 +414,7 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
 
       <p className="gx-demo-meta">
         <strong>{mode === 'after' ? copy.afterLabel : copy.beforeLabel}</strong>
-        {' — '}
+        {': '}
         {mode === 'after' ? copy.afterNote : copy.beforeNote}
       </p>
 
@@ -427,7 +425,7 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
         </p>
       )}
 
-      <p className="gx-demo-status">{copy.metaLine}</p>
+      <p className="gx-demo-status num">{copy.metaLine}</p>
     </article>
   );
 }
@@ -446,16 +444,11 @@ export function DemosSection({ lang }) {
   return (
     <section className="gx-section gx-muted-bg" id="demos">
       <div className="gx-container">
-        <span className="gx-badge gx-badge--mint">
-          {en ? 'Raw engine output · No external commercial mastering' : '真實引擎輸出 · 無額外商業母帶後製'}
-        </span>
-        <h2 style={{ marginTop: 14 }}>
-          {en ? 'Real A/B engine captures (0.4 private testing)' : 'A/B 真實引擎實錄試聽'}
-        </h2>
+        <h2>{en ? 'Real A/B engine captures (0.4 private testing)' : 'A/B 真實引擎實錄試聽'}</h2>
         <p className="gx-lead">
           {en
-            ? 'Every cloud AI render drops onto a muted candidate track for side-by-side auditioning. Listen to two verbatim captures from Gigra 0.4 engines below—zero external mastering—and toggle Before/After while playing.'
-            : '所有雲端 AI 結果都會以靜音候選軌進入時間軸供你 A/B 對照試聽。以下 2 組為 Gigra 0.4 引擎原始實錄，零外部商業母帶後製，播放中可直接切換 Before／After 同步比對。'}
+            ? 'Every cloud AI render drops onto a muted candidate track for side-by-side auditioning. Listen to two verbatim captures from Gigra 0.4 engines below, with zero external commercial mastering, and toggle Before and After while playing.'
+            : '所有雲端 AI 結果都會以靜音候選軌進入時間軸供你 A/B 對照試聽。以下 2 組為 Gigra 0.4 引擎原始實錄，零外部商業母帶後製，播放中可直接切換 Before 與 After 同步比對。'}
         </p>
         <div className="gx-grid gx-two gx-demos-grid">
           {readyDemos.map((demo) => (

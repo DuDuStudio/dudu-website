@@ -5,9 +5,10 @@ const About = ({ lang = 'zh-TW' }) => {
 
   return (
     <section className="sect" id="about">
-      <p className="eyebrow">{copy.eyebrow}</p>
-      <h2>{copy.heading}</h2>
-      <p className="sect__lead">{copy.lead}</p>
+      <div className="sect__header">
+        <h2>{copy.heading}</h2>
+        <p className="sect__lead">{copy.lead}</p>
+      </div>
       <div className="cols">
         {copy.items.map((item) => (
           <article className="col rv" key={item.title}>

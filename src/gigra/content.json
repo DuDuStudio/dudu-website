@@ -2,14 +2,14 @@
   "zh-TW": {
     "intro": [
       "Gigra 是嘟嘟數位科技有限公司在台灣開發的 macOS 原生數位音訊工作站（DAW）。它涵蓋錄音、MIDI、混音與 Audio Unit 外掛，並將 AI 作詞與混音建議接在同一條時間軸上，使用你自己的 AI 服務金鑰執行。",
-      "每一次修改，不管是你手動改的還是 AI 提案後由你接受的，都會留下獨立版本。你可以隨時退回，或按 A/B 即時對照聽。"
+      "每一次修改，不管是你手動改的還是 AI 提案後由你接受的，都會保留獨立紀錄，讓創作者保有最終決定權。"
     ],
     "flow": [
       ["聽", "播放時按 M，在聽到不對的地方留一個記號。"],
       ["說", "用自己的話寫下問題，例如「副歌第二句太擠」。"],
       ["AI 提出改法", "針對那幾個小節提出具體修改，只動有問題的地方。"],
       ["你選", "接受、換一個，或自己動手改。"],
-      ["對照聽", "按 A 聽修改前、按 B 聽修改後，決定要留哪個版本。"]
+      ["對照聽", "檢視修改前後的差異，決定要留哪個版本。"]
     ],
     "features": [
       ["錄音", "多軌錄音、插入錄音（autopunch）、循環錄音。"],
@@ -23,11 +23,11 @@
       ["匯出", "WAV／AIFF（16、24、32 位元浮點）、AAC、Apple Lossless、FLAC，可選抖動與取樣率轉換。"],
       ["歌詞與混音建議", "用你自己的 Anthropic 或 OpenAI API 金鑰，提出寫法、審詞、改寫指定段落，或針對聽感筆記建議混音調整。金鑰只存在這台 Mac 的鑰匙圈。"],
       ["從你的 AI 客戶端操作", "用 Claude Desktop、Claude Code、Codex 等支援 MCP 的客戶端連上 Gigra，讀取整首歌並提出修改；每一個修改都要你在 App 裡按下接受才會生效。此功能預設關閉。"],
-      ["分軌與 AI 樂手（私測保留項目）", "在封閉私測中把錄音分成人聲、吉他、貝斯、鼓並產生 MIDI 草稿（分軌元件約 3 GB 另行下載）。此為私測保留功能，若 1.0 前未取得乾淨商業授權來源將移除。"]
+      ["分軌與 AI 樂手（私測保留項目）", "在封閉私測中把錄音分成人聲、吉他、貝斯、鼓並產生 MIDI 草稿（分軌元件約 3 GB 另行下載）。此為私測保留項目，不列為商業版保證功能，若 0.6.0 前未取得乾淨商業授權來源將移除。"]
     ],
     "cloud": [
       ["SoulX vocal.sing（AI 導唱）", "依旋律與歌詞唱出人聲，以靜音候選軌送進時間軸供你試聽選用。"],
-      ["SoulX vocal.retake（局部重唱）", "針對特定人聲樂句重新演唱並自然銜接，保留其餘人聲表現。"],
+      ["SoulX vocal.retake（局部重唱）", "針對特定人聲樂句重新演唱並自然銜接，保留其餘人聲表現（官網試聽籌備中）。"],
       ["ACE song.generate（編曲草稿）", "依風格描述與詞曲方向產生多樂器編曲草稿，作為編曲起點。"]
     ],
     "statusCards": [
@@ -36,60 +36,60 @@
         "tone": "ready",
         "items": [
           "Mac 原生多軌錄音、MIDI、混音、Audio Unit 外掛與多格式匯出",
-          "本機專案檔與版本軌 A/B 對照，Sparkle 先問後更新",
-          "Apple 與 Google 登入流程就緒（正式版將套用 Google 官方品牌按鈕）"
+          "工程檔預設留在本機 Mac，Sparkle 先詢問再更新",
+          "0.4 私測採 Apple 帳號登入為保底口徑"
         ]
       },
       {
-        "stage": "0.4 封閉私測中",
+        "stage": "0.4.0 封閉私測中",
         "tone": "testing",
         "items": [
-          "雲端 SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）",
-          "每次執行前顯示點數上限，工作失敗自動退點",
-          "AI 音訊一律以靜音候選軌入軌，不覆蓋原軌"
+          "雲端 SoulX（vocal.sing、vocal.retake）與 ACE（song.generate）引擎驗證",
+          "每次執行前顯示點數上限，確認才跑，工作失敗自動退點",
+          "AI 音訊一律以靜音候選軌入軌並於附帶資料標記 AI 生成，不覆蓋原軌"
         ]
       },
       {
-        "stage": "規劃中（尚未公開）",
+        "stage": "規劃中（0.4.1 / 0.5.0 / 0.6.0）",
         "tone": "planned",
         "items": [
-          "雲端點數包販售（規劃 NT$450 / NT$1,200，實際計價與稅額以 Polar 結帳頁為準）",
-          "進階區段修補工具與音訊生態擴充（ToneLab Tech Preview）",
-          "分軌功能若 1.0 前無乾淨商業授權將移除"
+          "0.4.1 護航版與 0.5.0（2027-01 預計）：時間軸原生版本盲聽 A/B 與互動範例",
+          "0.6.0（2027-02 底至 03 預計）：Polar 結帳與雲端點數包（規劃 NT$450 / NT$1,200）",
+          "分軌功能不作商業版保證，若無乾淨商業授權來源將於 0.6.0 前移除"
         ]
       },
       {
         "stage": "發售里程碑",
         "tone": "milestone",
         "items": [
-          "2027 年 3 月：付費搶先體驗開放（創始價 NT$2,490）",
-          "2027 年 5 月（預計）：推出 1.0 正式版（定價 NT$3,490 / US$99.99）",
-          "目前為 0.4 私測階段，尚未公開販售與收費"
+          "2027 年 3 月（預告）：付費搶先體驗開放，創始價 NT$2,490",
+          "2027 年 5 月（預計）：推出 1.0 正式版，買斷價 NT$3,490 / US$99.99",
+          "目前處於 0.4 私測階段，尚未公開下載、預購或收單"
         ]
       }
     ],
     "faq": [
       ["人和 AI 一起改歌會扣點數嗎？", "不會。這套協作流程免費，不扣 Gigra 點數。歌詞與混音建議使用你自己的 Anthropic 或 OpenAI API 金鑰，用量由該服務直接計費。只有雲端音訊生成在開放後才使用點數。"],
-      ["Gigra 是什麼？價格與授權怎麼算？", "Gigra 是台灣嘟嘟數位科技有限公司開發的 macOS 原生錄音編曲軟體。正式買斷價 NT$3,490（US$99.99），包含 1.x 全版本免費更新、30 天免費試用（離線試用 7 天）、每份授權可用於 3 台 Mac 並享 90 天離線寬限。2027 年 3 月搶先體驗創始價為 NT$2,490。"],
+      ["Gigra 是什麼？價格與授權怎麼算？", "Gigra 是台灣嘟嘟數位科技有限公司開發的 macOS 原生錄音編曲軟體。正式買斷價 NT$3,490（US$99.99），包含 1.x 全版本免費更新、30 天試用（其中支援 7 天離線試用）、每份授權可用於 3 台 Mac，並另提供 90 天授權離線寬限。2027 年 3 月搶先體驗創始價為 NT$2,490。"],
       ["不用雲端 AI 也能正常使用嗎？", "可以。錄音、MIDI、編曲、混音、Audio Unit 外掛與匯出全數在你的 Mac 上離線執行，不需網路也不需點數。"],
       ["雲端 AI 目前支援哪些能力？如何計費？", "0.4 封閉私測階段涵蓋 SoulX（vocal.sing 導唱、vocal.retake 局部重唱）與 ACE（song.generate 編曲草稿）。每次執行前先顯示點數上限，你確認後才開始，失敗自動退點。點數包規劃為 NT$450 與 NT$1,200，實際計價與單次耗點將於公開販售前公告。"],
       ["點數效期多久？可以退款嗎？", "點數包自購買起 12 個月內有效。目前私測階段尚未公開收費；公開販售後之買斷與點數退款規則載明於 Gigra 退款政策，已用於完成工作的點數不退款，工作失敗之預扣點數自動退回。"],
-      ["我的錄音和歌詞會被拿去訓練 AI 嗎？", "不會。工程檔預設留在你的 Mac 上，我們不拿使用者音訊訓練模型。使用雲端 AI 時，輸入與參考人聲會傳送至美國伊利諾州 RunPod（US-IL-1）GPU 主機處理並於工作結束後刪除（台灣暫存約 1 天清理、結果約 7 天刪除）。詳見 Gigra 隱私權政策。"],
-      ["Gigra 會收集我的使用統計嗎？", "目前 0.4 測試版沒有內建使用統計回傳功能。若未來版本加入選擇加入（opt-in）的匿名統計，將於設定中明確開關並事先更新隱私權政策。"],
-      ["支援哪些 Mac？", "僅支援 Apple silicon Mac 與 macOS 15 或更新版本，不支援 Intel Mac。64 軌編曲實測記憶體峰值約 315 MB，200 軌混音台約 373 MB。Windows 與 Linux 版在遠期規劃中，尚未排定時程。"]
+      ["我的錄音和歌詞會被拿去訓練 AI 嗎？", "不會。工程檔預設留在你的 Mac 上，我們不拿使用者音訊訓練模型。僅於主動使用雲端 AI（SoulX／ACE，不含自有 API 金鑰直連）時，依任務需要上傳輸入音訊、參考人聲、MIDI、歌詞與參數，先於台灣 Google Cloud Storage 暫存，再交美國伊利諾州 RunPod（US-IL-1）GPU 主機處理並於工作結束後刪除（台灣暫存約 1 天清理、結果約 7 天後自動清理）。詳見 Gigra 隱私權政策。"],
+      ["Gigra 會收集我的使用統計嗎？", "目前 0.4 測試版沒有內建使用統計回傳功能（0 筆 telemetry 程式碼）。若未來版本規劃匿名統計，將事先更新隱私權政策並由使用者明確決定。"],
+      ["支援哪些 Mac？", "僅支援 Apple silicon Mac 與 macOS 15 或更新版本，不支援 Intel Mac 或 Windows。Windows 與 Linux 版本在遠期規劃中，尚未排定時程。"]
     ]
   },
   "en": {
     "intro": [
       "Gigra is a native macOS digital audio workstation (DAW) built in Taiwan by Dudu Technology Ltd. It covers multitrack recording, MIDI, mixing and Audio Unit plug-ins, with AI lyric and mix suggestions integrated on the same timeline using your own AI API key.",
-      "Every change—whether you edited it by hand or accepted an AI proposal—is stored as a version. You can roll back anytime or press A/B to compare versions side by side."
+      "Every edit, whether made by hand or accepted from an AI proposal, keeps clear control in the musician's hands."
     ],
     "flow": [
       ["Listen", "press M during playback to drop a marker where something sounds off."],
       ["Describe", "write the issue in plain words, such as \"the second chorus line feels rushed\"."],
       ["Get a proposal", "the AI proposes targeted changes for those bars while leaving the rest untouched."],
       ["Choose", "accept it, ask for an alternative, or tweak it yourself."],
-      ["Compare A/B", "press A for before and B for after, then keep whichever serves the song."]
+      ["Compare", "audition before and after and keep whichever serves the song."]
     ],
     "features": [
       ["Recording", "multitrack recording, autopunch and cycle recording."],
@@ -103,11 +103,11 @@
       ["Export", "WAV/AIFF (16-bit, 24-bit, 32-bit float), AAC, Apple Lossless and FLAC with dither and sample-rate conversion."],
       ["Lyric & mix suggestions", "suggestions, reviews and targeted rewrites using your own Anthropic or OpenAI API key, stored strictly in your Mac login keychain."],
       ["Work from your AI client", "connect an MCP client such as Claude Desktop, Claude Code or Codex to inspect the song and propose edits; nothing changes until you accept in Gigra. Off by default."],
-      ["Stem separation & AI players (private testing)", "splits recordings into vocals, guitar, bass and drums and drafts MIDI parts (~3 GB separate download). Held in private testing only; will be removed before 1.0 unless a clean commercial license source is secured."]
+      ["Stem separation & AI players (private testing)", "splits recordings into vocals, guitar, bass and drums and drafts MIDI parts (~3 GB separate download). Held in private testing only, not guaranteed for commercial release, and will be removed before 0.6.0 unless a clean commercial license source is secured."]
     ],
     "cloud": [
       ["SoulX vocal.sing (AI vocal guide)", "sings your melody and lyrics and drops the result onto a muted candidate track for auditioning."],
-      ["SoulX vocal.retake (phrase vocal retake)", "re-sings a selected vocal phrase and blends it back without touching the rest of the take."],
+      ["SoulX vocal.retake (phrase vocal retake)", "re-sings a selected vocal phrase and blends it back without touching the rest of the take (web audio demo in preparation)."],
       ["ACE song.generate (arrangement sketch)", "generates a multi-instrument arrangement sketch from style and lyric cues as a starting point."]
     ],
     "statusCards": [
@@ -116,47 +116,47 @@
         "tone": "ready",
         "items": [
           "Native Mac multitrack recording, MIDI, mixing, Audio Units and multi-format export",
-          "Local project files, version lane A/B comparison, Sparkle ask-before-install updates",
-          "Apple & Google sign-in ready (official Google brand button required before public launch)"
+          "Project files stay locally on your Mac; Sparkle asks before installing updates",
+          "Sign in with Apple serves as the 0.4 private-testing baseline"
         ]
       },
       {
-        "stage": "0.4 Private Testing",
+        "stage": "0.4.0 Private Testing",
         "tone": "testing",
         "items": [
-          "Cloud SoulX (vocal.sing, vocal.retake) and ACE (song.generate)",
-          "Displays maximum credit cost before each job; failed jobs refund automatically",
-          "AI audio always lands on a muted candidate track—never overwrites your original"
+          "Cloud SoulX (vocal.sing, vocal.retake) and ACE (song.generate) engine validation",
+          "Displays maximum credit cost before each job and refunds failed jobs automatically",
+          "AI audio always lands on a muted candidate track with AI-generated metadata"
         ]
       },
       {
-        "stage": "Planned (Not Public Yet)",
+        "stage": "Planned (0.4.1 / 0.5.0 / 0.6.0)",
         "tone": "planned",
         "items": [
-          "Cloud credit packs (planned at NT$450 / NT$1,200; final pricing and tax shown at Polar checkout)",
-          "Extended editing helpers and ToneLab Tech Preview ecosystem engine",
-          "Stem separation will be removed before 1.0 if no clean commercial license is secured"
+          "0.4.1 polish release and 0.5.0 (target Jan 2027): timeline blind A/B version lane and interactive sample",
+          "0.6.0 (target late Feb to Mar 2027): Polar checkout and planned credit packs (NT$450 / NT$1,200)",
+          "Stem separation is not promised for commercial release and will be removed before 0.6.0 without a clean license"
         ]
       },
       {
         "stage": "Release Milestones",
         "tone": "milestone",
         "items": [
-          "March 2027: Paid early access opens at NT$2,490 founder price",
-          "May 2027 (target): Version 1.0 release (US$99.99 / NT$3,490 one-time)",
-          "Currently in 0.4 private testing—not on public sale yet"
+          "March 2027 (preview): Paid early access opens at NT$2,490 founder price",
+          "May 2027 (target): Version 1.0 release at US$99.99 / NT$3,490 one-time",
+          "Currently in 0.4 private testing: no public downloads, pre-orders, or billing yet"
         ]
       }
     ],
     "faq": [
       ["Does working on a song with AI cost Gigra credits?", "No. The timeline collaboration flow is free and uses no Gigra credits. Lyric and mix suggestions run on your own Anthropic or OpenAI API key, billed directly by that provider. Only cloud audio generation uses credits once cloud AI launches."],
-      ["What is Gigra and how is it licensed?", "Gigra is a native macOS DAW by Dudu Technology Ltd. (Taiwan). It is a one-time purchase of US$99.99 (NT$3,490) including free 1.x updates, a 30-day free trial (7-day offline trial), installation on up to 3 Macs, and a 90-day offline grace period. Paid early access opens March 2027 at a founder price of NT$2,490."],
+      ["What is Gigra and how is it licensed?", "Gigra is a native macOS DAW by Dudu Technology Ltd. (Taiwan). It is a one-time purchase of US$99.99 (NT$3,490) including free 1.x updates, a 30-day trial (including a 7-day offline trial), installation on up to 3 Macs, plus a separate 90-day offline license grace period. Paid early access is previewed for March 2027 at a founder price of NT$2,490."],
       ["Can I use Gigra completely offline without cloud AI?", "Yes. Recording, MIDI, arranging, mixing, Audio Unit plug-ins and export all run locally on your Mac with no internet connection and no credits required."],
       ["What cloud AI features are in testing and how will credits work?", "0.4 private testing includes SoulX (vocal.sing, vocal.retake) and ACE (song.generate). Gigra shows the maximum credit cost before each job and refunds reserved credits automatically if a job fails. Credit packs are planned at NT$450 and NT$1,200, with final rates published prior to public launch."],
       ["When do credits expire and what is the refund policy?", "Credit packs remain valid for 12 months from purchase. Gigra is currently in private testing and not yet charging publicly. Full refund rules are documented in the Gigra Refund Policy; credits spent on completed jobs are non-refundable, while failed jobs refund automatically."],
-      ["Are my recordings or lyrics used to train AI models?", "No. Project files stay on your Mac and we never train AI models on user audio. When you run cloud AI, inputs and reference vocals are processed on RunPod GPUs in Illinois, USA (US-IL-1) and deleted when the job ends (with ~1-day cleanup for Taiwan staging and ~7-day cleanup for outputs). See the Gigra Privacy Policy."],
-      ["Does Gigra collect in-app usage telemetry?", "Current 0.4 test builds contain no built-in usage telemetry. If optional opt-in telemetry is ever added in a future release, it will be off by default and disclosed in our Privacy Policy beforehand."],
-      ["Which Macs are supported?", "Apple silicon Macs running macOS 15 or later only. Intel Macs are not supported. Measured peak memory is ~315 MB arranging 64 tracks and ~373 MB with a 200-track mixer. Windows and Linux versions are planned with no date set."]
+      ["Are my recordings or lyrics used to train AI models?", "No. Project files stay on your Mac and we never train AI models on user audio. Only when you actively run cloud AI (SoulX / ACE, excluding direct connections using your own API key) are input audio, reference vocals, MIDI, lyrics, and parameters staged in Google Cloud Taiwan, processed on RunPod GPUs in Illinois, USA (US-IL-1), and deleted when the job ends (with ~1-day cleanup for Taiwan staging and ~7-day cleanup for outputs). See the Gigra Privacy Policy."],
+      ["Does Gigra collect in-app usage telemetry?", "Current 0.4 test builds contain zero usage telemetry code. Any future change would be disclosed in our Privacy Policy beforehand."],
+      ["Which Macs are supported?", "Apple silicon Macs running macOS 15 or later only. Intel Macs and Windows are not supported. Windows and Linux versions are long-term plans with no date set."]
     ]
   }
 }

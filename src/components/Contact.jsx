@@ -9,12 +9,13 @@ const Contact = ({ lang = 'zh-TW' }) => {
 
   return (
     <section className="sect" id="contact">
-      <p className="eyebrow">{copy.eyebrow}</p>
-      <h2>{copy.heading}</h2>
-      <p className="sect__lead">{copy.lead}</p>
+      <div className="sect__header">
+        <h2>{copy.heading}</h2>
+        <p className="sect__lead">{copy.lead}</p>
+      </div>
 
-      <div className="contact-cards">
-        <article className="contact-card rv">
+      <div className="contact-grid">
+        <article className="contact-block rv">
           <h3>{copy.vendor.title}</h3>
           <p>{copy.vendor.desc}</p>
           <dl className="contact-dl">
@@ -27,7 +28,7 @@ const Contact = ({ lang = 'zh-TW' }) => {
             <div>
               <dt>{copy.vendor.phoneLabel}</dt>
               <dd>
-                <a href={`tel:${legalEntity.companyPhone.replace(/-/g, '')}`} className="mono">
+                <a href={`tel:${legalEntity.companyPhone.replace(/-/g, '')}`} className="num">
                   {legalEntity.companyPhoneDisplay}
                 </a>
               </dd>
@@ -47,17 +48,18 @@ const Contact = ({ lang = 'zh-TW' }) => {
           </dl>
         </article>
 
-        <article className="contact-card contact-card--reseller rv">
+        <article className="contact-block contact-block--reseller rv">
           <h3>{copy.reseller.title}</h3>
           <p>{copy.reseller.desc}</p>
-          <div className="contact-card__cta">
+          <div className="contact-block__cta">
             <a
               className="btn btn--primary"
               href={copy.reseller.href}
               target="_blank"
               rel="noopener noreferrer"
             >
-              {copy.reseller.cta} <ArrowUpRight size={15} aria-hidden="true" />
+              {copy.reseller.cta}
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
         </article>

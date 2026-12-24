@@ -47,7 +47,7 @@ export const DEMO_PAIRS = [
         metaLine: '48 kHz / 24-bit 引擎原始乾聲 · 零外部商業母帶後製',
       },
       en: {
-        title: 'Vocal guide → muted candidate track',
+        title: 'Vocal guide to muted candidate track',
         durationBadge: '6s capture',
         beforeLabel: 'Before (MIDI melody guide)',
         afterLabel: 'After (SoulX muted candidate track)',
@@ -110,8 +110,8 @@ export const DEMO_PAIRS = [
         beforeLabel: 'Before (98 BPM blank timeline click reference)',
         afterLabel: 'After (ACE 15s verbatim excerpt)',
         beforeNote: 'Empty timeline with a metronome reference',
-        afterNote: 'A 15-second excerpt, at original speed, from a real 60-second ACE engine output — zero external mastering.',
-        loudnessNotice: 'The click reference and full arrangement naturally differ by ~24.8 dB — check your monitor level before toggling.',
+        afterNote: 'A 15-second excerpt at original speed from a real 60-second ACE engine output, with zero external mastering.',
+        loudnessNotice: 'The click reference and full arrangement naturally differ by about 24.8 dB. Check your monitor level before toggling.',
         metaLine: '48 kHz / 24-bit raw stereo output · zero external mastering',
       },
     },
@@ -128,7 +128,7 @@ export const HERO_CAPTURE = {
     en: 'Live capture of Gigra 0.4 (build 690) native macOS multi-track workspace for project "Morning Window Light", showing vocal and melody tracks, muted AI candidate track, take lane, and piano roll',
   },
   caption: {
-    'zh-TW': 'Gigra 0.4（build 690）Mac 原生多軌工作區實機截圖——專案「晨光窗影」，含靜音 AI 候選軌、版本軌與鋼琴捲簾',
-    en: 'Live capture of Gigra 0.4 (build 690) native macOS multi-track workspace — project "Morning Window Light" showing muted AI candidate track, take lane, and piano roll',
+    'zh-TW': 'Gigra 0.4.0（build 690）Mac 原生多軌工作區實機截圖：專案「晨光窗影」，含靜音 AI 候選軌、版本軌與鋼琴捲簾',
+    en: 'Live capture of Gigra 0.4.0 (build 690) native macOS multi-track workspace: project "Morning Window Light" showing muted AI candidate track, take lane, and piano roll',
   },
 };

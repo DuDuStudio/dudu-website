@@ -402,3 +402,34 @@ test('missing mail credentials leave signup disabled without collecting informat
   assert.equal((await f.post(api, signup)).status, 503);
   assert.equal(f.writes(), 0);
 });
+
+test('shorthand gigra confirm and unsubscribe paths return strict 404 without SPA fallback', async (t) => {
+  const f = await fixture(t);
+  const shorthandPaths = [
+    '/gigra/confirm',
+    '/gigra/confirm/',
+    '/gigra/unsubscribe',
+    '/gigra/unsubscribe/',
+    '/en/gigra/confirm',
+    '/en/gigra/confirm/',
+    '/en/gigra/unsubscribe',
+    '/en/gigra/unsubscribe/',
+  ];
+  for (const path of shorthandPaths) {
+    const res = await f.get(path);
+    assert.equal(res.status, 404, `expected 404 for GET ${path}`);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const body = await res.text();
+    assert.deepEqual(JSON.parse(body), { error: 'not_found' });
+    assert.ok(!body.includes('Website'));
+
+    const headRes = await f.head(path);
+    assert.equal(headRes.status, 404, `expected 404 for HEAD ${path}`);
+    assert.equal(headRes.headers.get('cache-control'), 'no-store');
+    assert.equal(headRes.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(headRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(await headRes.text(), '');
+  }
+});

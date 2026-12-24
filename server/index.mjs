@@ -158,6 +158,17 @@ export function createSiteServer({
         return response.end(request.method === 'HEAD' ? undefined : 'ok');
       }
 
+      // Reject shorthand confirm/unsubscribe URLs with a strict 404 so they never fall back to the SPA home page.
+      if (/^\/(?:en\/)?gigra\/(?:confirm|unsubscribe)\/?$/.test(pathname)) {
+        response.setHeader('Referrer-Policy', 'no-referrer');
+        response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        if (request.method === 'HEAD') {
+          response.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          return response.end();
+        }
+        return sendJson(response, 404, { error: 'not_found' });
+      }
+
       const actionPage = /^\/(?:en\/)?gigra\/waitlist\/(?:confirm|unsubscribe)\/?$/.test(pathname);
       if (actionPage) {
         response.setHeader('Referrer-Policy', 'no-referrer');

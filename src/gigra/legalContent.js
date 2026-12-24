@@ -163,7 +163,7 @@ export const gigraLegal = {
           heading: '3. 私測功能與分軌移除提醒',
           paragraphs: [
             '2027 年 3 月搶先體驗版本仍處於持續演進階段，預計 2027 年 5 月推出 1.0 版。',
-            '分軌與依賴分軌之 AI 樂手為私測保留功能；若於 1.0 發布前未能取得乾淨商業授權模型來源，將於 1.0 前移除並提前公告。',
+            '分軌與依賴分軌之 AI 樂手為私測保留功能；若於 0.6.0 發布前未能取得乾淨商業授權模型來源，將於 0.6.0 前移除並提前公告。',
           ],
         },
         {
@@ -216,7 +216,7 @@ export const gigraLegal = {
           heading: '3. Private Testing & Stem Separation Notice',
           paragraphs: [
             'Paid early access in March 2027 is pre-1.0 software; version 1.0 is targeted for May 2027.',
-            'Stem separation and stem-based AI players are held in private testing only and will be removed before version 1.0 unless a clean commercial license source is secured.',
+            'Stem separation and stem-based AI players are held in private testing only and will be removed before version 0.6.0 unless a clean commercial license source is secured.',
           ],
         },
         {
@@ -264,7 +264,7 @@ export const gigraLegal = {
             '重複扣款、結帳金額錯誤，或在符合系統需求之 Mac 上無法安裝啟動且經原廠協助後仍無法解決者，提供全額退款。',
             '退款作業由登錄商 Polar（備援 Paddle）依原付款管道全額退回（不收取退費處理費）。',
             '數位內容解除權與法定消費者保護權利（含中華民國《消費者保護法》第 19 條及各適用地區強制規定）將依法於結帳流程明確告知與履行。',
-            '分軌功能已事前標示為私測保留項目，若 1.0 前依服務條款移除，不構成退款事由。',
+            '分軌功能已事前標示為私測保留項目，若 0.6.0 前依服務條款移除，不構成退款事由。',
           ],
         },
         {
@@ -302,7 +302,7 @@ export const gigraLegal = {
             'Full refunds are provided for duplicate charges, billing discrepancies, or verified inability to install or run on a supported Apple silicon Mac that we cannot resolve.',
             'Refunds are returned in full to the original payment method through Merchant of Record Polar (Paddle backup) with no refund processing fee.',
             'Statutory consumer rights—including Taiwan Consumer Protection Act Article 19 and mandatory regional digital-content withdrawal rules—are respected and disclosed explicitly at checkout.',
-            'Stem separation is disclosed in advance as a private-testing item; its removal before 1.0 under the Terms does not constitute grounds for a refund.',
+            'Stem separation is disclosed in advance as a private-testing item; its removal before 0.6.0 under the Terms does not constitute grounds for a refund.',
           ],
         },
         {
