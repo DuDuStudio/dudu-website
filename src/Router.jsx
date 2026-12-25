@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react';
 import App from './App';
 import Gigra from './gigra/Gigra';
 import { applyCompanyMetadata, matchCompany } from './data/companyContent';
-import { applyMetadata as applyGigraMetadata, isWaitlistAction, matchGigra } from './gigra/data';
+import {
+  applyMetadata as applyGigraMetadata,
+  isKnownGigraPath,
+  isWaitlistAction,
+  matchGigra,
+  pathFor as gigraPathFor,
+  resolveWaitlistActionToken,
+} from './gigra/data';
 
 function resolveRoute(pathname) {
   const gigra = matchGigra(pathname);
@@ -13,7 +20,7 @@ function resolveRoute(pathname) {
 }
 
 function isSpaManagedPath(pathname) {
-  return Boolean(matchGigra(pathname) || matchCompany(pathname));
+  return Boolean(isKnownGigraPath(pathname) || matchCompany(pathname));
 }
 
 export default function Router() {
@@ -73,11 +80,14 @@ export default function Router() {
 
   const actionPage = route.kind === 'gigra' && isWaitlistAction(route.page);
   const actionToken = actionPage
-    ? new URLSearchParams(window.location.search).get('token') ??
-      new URLSearchParams(window.location.hash.slice(1)).get('token') ?? ''
+    ? resolveWaitlistActionToken(pathname, window.location.search, window.location.hash)
     : undefined;
 
   useEffect(() => {
+    if (actionPage && /\/index\.html$/i.test(pathname)) {
+      const canonical = gigraPathFor(route.lang, route.page);
+      window.history.replaceState(null, '', canonical + window.location.search + window.location.hash);
+    }
     if (route.kind === 'gigra') {
       applyGigraMetadata(route.lang, route.page);
     } else {
@@ -104,7 +114,7 @@ export default function Router() {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [routeKey, location, route.kind, route.lang, route.page]);
+  }, [routeKey, location, pathname, actionPage, route.kind, route.lang, route.page]);
 
   if (route.kind === 'gigra') {
     return <Gigra key={routeKey} lang={route.lang} page={route.page} actionToken={actionToken} />;

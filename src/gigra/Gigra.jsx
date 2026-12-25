@@ -17,8 +17,20 @@ import content from './content.json';
 import { gigraLegal } from './legalContent';
 import ecosystem from '../data/ecosystem.json';
 import preview from './app-preview.html?raw';
-import { faqFor, icons as appIcons, labels, pages, pathFor } from './data';
+import {
+  extractUtmSearch,
+  faqFor,
+  icons as appIcons,
+  isWaitlistAction,
+  labels,
+  pages,
+  pathFor,
+  waitlistPathWithUtm,
+} from './data';
 import './gigra.css';
+
+// Pure in-memory session UTM query (zero Cookie, zero Storage, client-only).
+let sessionUtmSearch = '';
 
 function HeroShot({ lang }) {
   return (
@@ -312,7 +324,7 @@ function Steps({ lang, full = false }) {
   );
 }
 
-function Cta({ lang }) {
+function Cta({ lang, waitlistHref }) {
   const en = lang === 'en';
   return (
     <section className="gx-section gx-cta">
@@ -325,7 +337,7 @@ function Cta({ lang }) {
               : '付費搶先體驗預告 2027 年 3 月開放，創始價 NT$2,490（正式買斷 NT$3,490 / US$99.99，1.x 更新免費）。目前為 0.4 私測階段，尚未開放收單。'}
           </p>
         </div>
-        <a className="gx-button" href={pathFor(lang, 'waitlist')}>
+        <a className="gx-button" href={waitlistHref || pathFor(lang, 'waitlist')}>
           {en ? 'Join waitlist' : '加入候補名單'}
           <ArrowRight size={17} aria-hidden="true" />
         </a>
@@ -334,7 +346,7 @@ function Cta({ lang }) {
   );
 }
 
-function Home({ lang }) {
+function Home({ lang, waitlistHref }) {
   const en = lang === 'en';
 
   return (
@@ -368,7 +380,7 @@ function Home({ lang }) {
             <div className="gx-actions">
               <a
                 className="gx-button gx-button--mint"
-                href={pathFor(lang, 'waitlist')}
+                href={waitlistHref || pathFor(lang, 'waitlist')}
                 data-qa-primary-cta="true"
               >
                 {en ? 'Join waitlist' : '加入候補名單'}
@@ -420,7 +432,7 @@ function Home({ lang }) {
         </div>
       </section>
 
-      <Cta lang={lang} />
+      <Cta lang={lang} waitlistHref={waitlistHref} />
     </>
   );
 }
@@ -441,7 +453,7 @@ function PageHeading({ lang, title, text }) {
   );
 }
 
-function Features({ lang }) {
+function Features({ lang, waitlistHref }) {
   const en = lang === 'en';
   const groups = [
     [en ? 'Recording and arranging' : '錄音與編排', 'recording', [0, 1, 2], 'music'],
@@ -555,12 +567,12 @@ function Features({ lang }) {
 
       <PrivacyBoundary lang={lang} />
       <Requirements lang={lang} />
-      <Cta lang={lang} />
+      <Cta lang={lang} waitlistHref={waitlistHref} />
     </>
   );
 }
 
-function Ai({ lang }) {
+function Ai({ lang, waitlistHref }) {
   const en = lang === 'en';
   return (
     <>
@@ -598,7 +610,7 @@ function Ai({ lang }) {
           </div>
         </div>
       </section>
-      <Cta lang={lang} />
+      <Cta lang={lang} waitlistHref={waitlistHref} />
     </>
   );
 }
@@ -622,7 +634,7 @@ function Faq({ lang }) {
   );
 }
 
-function Pricing({ lang }) {
+function Pricing({ lang, waitlistHref }) {
   const en = lang === 'en';
   const plans = [
     [en ? 'Standard pack (planned)' : '標準包（規劃中）', 'NT$450', en ? '12 months' : '購買後 12 個月'],
@@ -663,7 +675,7 @@ function Pricing({ lang }) {
               </li>
             ))}
           </ul>
-          <a className="gx-button gx-button--mint" href={pathFor(lang, 'waitlist')}>
+          <a className="gx-button gx-button--mint" href={waitlistHref || pathFor(lang, 'waitlist')}>
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
         </div>
@@ -757,7 +769,7 @@ function Pricing({ lang }) {
       </section>
 
       <Faq lang={lang} />
-      <Cta lang={lang} />
+      <Cta lang={lang} waitlistHref={waitlistHref} />
     </>
   );
 }
@@ -869,7 +881,7 @@ const releaseItems = {
   ],
 };
 
-function Releases({ lang }) {
+function Releases({ lang, waitlistHref }) {
   const en = lang === 'en';
   return (
     <>
@@ -908,7 +920,7 @@ function Releases({ lang }) {
           ))}
         </article>
       </div>
-      <Cta lang={lang} />
+      <Cta lang={lang} waitlistHref={waitlistHref} />
     </>
   );
 }
@@ -1103,12 +1115,29 @@ function LegalPage({ lang, docKey }) {
 export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [clientSearch, setClientSearch] = useState('');
   const menuRef = useRef(null);
   const en = lang === 'en';
   const titles = labels[lang];
   const { legalEntity, footerEndorsement } = ecosystem;
   const year = new Date().getFullYear();
   const isHome = page === '';
+
+  useEffect(() => {
+    if (isWaitlistAction(page)) {
+      setClientSearch('');
+      return;
+    }
+    const sanitized = extractUtmSearch(window.location.search);
+    if (sanitized) {
+      sessionUtmSearch = sanitized;
+    }
+    setClientSearch(sessionUtmSearch);
+  }, [lang, page]);
+
+  const waitlistHref = isWaitlistAction(page)
+    ? pathFor(lang, 'waitlist')
+    : waitlistPathWithUtm(lang, clientSearch);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -1201,7 +1230,7 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
           >
             {en ? '繁中' : 'EN'}
           </a>
-          <a className="gx-button gx-nav-cta" href={pathFor(lang, 'waitlist')} onClick={closeMenu}>
+          <a className="gx-button gx-nav-cta" href={waitlistHref} onClick={closeMenu}>
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
           <button
@@ -1220,7 +1249,7 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
 
       <main id="gigra-main" tabIndex="-1">
         {View ? (
-          <View lang={lang} />
+          <View lang={lang} waitlistHref={waitlistHref} />
         ) : (
           <>
             <PageHeading lang={lang} title={en ? 'Page not found' : '找不到頁面'} />
@@ -1258,7 +1287,10 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
             <nav aria-label={en ? 'Product pages' : '產品頁面'}>
               <h2>{en ? 'Product' : '產品'}</h2>
               {[0, 1, 2, 3, 4].map((index) => (
-                <a key={index} href={pathFor(lang, pages[index])}>
+                <a
+                  key={index}
+                  href={pages[index] === 'waitlist' ? waitlistHref : pathFor(lang, pages[index])}
+                >
                   {titles[index]}
                 </a>
               ))}

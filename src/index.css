@@ -213,8 +213,8 @@ a {
   margin-left: auto;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(245, 244, 240, 0.32);
   border-radius: var(--radius-btn);
   background: rgba(11, 30, 51, 0.72);
@@ -260,12 +260,17 @@ a {
   }
 
   .nav__links a {
+    display: flex;
+    align-items: center;
     width: 100%;
-    padding-block: 6px;
+    min-height: 44px;
+    padding-block: 10px;
   }
 
   .nav__lang {
     width: auto !important;
+    min-width: 44px;
+    min-height: 44px;
     margin-top: 4px;
   }
 }

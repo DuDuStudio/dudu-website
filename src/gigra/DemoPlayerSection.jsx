@@ -388,7 +388,7 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
 
       <audio
         ref={beforeAudioRef}
-        preload="metadata"
+        preload="none"
         data-demo-track="before"
         onLoadedMetadata={handleLoadedMetadata('before')}
         onTimeUpdate={handleTimeUpdate('before')}
@@ -401,7 +401,7 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
 
       <audio
         ref={afterAudioRef}
-        preload="metadata"
+        preload="none"
         data-demo-track="after"
         onLoadedMetadata={handleLoadedMetadata('after')}
         onTimeUpdate={handleTimeUpdate('after')}

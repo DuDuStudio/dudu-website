@@ -1,0 +1,100 @@
+# `dudu-website` Feature Map & Verification Standard (v2)
+
+## 1. 公開路由清冊（26 頁預渲染＋3 頁靜態法務＋API）
+
+### 母站（Dudu Technology Ltd.）
+| 路由 | 語系 | 性質 | 備註 |
+|---|---|---|---|
+| `/` | zh-TW | 預渲染 | 公司母站首頁（C1 視差首屏＋三大事業線） |
+| `/en/` | en | 預渲染 | 公司母站英文首頁 |
+| `/privacy.html` | zh-TW | 靜態 HTML | 母站隱私權政策（無 Cookie Plausible＋個資法 §8） |
+| `/terms.html` | zh-TW | 靜態 HTML | 母站服務條款（高雄地院管轄） |
+| `/duduclaw/privacy/` | zh-TW | 靜態 HTML | **PR #14 保護區**（Google OAuth 隱私頁，嚴禁異動 `<body>`） |
+
+### Gigra 預熱站（中英各 12 頁，共 24 頁預渲染）
+| 路徑前綴 | 路由清單 |
+|---|---|
+| `/gigra/`（zh-TW）與 `/en/gigra/`（en） | `/`、`features/`、`features/ai/`、`pricing/`、`waitlist/`、`release-notes/`、`manual/`、`privacy/`、`terms/`、`refund/` |
+| 動作頁（`noindex, nofollow`、零 Plausible） | `waitlist/confirm/`、`waitlist/unsubscribe/`（`Referrer-Policy: no-referrer`、`Cache-Control: no-store`） |
+
+### 伺服器端點（`server/index.mjs`）
+- `GET /health`：Cloud Run 健康檢查（`200 ok`，`Cache-Control: no-store`）。
+- `POST /api/gigra/waitlist`：同源 JSON 候補登記（Firestore 交易＋Resend Double Opt-in）。
+- `POST /api/gigra/waitlist/confirm`、`POST /api/gigra/waitlist/unsubscribe`：驗證與永久刪除（URL fragment `#token=...` 傳遞）。
+- `GET|HEAD /(en/)?gigra/(confirm|unsubscribe)/?`：嚴格回傳 `404`，不 fallback 至 SPA。
+
+---
+
+## 2. 重用驗證 CLI（限併發 2 防 Swap 飆高）
+
+```sh
+# 1. 安裝依賴
+npm_config_maxsockets=2 UV_THREADPOOL_SIZE=2 GOMAXPROCS=2 npm ci --maxsockets=2
+
+# 2. 全量品質與合規閘門（ESLint + Vite build + 26 頁預渲染 + compliance-gate.mjs）
+GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm run check
+
+# 3. 伺服器、安全標頭、合規防漏、TRUSTED_PROXY_HOPS 與 UTM 透傳單元測試
+GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm test
+
+# 4. 本機視覺與 RWD 活體驗證（以同一 PORT 啟動本機 server 後執行；外部 QA runner 與輸出目錄以環境變數傳入）
+PORT="${PORT:-18880}"
+QA_RUNNER="${QA_RUNNER:?Set QA_RUNNER to the local run-v3-qa.mjs path}"
+QA_OUT_DIR="${QA_OUT_DIR:-./.qa-out/dudu-website-hardening}"
+
+if ! PORT="$PORT" node -e 'import("node:net").then(({createServer})=>{const s=createServer();s.once("error",()=>process.exit(1));s.listen(Number(process.env.PORT),"127.0.0.1",()=>s.close(()=>process.exit(0)));})'; then
+  echo "Port ${PORT} is already in use; set another PORT before running QA." >&2
+  exit 1
+fi
+
+PORT="$PORT" TRUSTED_PROXY_HOPS=0 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node server/index.mjs &
+SERVER_PID=$!
+trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+READY=0
+for _ in $(seq 1 30); do
+  if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+    echo "Local server (PID ${SERVER_PID}) exited unexpectedly." >&2
+    exit 1
+  fi
+  if curl -fsS "http://127.0.0.1:${PORT}/health" >/dev/null 2>&1; then
+    READY=1
+    break
+  fi
+  sleep 0.2
+done
+if [ "$READY" -ne 1 ]; then
+  echo "Timed out waiting for local server on 127.0.0.1:${PORT}/health." >&2
+  exit 1
+fi
+
+GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node "$QA_RUNNER" \
+  --url "http://127.0.0.1:${PORT}" \
+  --routes /,/en/,/gigra/,/en/gigra/,/gigra/waitlist/,/en/gigra/waitlist/ \
+  --out-dir "$QA_OUT_DIR" \
+  --cover-allow-busy-bg
+```
+
+---
+
+## 3. 預期截圖與驗收矩陣
+
+`run-v3-qa.mjs` 針對 6 條關鍵路由（`/`、`/en/`、`/gigra/`、`/en/gigra/`、`/gigra/waitlist/`、`/en/gigra/waitlist/`）於 4 種視口——`desktop-1610`（`1440×900`）、`desktop-169`（`1366×768`）、`mobile`（`390×844`）與 `reduced-motion`（`1440×900`，`?reducedMotion=1`）——產出首屏截圖、背景無字樣圖與 WCAG 2.1 像素對比稽核報告（輸出至 `$QA_OUT_DIR`，建議於本機測試時指定至外接建置磁碟），驗收門檻：
+- **24/24 PASS**（6 路由 × 4 視口）、0 破圖（含收緊後 `img-src 'self' data:`）、0 水平溢位（`scrollWidth <= innerWidth`）、0 外部字型請求與 0 Console/Page Error。
+- `desktop-1610` 與 `desktop-169` 全文字區塊通過 WCAG 2.1 像素對比稽核，首屏圖檔總量 `<= 800 KiB`。
+- Mobile `<768px` 僅載入單張 `768×432` 靜態合成圖，零下載 4K 視差圖層，且首屏 H1 與主 CTA 皆完整可見；Waitlist 頁零視差。
+- `reduced-motion` 模式下零可見元素停留在 `opacity: 0`。
+- 行動版互動元件（含公司站與 Gigra 展開後的導覽選單連結 `.nav__links a`、`.gx-navigation a`，以及 `.gx-nav-cta`、`.gx-demo-play`、`.gx-demo-toggle button`、`.gx-menu`、`.gx-language`、`.nav__menu-btn`、`.nav__lang`、表單輸入與提交鈕）觸控目標皆 `>= 44×44px`；Waitlist 提交鈕於 `<768px` 滿版寬。
+- `/gigra/` 試聽 `<audio>` 採 `preload="none"`，首載零多餘音檔請求。
+
+---
+
+## 4. 核心紅線（不可違反）
+
+1. **PR #14 `/duduclaw/privacy/` 保護區**：`public/duduclaw/privacy/index.html` 與 `dist/duduclaw/privacy/index.html` 的 `<body>` 須與 `origin/main` 逐位元組完全一致（`22,735 bytes`，SHA-256 `26c99ad70c075352f8b56c3adb986361f049ae847ee018ead0ec57032ef26ff9`），由 `scripts/compliance-gate.mjs` 強制鎖定。
+2. **Waitlist 最小權限 Runtime SA 與釘選 Secret**：正式環境使用專屬 `gigra-waitlist-runtime` 服務帳戶（僅具 `gigra-waitlist` 專用 Firestore 資料庫層級條件權限），並於 Cloud Run 釘選明確 Secret 版本 `gigra-waitlist-resend-key:2`（嚴禁使用 `:latest` 無版號漂移；與 `docs/ops/gigra-waitlist-setup.md` 一致）。
+3. **生產期 `TRUSTED_PROXY_HOPS` 防呆**：`NODE_ENV=production` 部署時須顯式設定 `TRUSTED_PROXY_HOPS`（依實際負載平衡器拓樸驗證，例如 `1`），避免全站訪客共用代理 IP 限流額度；未設定時伺服器啟動即輸出明確錯誤告警。
+4. **安全標頭、靜態動作頁保護與合規掃描**：
+   - `server/security.mjs`、`server/index.mjs` 與 `nginx.conf` 均送出 `Strict-Transport-Security: max-age=31536000`、嚴格 `img-src 'self' data:`，且不得送出已廢棄之 `X-XSS-Protection`。
+   - 動作頁路由與直接存取其靜態 `index.html`（`/(en/)?gigra/waitlist/(confirm|unsubscribe)(/|/index.html)?`）一律回傳 `Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow` 與零分析腳本 CSP；簡寫路徑（`/(en/)?gigra/(confirm|unsubscribe)(/|/index.html)?`）一律嚴格回傳 `404`。
+   - `scripts/compliance-gate.mjs` 涵蓋 `src/`、`public/`、`dist/`、`docs/` 與根目錄 `.sh`，阻擋本機使用者家目錄、外接掛載磁碟區等主機絕對路徑與內部代號外洩，並驗證 `src/gigra/app-preview.html` 不含 `<script`、事件屬性、`javascript:` 或外部 `http(s)://` URL。
+5. **零 Cookie / 零 Storage UTM 透傳邊界**：僅允許純記憶體提取、正規化並保留 5 鍵白名單 UTM（`utm_source`、`utm_medium`、`utm_campaign`、`utm_term`、`utm_content`，單欄上限 200 字元，丟棄其餘查詢參數）至 `/gigra/waitlist/` 與 `/en/gigra/waitlist/`；**嚴禁**附加至 `/gigra/waitlist/confirm/` 或 `/gigra/waitlist/unsubscribe/`，且兩動作頁維持絕對零分析腳本。

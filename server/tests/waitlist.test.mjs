@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,8 +9,18 @@ import { runInNewContext } from 'node:vm';
 import { FieldValue } from '@google-cloud/firestore';
 import { createResendMailer } from '../email.mjs';
 import { createFirestoreStore, PENDING_TTL_MS, RESEND_COOLDOWN_MS } from '../firestore.mjs';
-import { createSiteServer } from '../index.mjs';
+import { createSiteServer, resolveProxyHops } from '../index.mjs';
 import { createRateLimiter, sha256 } from '../security.mjs';
+import {
+  extractUtmSearch,
+  isKnownGigraPath,
+  isWaitlistAction,
+  matchGigra,
+  pages as gigraPages,
+  resolveWaitlistActionToken,
+  waitlistPathWithUtm,
+} from '../../src/gigra/data.js';
+import { scanTextForForbidden, stripNginxComments, validateNginxConfig } from '../../scripts/compliance-gate.mjs';
 
 const origin = 'https://www.dudustudio.monster';
 const api = '/api/gigra/waitlist';
@@ -35,10 +45,21 @@ let distDir;
 
 before(async () => {
   distDir = await mkdtemp(join(tmpdir(), 'gigra-waitlist-'));
-  const paths = ['duduclaw/privacy', 'en/gigra/waitlist/confirm', 'en/gigra/waitlist/unsubscribe', 'fonts', 'assets', 'gigra/demos'];
+  const paths = [
+    'duduclaw/privacy',
+    'gigra/waitlist/confirm',
+    'gigra/waitlist/unsubscribe',
+    'en/gigra/waitlist/confirm',
+    'en/gigra/waitlist/unsubscribe',
+    'fonts',
+    'assets',
+    'gigra/demos',
+  ];
   await Promise.all(paths.map((path) => mkdir(join(distDir, path), { recursive: true })));
   await Promise.all([
     writeFile(join(distDir, 'index.html'), '<main>Website</main>'.repeat(100)),
+    writeFile(join(distDir, 'gigra/waitlist/confirm/index.html'), '<h1>確認 Gigra 候補名單登記</h1>'),
+    writeFile(join(distDir, 'gigra/waitlist/unsubscribe/index.html'), '<h1>刪除候補名單資料</h1>'),
     writeFile(join(distDir, 'en/gigra/waitlist/confirm/index.html'), '<h1>Confirm your Gigra waitlist signup</h1>'),
     writeFile(join(distDir, 'en/gigra/waitlist/unsubscribe/index.html'), '<h1>Delete your waitlist entry</h1>'),
     writeFile(join(distDir, 'assets/index-Ab123_-9.js'), 'export {};'),
@@ -233,6 +254,7 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   const home = await f.get('/', { 'Accept-Encoding': 'gzip' });
   const csp = home.headers.get('content-security-policy');
   assert.match(csp, /script-src 'self' https:\/\/plausible\.io;/);
+  assert.match(csp, /img-src 'self' data:;/);
   assert.match(csp, /media-src 'self';/);
   assert.match(csp, /connect-src 'self' https:\/\/plausible\.io;/);
   assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/i);
@@ -250,9 +272,10 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
     fileDownloads: false,
     outboundLinks: false,
   });
-  for (const header of ['x-frame-options', 'x-content-type-options', 'x-xss-protection', 'referrer-policy', 'permissions-policy', 'strict-transport-security']) {
+  for (const header of ['x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security']) {
     assert.ok(home.headers.get(header));
   }
+  assert.equal(home.headers.get('x-xss-protection'), null);
   assert.equal(home.headers.get('content-encoding'), 'gzip');
   assert.match(await home.text(), /Website/);
   assert.equal((await f.get('/', { 'Accept-Encoding': 'gzip;q=0' })).headers.get('content-encoding'), null);
@@ -365,6 +388,7 @@ test('rejects cross-origin, non-JSON, oversized and malformed requests before wr
   const f = await fixture(t);
   assert.equal((await f.post(api, signup, { Origin: 'https://example.net' })).status, 403);
   assert.equal((await f.post(api, signup, { 'Content-Type': 'text/plain' })).status, 415);
+  assert.equal((await f.post(api, signup, { 'Content-Type': 'application/x-www-form-urlencoded' })).status, 415);
   assert.equal((await f.post(api, { ...signup, extras: 'x'.repeat(8192) })).status, 413);
   assert.equal((await f.post(api, null)).status, 400);
   assert.equal(f.writes(), 0);
@@ -408,12 +432,16 @@ test('shorthand gigra confirm and unsubscribe paths return strict 404 without SP
   const shorthandPaths = [
     '/gigra/confirm',
     '/gigra/confirm/',
+    '/gigra/confirm/index.html',
     '/gigra/unsubscribe',
     '/gigra/unsubscribe/',
+    '/gigra/unsubscribe/index.html',
     '/en/gigra/confirm',
     '/en/gigra/confirm/',
+    '/en/gigra/confirm/index.html',
     '/en/gigra/unsubscribe',
     '/en/gigra/unsubscribe/',
+    '/en/gigra/unsubscribe/index.html',
   ];
   for (const path of shorthandPaths) {
     const res = await f.get(path);
@@ -421,6 +449,7 @@ test('shorthand gigra confirm and unsubscribe paths return strict 404 without SP
     assert.equal(res.headers.get('cache-control'), 'no-store');
     assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.doesNotMatch(res.headers.get('content-security-policy'), /plausible\.io/i);
     const body = await res.text();
     assert.deepEqual(JSON.parse(body), { error: 'not_found' });
     assert.ok(!body.includes('Website'));
@@ -430,6 +459,238 @@ test('shorthand gigra confirm and unsubscribe paths return strict 404 without SP
     assert.equal(headRes.headers.get('cache-control'), 'no-store');
     assert.equal(headRes.headers.get('referrer-policy'), 'no-referrer');
     assert.equal(headRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.doesNotMatch(headRes.headers.get('content-security-policy'), /plausible\.io/i);
     assert.equal(await headRes.text(), '');
   }
+});
+
+test('direct static index.html entrypoints for waitlist action pages enforce no-store, no-referrer, noindex and zero-analytics CSP', async (t) => {
+  const f = await fixture(t);
+  const actionPaths = [
+    '/gigra/waitlist/confirm',
+    '/gigra/waitlist/confirm/',
+    '/gigra/waitlist/confirm/index.html',
+    '/gigra/waitlist/unsubscribe',
+    '/gigra/waitlist/unsubscribe/',
+    '/gigra/waitlist/unsubscribe/index.html',
+    '/en/gigra/waitlist/confirm',
+    '/en/gigra/waitlist/confirm/',
+    '/en/gigra/waitlist/confirm/index.html',
+    '/en/gigra/waitlist/unsubscribe',
+    '/en/gigra/waitlist/unsubscribe/',
+    '/en/gigra/waitlist/unsubscribe/index.html',
+  ];
+  for (const path of actionPaths) {
+    const res = await f.get(path);
+    assert.equal(res.status, 200, `expected 200 for GET ${path}`);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    const csp = res.headers.get('content-security-policy');
+    assert.match(csp, /script-src 'self';/);
+    assert.match(csp, /connect-src 'self';/);
+    assert.doesNotMatch(csp, /plausible\.io/i);
+  }
+});
+
+test('warns in production when TRUSTED_PROXY_HOPS is not explicitly configured', () => {
+  const warnings = [];
+  const logger = { error: (message) => warnings.push(message) };
+
+  assert.equal(resolveProxyHops({ env: { NODE_ENV: 'production' }, logger }), 0);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /TRUSTED_PROXY_HOPS/);
+
+  warnings.length = 0;
+  assert.equal(resolveProxyHops({ env: { NODE_ENV: 'production', TRUSTED_PROXY_HOPS: '1' }, logger }), 1);
+  assert.equal(resolveProxyHops({ env: { NODE_ENV: 'production', TRUSTED_PROXY_HOPS: '0' }, logger }), 0);
+  assert.equal(resolveProxyHops({ env: { NODE_ENV: 'development' }, logger }), 0);
+  assert.equal(warnings.length, 0);
+
+  assert.throws(() => resolveProxyHops({ env: { TRUSTED_PROXY_HOPS: '-1' }, logger }), /Invalid TRUSTED_PROXY_HOPS/);
+  assert.throws(() => resolveProxyHops({ env: { TRUSTED_PROXY_HOPS: 'abc' }, logger }), /Invalid TRUSTED_PROXY_HOPS/);
+
+  // Verify createSiteServer also surfaces the production warning at startup.
+  const serverWarnings = [];
+  const memory = memoryFirestore();
+  const server = createSiteServer({
+    origin,
+    distDir,
+    store: createFirestoreStore(memory.db),
+    mailer: null,
+    env: { NODE_ENV: 'production' },
+    logger: { error: (message) => serverWarnings.push(message) },
+  });
+  server.close();
+  assert.equal(serverWarnings.length, 1);
+  assert.match(serverWarnings[0], /TRUSTED_PROXY_HOPS/);
+});
+
+test('extractUtmSearch and waitlistPathWithUtm retain only the 5 valid UTM keys with 200-char clamping', () => {
+  const longCampaign = 'c'.repeat(250);
+  const query = `?utm_source=threads&utm_medium=social&utm_campaign=${longCampaign}&utm_term=mac_daw&utm_content=hero_cta&token=secret123&email=user@example.com&fbclid=ignore_me`;
+
+  const sanitized = extractUtmSearch(query);
+  assert.ok(sanitized.startsWith('?'));
+  assert.doesNotMatch(sanitized, /token=|email=|fbclid=/);
+  const sanitizedParams = new URLSearchParams(sanitized);
+  assert.equal(sanitizedParams.get('utm_source'), 'threads');
+  assert.equal(sanitizedParams.get('utm_campaign'), 'c'.repeat(200));
+  assert.equal(extractUtmSearch('?token=secret&fbclid=123'), '');
+  assert.equal(extractUtmSearch(''), '');
+
+  const zhUrl = new URL(waitlistPathWithUtm('zh-TW', query), origin);
+  assert.equal(zhUrl.pathname, '/gigra/waitlist/');
+  assert.equal(zhUrl.searchParams.get('utm_source'), 'threads');
+  assert.equal(zhUrl.searchParams.get('utm_medium'), 'social');
+  assert.equal(zhUrl.searchParams.get('utm_campaign'), 'c'.repeat(200));
+  assert.equal(zhUrl.searchParams.get('utm_term'), 'mac_daw');
+  assert.equal(zhUrl.searchParams.get('utm_content'), 'hero_cta');
+  assert.equal(zhUrl.searchParams.get('token'), null);
+  assert.equal(zhUrl.searchParams.get('email'), null);
+  assert.equal(zhUrl.searchParams.get('fbclid'), null);
+
+  const enUrl = new URL(waitlistPathWithUtm('en', '?utm_source=newsletter&utm_medium=   &ref=other'), origin);
+  assert.equal(enUrl.pathname, '/en/gigra/waitlist/');
+  assert.equal(enUrl.search, '?utm_source=newsletter');
+
+  assert.equal(waitlistPathWithUtm('zh-TW', ''), '/gigra/waitlist/');
+  assert.equal(waitlistPathWithUtm('en', '?token=abc&foo=bar'), '/en/gigra/waitlist/');
+});
+
+test('compliance gate blocks host absolute paths and docs stay portable and aligned', async () => {
+  const hostPathSamples = [
+    '/Volumes/Build/v3-demolab-tools/run-v3-qa.mjs',
+    '/Users/developer/repo/file.md',
+    '/home/ubuntu/workspace/script.sh',
+    'C:\\Users\\developer\\Desktop\\qa.txt',
+  ];
+  for (const sample of hostPathSamples) {
+    const hits = scanTextForForbidden(`QA path: ${sample}`, 'docs/example.md');
+    assert.ok(hits.length > 0, `expected compliance gate to reject host path: ${sample}`);
+  }
+
+  const featureMap = await readFile('docs/feature-map.md', 'utf8');
+  const waitlistSetup = await readFile('docs/ops/gigra-waitlist-setup.md', 'utf8');
+  assert.deepEqual(scanTextForForbidden(featureMap, 'docs/feature-map.md'), []);
+  assert.deepEqual(scanTextForForbidden(waitlistSetup, 'docs/ops/gigra-waitlist-setup.md'), []);
+  assert.doesNotMatch(featureMap, /<PORT>/);
+  assert.match(featureMap, /node server\/index\.mjs/);
+  assert.match(featureMap, /gigra-waitlist-runtime/);
+  assert.match(featureMap, /gigra-waitlist-resend-key:2/);
+  assert.match(waitlistSetup, /RUNTIME_SA_NAME=gigra-waitlist-runtime/);
+  assert.match(waitlistSetup, /gigra-waitlist-resend-key:<VERSION>/);
+  assert.match(waitlistSetup, /gigra-waitlist-resend-key:2/);
+  assert.match(waitlistSetup, /GIGRA_SECRET_VERSION="\$\{GIGRA_SECRET_VERSION:-2\}"/);
+  assert.doesNotMatch(waitlistSetup, /RESEND_API_KEY=\$SECRET_ID:latest/i);
+});
+
+test('frontend Gigra route matcher normalizes all 4 direct action /index.html entrypoints and rejects shorthand 404 paths', () => {
+  const directActionCases = [
+    ['/gigra/waitlist/confirm/index.html', 'zh-TW', 'waitlist/confirm'],
+    ['/gigra/waitlist/unsubscribe/index.html', 'zh-TW', 'waitlist/unsubscribe'],
+    ['/en/gigra/waitlist/confirm/index.html', 'en', 'waitlist/confirm'],
+    ['/en/gigra/waitlist/unsubscribe/index.html', 'en', 'waitlist/unsubscribe'],
+    ['/gigra/waitlist/confirm/', 'zh-TW', 'waitlist/confirm'],
+    ['/en/gigra/waitlist/unsubscribe', 'en', 'waitlist/unsubscribe'],
+  ];
+  for (const [pathname, expectedLang, expectedPage] of directActionCases) {
+    const matched = matchGigra(pathname);
+    assert.deepEqual(matched, { lang: expectedLang, page: expectedPage }, `unexpected match for ${pathname}`);
+    assert.equal(gigraPages.includes(matched.page), true);
+    assert.equal(isWaitlistAction(matched.page), true);
+    assert.equal(isKnownGigraPath(pathname), true);
+    assert.equal(resolveWaitlistActionToken(pathname, '', '#token=abc123'), 'abc123');
+    assert.equal(resolveWaitlistActionToken(pathname, '?token=qry456', '#token=abc123'), 'qry456');
+  }
+
+  const shorthand404Cases = [
+    '/gigra/confirm',
+    '/gigra/confirm/',
+    '/gigra/confirm/index.html',
+    '/gigra/unsubscribe',
+    '/gigra/unsubscribe/',
+    '/gigra/unsubscribe/index.html',
+    '/en/gigra/confirm',
+    '/en/gigra/confirm/',
+    '/en/gigra/confirm/index.html',
+    '/en/gigra/unsubscribe',
+    '/en/gigra/unsubscribe/',
+    '/en/gigra/unsubscribe/index.html',
+  ];
+  for (const pathname of shorthand404Cases) {
+    const matched = matchGigra(pathname);
+    assert.ok(matched, `expected gigra prefix match for ${pathname}`);
+    assert.equal(gigraPages.includes(matched.page), false, `${pathname} must not resolve to a valid Gigra page`);
+    assert.equal(isWaitlistAction(matched.page), false);
+    assert.equal(isKnownGigraPath(pathname), false);
+    assert.equal(resolveWaitlistActionToken(pathname, '', '#token=abc123'), undefined);
+  }
+});
+
+test('validateNginxConfig enforces headers, CSP and 404 rules per location block independently', async () => {
+  const realNginx = await readFile('nginx.conf', 'utf8');
+  assert.deepEqual(validateNginxConfig(realNginx), []);
+
+  // Dropping Cache-Control: no-store inside only the waitlist action block must fail even though shorthand-404 still has it.
+  const brokenAction = realNginx.replace(
+    /(location ~ \^\/\(\?:en\/\)?\?gigra\/waitlist\/\(\?:confirm\|unsubscribe\)[\s\S]*?)add_header Cache-Control "no-store" always;/,
+    '$1',
+  );
+  const actionErrors = validateNginxConfig(brokenAction);
+  assert.ok(
+    actionErrors.some((e) => e.includes('[NGINX:waitlist-action]') && e.includes('Cache-Control')),
+    `expected block-scoped waitlist-action Cache-Control error, got: ${JSON.stringify(actionErrors)}`,
+  );
+
+  // Allowing plausible.io inside the waitlist action block CSP must fail.
+  const plausibleInAction = realNginx.replace(
+    /(location ~ \^\/\(\?:en\/\)?\?gigra\/waitlist\/\(\?:confirm\|unsubscribe\)[\s\S]*?)script-src 'self';/,
+    "$1script-src 'self' https://plausible.io;",
+  );
+  const cspErrors = validateNginxConfig(plausibleInAction);
+  assert.ok(
+    cspErrors.some((e) => e.includes('nginx.conf [waitlist-action]')),
+    `expected block-scoped waitlist-action CSP error, got: ${JSON.stringify(cspErrors)}`,
+  );
+
+  // Dropping strict return 404 inside only the shorthand-404 block must fail.
+  const brokenShorthand = realNginx.replace(/return 404 '[^']*';/, 'try_files $uri /index.html;');
+  const shorthandErrors = validateNginxConfig(brokenShorthand);
+  assert.ok(
+    shorthandErrors.some((e) => e.includes('[NGINX:shorthand-404]') && e.includes('return 404')),
+    `expected block-scoped shorthand-404 return 404 error, got: ${JSON.stringify(shorthandErrors)}`,
+  );
+
+  // Commenting out return 404 in shorthand-404 or Cache-Control in waitlist-action must fail, while hashes inside quotes stay intact.
+  assert.equal(
+    stripNginxComments('add_header X-Test "keep#hash" always; # trailing comment\n# full line comment\n'),
+    'add_header X-Test "keep#hash" always; \n\n',
+  );
+  const commentedReturn404 = realNginx.replace(/return 404 '[^']*';/, "# return 404 '{\"error\":\"not_found\"}';");
+  const commented404Errors = validateNginxConfig(commentedReturn404);
+  assert.ok(
+    commented404Errors.some((e) => e.includes('[NGINX:shorthand-404]') && e.includes('return 404')),
+    `expected commented return 404 to fail, got: ${JSON.stringify(commented404Errors)}`,
+  );
+
+  const commentedCacheControl = realNginx.replace(
+    /(location ~ \^\/\(\?:en\/\)?\?gigra\/waitlist\/\(\?:confirm\|unsubscribe\)[\s\S]*?)add_header Cache-Control "no-store" always;/,
+    '$1# add_header Cache-Control "no-store" always;',
+  );
+  const commentedCacheErrors = validateNginxConfig(commentedCacheControl);
+  assert.ok(
+    commentedCacheErrors.some((e) => e.includes('[NGINX:waitlist-action]') && e.includes('Cache-Control')),
+    `expected commented Cache-Control in waitlist-action to fail, got: ${JSON.stringify(commentedCacheErrors)}`,
+  );
+});
+
+test('waitlist form avoids no-JS 415 POST and states double opt-in guidance accurately', async () => {
+  const formSource = await readFile('src/gigra/WaitlistForm.jsx', 'utf8');
+  assert.doesNotMatch(formSource, /action=\{endpoint\}/);
+  assert.doesNotMatch(formSource, /method="post"/i);
+  assert.match(formSource, /type=\{hydrated \? 'submit' : 'button'\}/);
+  assert.match(formSource, /double opt-in/i);
+  assert.match(formSource, /does not automatically add you to the waitlist/i);
+  assert.match(formSource, /來信不會自動加入候補名單/);
 });

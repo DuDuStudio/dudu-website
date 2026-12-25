@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { pathFor } from './data';
+import { useEffect, useState } from 'react';
+import { pathFor, utmKeys } from './data';
 
 const endpoint = '/api/gigra/waitlist';
-const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 const dawChoices = [
   ['Logic Pro', 'Logic Pro'], ['Ableton Live', 'Ableton Live'], ['Cubase', 'Cubase'],
   ['FL Studio', 'FL Studio'], ['Reaper', 'Reaper'], ['Studio One', 'Studio One'],
@@ -41,7 +40,11 @@ function OptionalSelect({ name, label, choices, en }) {
 
 export function WaitlistForm({ lang }) {
   const en = lang === 'en';
+  const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState('');
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
   const messages = en ? {
     success: 'Check your inbox and click the confirmation link to finish signing up. The link is valid for 7 days from signup.',
     invalid_email: 'Enter a valid email address.',
@@ -74,8 +77,7 @@ export function WaitlistForm({ lang }) {
   }
 
   return (
-    <form className="gx-waitlist" onSubmit={submit} method="post" action={endpoint}
-      aria-describedby="waitlist-status waitlist-pdpa">
+    <form className="gx-waitlist" onSubmit={submit} aria-describedby="waitlist-status waitlist-pdpa">
       <fieldset disabled={status === 'loading' || status === 'success'}>
         <legend className="sr-only">{en ? 'Waitlist notification' : '搶先體驗通知登記'}</legend>
         <label>
@@ -90,11 +92,31 @@ export function WaitlistForm({ lang }) {
           <input name="website" aria-hidden="true" tabIndex={-1} autoComplete="off" />
         </div>
         <div className="gx-actions">
-          <button className="gx-button" type="submit" data-qa-primary-cta="true">
+          <button
+            className="gx-button"
+            type={hydrated ? 'submit' : 'button'}
+            data-qa-primary-cta="true"
+          >
             {status === 'loading' ? (en ? 'Submitting...' : '送出中...') : (en ? 'Join waitlist' : '加入候補名單')}
           </button>
         </div>
       </fieldset>
+      <noscript>
+        <p className="gx-noscript-notice">
+          {en ? (
+            <>
+              Waitlist signup uses a double opt-in flow and requires JavaScript to submit this form and confirm your email.
+              Please enable JavaScript to sign up. If you cannot enable JavaScript or have questions about the waitlist or your data rights, contact{' '}
+              <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a> (emailing does not automatically add you to the waitlist).
+            </>
+          ) : (
+            <>
+              候補名單登記採雙重驗證（Double Opt-in）流程，送出此表單與完成信箱驗證均須啟用 JavaScript。請啟用 JavaScript 後再送出登記；若無法啟用或對候補名單與個資權益有疑問，請來信{' '}
+              <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a> 洽詢（來信不會自動加入候補名單）。
+            </>
+          )}
+        </p>
+      </noscript>
       <div className="gx-pdpa-notice" id="waitlist-pdpa">
         <p>{en
           ? 'Collected by Dudu Technology Ltd. solely to send Gigra launch, beta invite, and release updates. The optional DAW and creation type questions help prioritise development and testing invites. Both are optional for signup.'

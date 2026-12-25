@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
-import { extname, join, resolve, sep } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
@@ -42,6 +42,21 @@ function cachePolicy(pathname, extension) {
 }
 
 const singleByteRangePattern = /^bytes=(\d*)-(\d*)$/i;
+
+const actionPageCsp =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self';";
+
+const isShorthandActionPath = (pathname) =>
+  /^\/(?:en\/)?gigra\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
+
+const isWaitlistActionPath = (pathname) =>
+  /^\/(?:en\/)?gigra\/waitlist\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
+
+function applyActionPageHeaders(response) {
+  response.setHeader('Referrer-Policy', 'no-referrer');
+  response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  response.setHeader('Content-Security-Policy', actionPageCsp);
+}
 
 function parseByteRange(header, size) {
   if (typeof header !== 'string') return null;
@@ -125,17 +140,41 @@ function readPath(url = '') {
   }
 }
 
+export function resolveProxyHops({
+  proxyHops,
+  env = process.env,
+  logger = console,
+} = {}) {
+  const explicitOption = proxyHops !== undefined;
+  const rawEnv = env?.TRUSTED_PROXY_HOPS;
+  const hasEnv = rawEnv !== undefined && String(rawEnv).trim() !== '';
+  const resolved = explicitOption ? proxyHops : Number(hasEnv ? rawEnv : 0);
+  if (!Number.isSafeInteger(resolved) || resolved < 0) {
+    throw new Error('Invalid TRUSTED_PROXY_HOPS');
+  }
+  if (!explicitOption && !hasEnv && env?.NODE_ENV === 'production') {
+    logger.error(
+      '[SECURITY WARNING] TRUSTED_PROXY_HOPS is not explicitly set in production (defaulting to 0). ' +
+      'Behind a reverse proxy such as Cloud Run, all visitors would share a single proxy IP rate-limit bucket. ' +
+      'Set TRUSTED_PROXY_HOPS explicitly (for example TRUSTED_PROXY_HOPS=1) after verifying proxy topology.',
+    );
+  }
+  return resolved;
+}
+
 export function createSiteServer({
   distDir = fileURLToPath(new URL('../dist/', import.meta.url)),
   origin = process.env.PUBLIC_ORIGIN || 'https://www.dudustudio.monster',
   store = createFirestoreStore(),
   mailer = createResendMailer(),
-  proxyHops = Number(process.env.TRUSTED_PROXY_HOPS ?? 0),
+  proxyHops,
+  env = process.env,
+  logger = console,
   allow,
 } = {}) {
-  if (!Number.isSafeInteger(proxyHops) || proxyHops < 0) throw new Error('Invalid TRUSTED_PROXY_HOPS');
+  const resolvedProxyHops = resolveProxyHops({ proxyHops, env, logger });
   const publicOrigin = new URL(origin).origin;
-  const waitlist = createWaitlistHandler({ store, mailer, origin: publicOrigin, proxyHops, allow });
+  const waitlist = createWaitlistHandler({ store, mailer, origin: publicOrigin, proxyHops: resolvedProxyHops, allow });
 
   return createServer({ requestTimeout: 15_000, headersTimeout: 10_000 }, async (request, response) => {
     for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value);
@@ -158,10 +197,9 @@ export function createSiteServer({
         return response.end(request.method === 'HEAD' ? undefined : 'ok');
       }
 
-      // Reject shorthand confirm/unsubscribe URLs with a strict 404 so they never fall back to the SPA home page.
-      if (/^\/(?:en\/)?gigra\/(?:confirm|unsubscribe)\/?$/.test(pathname)) {
-        response.setHeader('Referrer-Policy', 'no-referrer');
-        response.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      // Reject shorthand confirm/unsubscribe URLs (including direct /index.html) with a strict 404.
+      if (isShorthandActionPath(pathname)) {
+        applyActionPageHeaders(response);
         if (request.method === 'HEAD') {
           response.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
           return response.end();
@@ -169,15 +207,14 @@ export function createSiteServer({
         return sendJson(response, 404, { error: 'not_found' });
       }
 
-      const actionPage = /^\/(?:en\/)?gigra\/waitlist\/(?:confirm|unsubscribe)\/?$/.test(pathname);
-      if (actionPage) {
-        response.setHeader('Referrer-Policy', 'no-referrer');
-        response.setHeader('X-Robots-Tag', 'noindex, nofollow');
-      }
       const root = await realpath(distDir);
       let file = await findStaticFile(root, pathname);
       if (!file && !extname(pathname) && !/^\/(?:fonts|assets)(?:\/|$)/.test(pathname)) file = await findStaticFile(root, '/index.html');
       if (!file) return sendJson(response, 404, { error: 'not_found' });
+
+      const resolvedStaticPath = '/' + relative(root, file.physical).replaceAll('\\', '/');
+      const actionPage = isWaitlistActionPath(pathname) || isWaitlistActionPath(resolvedStaticPath);
+      if (actionPage) applyActionPageHeaders(response);
 
       const extension = extname(file.physical).toLowerCase();
       const type = mimeTypes[extension] || 'application/octet-stream';

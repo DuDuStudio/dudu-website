@@ -1,16 +1,17 @@
 # Gigra 候補名單上線手冊
 
-以下是核准後的一次性設定。第 1 至 3 節使用有資源及 IAM 管理權限的帳號。第 4 節使用既有 `xuanhe-deployer`。請從審查通過的工作樹根目錄執行。
+以下是核准後的一次性設定。第 1 至 3 節使用有資源及 IAM 管理權限的帳號。第 4 節使用部署服務帳戶（`DEPLOYER_SA`）。請從審查通過的工作樹根目錄執行。
 
 ## 1. 建立台灣 Firestore 與 TTL
 
 ```bash
-PROJECT_ID=louis-460302
+PROJECT_ID="${PROJECT_ID:?Set PROJECT_ID}" # <GCP_PROJECT_ID>
 REGION=asia-east1
 DATABASE_ID=gigra-waitlist
 SERVICE=dudu-studio-website
-RUNTIME_SA="gigra-waitlist-runtime@${PROJECT_ID}.iam.gserviceaccount.com"
-DEPLOYER_SA="xuanhe-deployer@${PROJECT_ID}.iam.gserviceaccount.com"
+RUNTIME_SA_NAME=gigra-waitlist-runtime
+RUNTIME_SA="${RUNTIME_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+DEPLOYER_SA="${DEPLOYER_SA:?Set DEPLOYER_SA}" # <DEPLOYER_SA>@<GCP_PROJECT_ID>.iam.gserviceaccount.com
 SECRET_ID=gigra-waitlist-resend-key
 
 gcloud services enable firestore.googleapis.com secretmanager.googleapis.com --project="$PROJECT_ID"
@@ -28,7 +29,7 @@ gcloud firestore fields ttls list --project="$PROJECT_ID" --database="$DATABASE_
 ## 2. 建立服務帳戶與限定權限
 
 ```bash
-gcloud iam service-accounts create gigra-waitlist-runtime --project="$PROJECT_ID" \
+gcloud iam service-accounts create "$RUNTIME_SA_NAME" --project="$PROJECT_ID" \
   --display-name="Gigra waitlist runtime"
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$RUNTIME_SA" --role=roles/datastore.user \
@@ -47,7 +48,7 @@ gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" --project="$PRO
 
 1. Resend → Domains → `dudustudio.monster` → 確認網域已驗證且寄送區域為 Tokyo（`ap-northeast-1`）。若既有網域使用其他地區，先與原網域管理者確認搬遷方式與對現有寄信的影響。
 2. 在該網域的 Configuration 關閉 Open Tracking、Click Tracking。API Keys → Create API Key → 選 Sending access，只授權 `dudustudio.monster`。
-3. 新增到 Secret Manager。以下在 Bash 輸入金鑰時不回顯。記下新增的版本號以供部署固定版本。
+3. 新增到 Secret Manager。以下在 Bash 輸入金鑰時不回顯。**新建環境**請記下此次回傳的新版本號（`gigra-waitlist-resend-key:<VERSION>`）於第 4 節釘選；**現行正式環境**目前釘選版本為 `gigra-waitlist-resend-key:2`（嚴禁使用 `:latest`）。
 
 ```bash
 read -rs -p 'Resend sending-only key: ' GIGRA_RESEND_KEY
@@ -70,8 +71,14 @@ gcloud logging sinks update _Default --project="$PROJECT_ID" \
 
 `TRUSTED_PROXY_HOPS` 從 `X-Forwarded-For` 的右側數起。下例以最右一筆由可信入口寫入客戶端 IP 為前提。切流前從現有網域入口驗證代理拓樸與這個數值，並確認呼叫端自帶的轉送標頭無法控制限流採用的 IP。限流是每個容器的 60 秒滑動視窗，同信箱 10 分鐘冷卻則由 Firestore 跨實例交易執行。
 
+Secret 版本號**嚴禁使用 `:latest`**：
+- **新建環境**：將 `GIGRA_SECRET_VERSION` 替換為第 3 節實測建立的新版本號（`gigra-waitlist-resend-key:<VERSION>`）。
+- **現行正式環境**：目前釘選版本為 `gigra-waitlist-resend-key:2`（若日後輪替金鑰，須更新為新建立的明確版本號）。
+
 ```bash
-GIGRA_SECRET_VERSION=1  # Use the version created in step 3.
+# New environment: set GIGRA_SECRET_VERSION to the exact version created in step 3 (gigra-waitlist-resend-key:<VERSION>).
+# Current production pinned version: gigra-waitlist-resend-key:2 (never use :latest).
+GIGRA_SECRET_VERSION="${GIGRA_SECRET_VERSION:-2}"
 GIGRA_TRUSTED_PROXY_HOPS=1
 
 gcloud run deploy "$SERVICE" --account="$DEPLOYER_SA" \

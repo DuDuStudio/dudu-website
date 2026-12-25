@@ -3,7 +3,7 @@
 # Cloud Monitoring Setup Script for dudu-studio-website
 # Run this script after deployment to set up monitoring alerts
 
-PROJECT_ID="louis-460302"
+PROJECT_ID="${PROJECT_ID:?Set PROJECT_ID}"
 SERVICE_NAME="dudu-studio-website"
 REGION="asia-east1"
 NOTIFICATION_EMAIL="info@dudustudio.monster"

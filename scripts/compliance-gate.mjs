@@ -1,8 +1,9 @@
 import { securityHeaders } from '../server/security.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'node:fs';
 import { extname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const rootDir = resolve('.');
 const distDir = resolve('dist');
@@ -19,10 +20,13 @@ const textExts = new Set([
   '.conf',
   '.webmanifest',
   '.svg',
+  '.sh',
 ]);
 
-const forbiddenRules = [
+export const forbiddenRules = [
   { label: 'Internal GCP project ID', pattern: /louis-460302/i },
+  { label: 'Internal deployer SA', pattern: /xuanhe-deployer/i },
+  { label: 'Local owner username', pattern: /\blizhixu\b/i },
   { label: 'Fake LINE URL', pattern: /line\.me\/R\/ti\/p\/@dudustudio/i },
   { label: 'Fake LINE label', pattern: /LINE\s*@dudustudio/i },
   { label: 'Fake LINE handle', pattern: /@dudustudio(?!\.monster\b)/i },
@@ -62,8 +66,22 @@ const forbiddenRules = [
   { label: 'Legacy ironvox name', pattern: /\bironvox\b/i },
   { label: 'Stale date 2026-12-03', pattern: /2026-12-03/ },
   { label: 'Local absolute macOS path', pattern: /\/Users\// },
+  { label: 'Local mounted volume path', pattern: /\/Volumes\// },
+  { label: 'Local Linux home path', pattern: /\/home\/[A-Za-z0-9._-]+\// },
+  { label: 'Local Windows user path', pattern: /[A-Za-z]:\\Users\\/i },
   { label: 'Legacy Plausible script', pattern: /plausible\.io\/js\/script[^"'\s]*/i },
 ];
+
+export function scanTextForForbidden(content, relPath) {
+  const hits = [];
+  for (const rule of forbiddenRules) {
+    const match = content.match(rule.pattern);
+    if (match) {
+      hits.push(`[FORBIDDEN] ${rule.label} matched "${match[0]}" in ${relPath}`);
+    }
+  }
+  return hits;
+}
 
 const expectedPlausibleScript = 'https://plausible.io/js/pa-S9W9p3LC1_yYc_S0fq0Ce.js';
 const expectedPlausibleInit = '/plausible-init.js';
@@ -94,6 +112,212 @@ function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+function parseCspDirectives(policyValue, sourceLabel, errors) {
+  const directives = new Map();
+  for (const rawPart of policyValue.split(';')) {
+    const trimmed = rawPart.trim();
+    if (!trimmed) continue;
+    const tokens = trimmed.split(/\s+/);
+    const name = tokens[0].toLowerCase();
+    if (directives.has(name)) {
+      errors.push(`[CSP] ${sourceLabel} contains duplicate directive "${name}"`);
+      continue;
+    }
+    directives.set(name, tokens.slice(1).join(' '));
+  }
+  return directives;
+}
+
+function validateCspPolicy(policy, sourceLabel, { allowPlausible = true } = {}, errors) {
+  const directives = parseCspDirectives(policy, sourceLabel, errors);
+  const expectedScriptSrc = allowPlausible ? "'self' https://plausible.io" : "'self'";
+  const expectedConnectSrc = allowPlausible ? "'self' https://plausible.io" : "'self'";
+  const scriptSrc = directives.get('script-src');
+  if (scriptSrc !== expectedScriptSrc) {
+    errors.push(`[CSP] ${sourceLabel} script-src must be exactly "${expectedScriptSrc}" (got ${JSON.stringify(scriptSrc)})`);
+  }
+  const connectSrc = directives.get('connect-src');
+  if (connectSrc !== expectedConnectSrc) {
+    errors.push(`[CSP] ${sourceLabel} connect-src must be exactly "${expectedConnectSrc}" (got ${JSON.stringify(connectSrc)})`);
+  }
+  const imgSrc = directives.get('img-src');
+  if (imgSrc !== "'self' data:") {
+    errors.push(`[CSP] ${sourceLabel} img-src must be exactly "'self' data:" (got ${JSON.stringify(imgSrc)})`);
+  }
+  const mediaSrc = directives.get('media-src');
+  if (mediaSrc !== "'self'") {
+    errors.push(`[CSP] ${sourceLabel} media-src must be exactly "'self'" (got ${JSON.stringify(mediaSrc)})`);
+  }
+  if (directives.get('base-uri') !== "'self'") {
+    errors.push(`[CSP] ${sourceLabel} base-uri must be "'self'"`);
+  }
+  if (directives.get('object-src') !== "'none'") {
+    errors.push(`[CSP] ${sourceLabel} object-src must be "'none'"`);
+  }
+  if (directives.get('form-action') !== "'self'") {
+    errors.push(`[CSP] ${sourceLabel} form-action must be "'self'"`);
+  }
+  if (/googletagmanager|google-analytics|analytics\.google\.com|fonts\.googleapis|fonts\.gstatic|unsafe-eval|G-VBQXEDKNMH/i.test(policy)) {
+    errors.push(`[CSP] ${sourceLabel} contains a prohibited directive, identifier or domain`);
+  }
+  if (!allowPlausible && /plausible\.io/i.test(policy)) {
+    errors.push(`[CSP] ${sourceLabel} must not permit plausible.io on action or 404 blocks`);
+  }
+}
+
+export function stripNginxComments(source) {
+  let out = '';
+  let quote = null;
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    if (quote) {
+      out += ch;
+      if (ch === '\\' && i + 1 < source.length) {
+        i += 1;
+        out += source[i];
+      } else if (ch === quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      out += ch;
+      continue;
+    }
+    if (ch === '#') {
+      while (i < source.length && source[i] !== '\n') i += 1;
+      if (i < source.length && source[i] === '\n') out += '\n';
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+export function validateNginxConfig(rawNginxConfig) {
+  const nginxConfig = stripNginxComments(rawNginxConfig);
+  const errors = [];
+  if (/X-XSS-Protection/i.test(nginxConfig)) {
+    errors.push('[HEADERS] nginx.conf must not emit deprecated X-XSS-Protection header');
+  }
+
+  // Extract each location block with quote-aware balanced braces so assertions stay strictly block-scoped.
+  const locations = [];
+  const locationRe = /location\s+([^{]+?)\s*\{/g;
+  let match;
+  let serverOutsideLocations = '';
+  let lastIndex = 0;
+  while ((match = locationRe.exec(nginxConfig)) !== null) {
+    serverOutsideLocations += nginxConfig.slice(lastIndex, match.index);
+    const matcher = match[1].trim();
+    let depth = 1;
+    let quote = null;
+    let pos = locationRe.lastIndex;
+    while (pos < nginxConfig.length && depth > 0) {
+      const ch = nginxConfig[pos];
+      if (quote) {
+        if (ch === '\\' && pos + 1 < nginxConfig.length) pos += 1;
+        else if (ch === quote) quote = null;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch;
+      } else if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+      }
+      pos += 1;
+    }
+    const body = nginxConfig.slice(locationRe.lastIndex, pos - 1);
+    locations.push({ matcher, body });
+    lastIndex = pos;
+    locationRe.lastIndex = pos;
+  }
+  serverOutsideLocations += nginxConfig.slice(lastIndex);
+
+  const requireHeadersInBlock = (block, label, requiredPatterns) => {
+    for (const [desc, pattern] of requiredPatterns) {
+      if (!pattern.test(block)) {
+        errors.push(`[NGINX:${label}] Missing ${desc}`);
+      }
+    }
+  };
+
+  const commonSecurityHeaders = [
+    ['X-Frame-Options "SAMEORIGIN" always', /add_header\s+X-Frame-Options\s+"SAMEORIGIN"\s+always;/i],
+    ['X-Content-Type-Options "nosniff" always', /add_header\s+X-Content-Type-Options\s+"nosniff"\s+always;/i],
+    ['Permissions-Policy always', /add_header\s+Permissions-Policy\s+"[^"]+"\s+always;/i],
+    ['Strict-Transport-Security "max-age=31536000" always', /add_header\s+Strict-Transport-Security\s+"max-age=31536000"\s+always;/i],
+  ];
+
+  // 1. Validate server-level headers and default CSP.
+  requireHeadersInBlock(serverOutsideLocations, 'server', [
+    ...commonSecurityHeaders,
+    ['Referrer-Policy "strict-origin-when-cross-origin" always', /add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"\s+always;/i],
+  ]);
+  const serverCsps = [...serverOutsideLocations.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
+  if (serverCsps.length !== 1) {
+    errors.push(`[NGINX:server] Expected exactly 1 server-level Content-Security-Policy header (got ${serverCsps.length})`);
+  } else {
+    validateCspPolicy(serverCsps[0][1], 'nginx.conf [server]', { allowPlausible: true }, errors);
+  }
+
+  // 2. Validate shorthand confirm/unsubscribe strict 404 location block.
+  const shorthandBlock = locations.find(({ matcher }) =>
+    /^~\s+\^\/\(\?:en\/\)?\?gigra\/\(\?:confirm\|unsubscribe\)/.test(matcher),
+  );
+  if (!shorthandBlock) {
+    errors.push('[NGINX:shorthand-404] Missing location block for shorthand confirm/unsubscribe 404 paths');
+  } else {
+    requireHeadersInBlock(shorthandBlock.body, 'shorthand-404', [
+      ...commonSecurityHeaders,
+      ['Referrer-Policy "no-referrer" always', /add_header\s+Referrer-Policy\s+"no-referrer"\s+always;/i],
+      ['X-Robots-Tag "noindex, nofollow" always', /add_header\s+X-Robots-Tag\s+"noindex,\s*nofollow"\s+always;/i],
+      ['Cache-Control "no-store" always', /add_header\s+Cache-Control\s+"no-store"\s+always;/i],
+      ['strict return 404', /\breturn\s+404\b/],
+    ]);
+    const blockCsps = [...shorthandBlock.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
+    if (blockCsps.length !== 1) {
+      errors.push(`[NGINX:shorthand-404] Expected exactly 1 Content-Security-Policy header (got ${blockCsps.length})`);
+    } else {
+      validateCspPolicy(blockCsps[0][1], 'nginx.conf [shorthand-404]', { allowPlausible: false }, errors);
+    }
+  }
+
+  // 3. Validate waitlist action page location block (direct static index.html & directory).
+  const actionBlock = locations.find(({ matcher }) =>
+    /^~\s+\^\/\(\?:en\/\)?\?gigra\/waitlist\/\(\?:confirm\|unsubscribe\)/.test(matcher),
+  );
+  if (!actionBlock) {
+    errors.push('[NGINX:waitlist-action] Missing location block for waitlist confirm/unsubscribe action pages');
+  } else {
+    requireHeadersInBlock(actionBlock.body, 'waitlist-action', [
+      ...commonSecurityHeaders,
+      ['Referrer-Policy "no-referrer" always', /add_header\s+Referrer-Policy\s+"no-referrer"\s+always;/i],
+      ['X-Robots-Tag "noindex, nofollow" always', /add_header\s+X-Robots-Tag\s+"noindex,\s*nofollow"\s+always;/i],
+      ['Cache-Control "no-store" always', /add_header\s+Cache-Control\s+"no-store"\s+always;/i],
+      ['try_files without SPA fallback', /try_files\s+\$uri\s+\$uri\/index\.html\s+=404;/],
+    ]);
+    const blockCsps = [...actionBlock.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
+    if (blockCsps.length !== 1) {
+      errors.push(`[NGINX:waitlist-action] Expected exactly 1 Content-Security-Policy header (got ${blockCsps.length})`);
+    } else {
+      validateCspPolicy(blockCsps[0][1], 'nginx.conf [waitlist-action]', { allowPlausible: false }, errors);
+    }
+  }
+
+  // 4. Validate any other CSP headers emitted in remaining location blocks.
+  for (const loc of locations) {
+    if (loc === shorthandBlock || loc === actionBlock) continue;
+    for (const cspMatch of loc.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"/gi)) {
+      validateCspPolicy(cspMatch[1], `nginx.conf [location ${loc.matcher}]`, { allowPlausible: true }, errors);
+    }
+  }
+
+  return errors;
+}
+
+export function runComplianceGate() {
 const errors = [];
 
 if (!existsSync(distDir)) {
@@ -101,12 +325,18 @@ if (!existsSync(distDir)) {
   process.exit(1);
 }
 
-// 1. Scan index.html, src/, public/, dist/, nginx.conf, README.md (excluding this script)
+// 1. Scan index.html, src/, public/, dist/, docs/, root .sh scripts, nginx.conf, README.md (excluding this script)
+const rootShellScripts = readdirSync(rootDir)
+  .filter((name) => name.endsWith('.sh'))
+  .map((name) => resolve(name));
+
 const scanTargets = [
   resolve('index.html'),
   ...walk(resolve('src')),
   ...walk(resolve('public')),
   ...walk(distDir),
+  ...walk(resolve('docs')),
+  ...rootShellScripts,
   resolve('nginx.conf'),
   resolve('README.md'),
 ].filter((filePath) => {
@@ -119,10 +349,25 @@ const scanTargets = [
 for (const file of scanTargets) {
   const rel = relative(rootDir, file);
   const content = readFileSync(file, 'utf8');
-  for (const rule of forbiddenRules) {
-    const match = content.match(rule.pattern);
+  errors.push(...scanTextForForbidden(content, rel));
+}
+
+// 1b. L-04 protection: verify src/gigra/app-preview.html contains no executable markup or external URLs
+const appPreviewPath = resolve('src/gigra/app-preview.html');
+if (!existsSync(appPreviewPath)) {
+  errors.push('[REQUIRED] Missing src/gigra/app-preview.html');
+} else {
+  const previewHtml = readFileSync(appPreviewPath, 'utf8');
+  const previewForbidden = [
+    { label: 'script tag', pattern: /<script\b/i },
+    { label: 'inline event handler', pattern: /\bon[a-z]+\s*=/i },
+    { label: 'javascript: URL', pattern: /javascript\s*:/i },
+    { label: 'external http(s) URL', pattern: /https?:\/\//i },
+  ];
+  for (const rule of previewForbidden) {
+    const match = previewHtml.match(rule.pattern);
     if (match) {
-      errors.push(`[FORBIDDEN] ${rule.label} matched "${match[0]}" in ${rel}`);
+      errors.push(`[APP-PREVIEW] Forbidden ${rule.label} matched "${match[0]}" in src/gigra/app-preview.html`);
     }
   }
 }
@@ -185,22 +430,6 @@ function readWebpDimensions(buf) {
     return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
   }
   return null;
-}
-
-function parseCspDirectives(policyValue, sourceLabel) {
-  const directives = new Map();
-  for (const rawPart of policyValue.split(';')) {
-    const trimmed = rawPart.trim();
-    if (!trimmed) continue;
-    const tokens = trimmed.split(/\s+/);
-    const name = tokens[0].toLowerCase();
-    if (directives.has(name)) {
-      errors.push(`[CSP] ${sourceLabel} contains duplicate directive "${name}"`);
-      continue;
-    }
-    directives.set(name, tokens.slice(1).join(' '));
-  }
-  return directives;
 }
 
 // 3. Verify Gigra 1200x630 OG image and Wave 1 Hero + Demo assets
@@ -459,31 +688,14 @@ for (const route of expectedRoutes) {
   }
 }
 
-// 7. Verify the active CSP and the archived Nginx policy via full directive parsing.
-const nginxConfig = readFileSync(resolve('nginx.conf'), 'utf8');
-const nginxCspMatch = nginxConfig.match(/add_header\s+Content-Security-Policy\s+"([^"]+)"/i);
-if (!nginxCspMatch) {
-  errors.push('[CSP] nginx.conf is missing a Content-Security-Policy header');
+// 7. Verify the active Node CSP/security headers and block-scoped Nginx policy.
+if ('X-XSS-Protection' in securityHeaders) {
+  errors.push('[HEADERS] server/security.mjs must not emit deprecated X-XSS-Protection header');
 }
+validateCspPolicy(securityHeaders['Content-Security-Policy'], 'server/security.mjs', { allowPlausible: true }, errors);
 
-const policies = {
-  'server/security.mjs': securityHeaders['Content-Security-Policy'],
-  ...(nginxCspMatch ? { 'nginx.conf': nginxCspMatch[1] } : {}),
-};
-for (const [source, policy] of Object.entries(policies)) {
-  const directives = parseCspDirectives(policy, source);
-  const scriptSrc = directives.get('script-src');
-  if (scriptSrc !== "'self' https://plausible.io") {
-    errors.push(`[CSP] ${source} script-src must be exactly "'self' https://plausible.io" (got ${JSON.stringify(scriptSrc)})`);
-  }
-  const mediaSrc = directives.get('media-src');
-  if (mediaSrc !== "'self'") {
-    errors.push(`[CSP] ${source} media-src must be exactly "'self'" (got ${JSON.stringify(mediaSrc)})`);
-  }
-  if (/googletagmanager|google-analytics|analytics\.google\.com|fonts\.googleapis|fonts\.gstatic|unsafe-eval|G-VBQXEDKNMH/i.test(policy)) {
-    errors.push(`[CSP] ${source} contains a prohibited directive, identifier or domain`);
-  }
-}
+const nginxConfig = readFileSync(resolve('nginx.conf'), 'utf8');
+errors.push(...validateNginxConfig(nginxConfig));
 
 if (errors.length > 0) {
   console.error(`Compliance gate FAILED with ${errors.length} error(s):`);
@@ -494,5 +706,10 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, nginx.conf, README.md; verified 26 prerendered routes, ${pr14Summary}, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and Node/Nginx CSP.`,
+  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, docs/, root .sh, nginx.conf, README.md; verified 26 prerendered routes, ${pr14Summary}, app-preview.html safety, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and Node/Nginx security headers.`,
 );
+}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runComplianceGate();
+}

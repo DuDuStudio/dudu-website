@@ -1,4 +1,4 @@
-import content from './content.json';
+import content from './content.json' with { type: 'json' };
 
 export const origin = 'https://www.dudustudio.monster';
 // Approved 07A Console app icon and 1200x630 OG image.
@@ -38,13 +38,57 @@ export const pages = [
 
 export const isWaitlistAction = (page) => page === 'waitlist/confirm' || page === 'waitlist/unsubscribe';
 
+export const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
 export const pathFor = (lang, page = '') =>
   `${lang === 'en' ? '/en' : ''}/gigra${page ? `/${page}` : ''}/`;
+
+export function extractUtmSearch(search = '') {
+  if (typeof search !== 'string' || !search) return '';
+  const input = new URLSearchParams(search);
+  const filtered = new URLSearchParams();
+  for (const key of utmKeys) {
+    if (!input.has(key)) continue;
+    const value = input.get(key).replace(/\p{Cc}/gu, '').trim().slice(0, 200);
+    if (value) filtered.set(key, value);
+  }
+  const qs = filtered.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export function waitlistPathWithUtm(lang, search = '') {
+  const base = pathFor(lang, 'waitlist');
+  const qs = extractUtmSearch(search);
+  return qs ? `${base}${qs}` : base;
+}
 
 export function matchGigra(pathname) {
   const path = pathname.replace(/\/+$/, '');
   const match = path.match(/^(\/en)?\/gigra(?:\/(.*))?$/);
-  return match ? { lang: match[1] ? 'en' : 'zh-TW', page: match[2] || '' } : null;
+  if (!match) return null;
+  const rawPage = match[2] || '';
+  const page =
+    rawPage === 'waitlist/confirm/index.html'
+      ? 'waitlist/confirm'
+      : rawPage === 'waitlist/unsubscribe/index.html'
+        ? 'waitlist/unsubscribe'
+        : rawPage;
+  return { lang: match[1] ? 'en' : 'zh-TW', page };
+}
+
+export function isKnownGigraPath(pathname) {
+  const matched = matchGigra(pathname);
+  return Boolean(matched && pages.includes(matched.page));
+}
+
+export function resolveWaitlistActionToken(pathname, search = '', hash = '') {
+  const matched = matchGigra(pathname);
+  if (!matched || !isWaitlistAction(matched.page)) return undefined;
+  return (
+    new URLSearchParams(search).get('token') ??
+    new URLSearchParams(hash.startsWith('#') ? hash.slice(1) : hash).get('token') ??
+    ''
+  );
 }
 
 export const labels = {
