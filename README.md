@@ -14,9 +14,9 @@ npm test
 node server/index.mjs
 ```
 
-- 技術棧：React 19、Vite 6、lucide-react、原生 CSS Variables（`src/styles/c1-tokens.css`）與靜態 SSR 預渲染（`scripts/prerender.mjs`）。
+- 技術棧：React 19、Vite 6、lucide-react、Design System v3（Hybrid Kinetic Lab）原生 CSS Variables（`src/styles/c1-tokens.css`）與靜態 SSR 預渲染（`scripts/prerender.mjs`）。
 - 字型與分析：全面採用本地自託管 `Uncut Sans`（`/fonts/UncutSans-Variable.woff2`，SIL OFL 1.1）搭配系統繁中字體堆疊，以及無 Cookie Plausible Analytics；不載入 GA4 與外部字型 CDN。
-- `npm run build` 會先執行 `vite build`，再預渲染共 26 頁靜態 HTML（母站雙語 2 頁＋Gigra 中英各 12 頁含專屬法務頁）並生成 `dist/sitemap.xml`。
+- `npm run build` 會先執行 `vite build`，再預渲染共 30 頁靜態 HTML（母站多頁架構 6 頁：`/`、`/en/`、`/research/`、`/en/research/`、`/enterprise/`、`/en/enterprise/` ＋ Gigra 中英各 12 頁含專屬法務頁）並生成 `dist/sitemap.xml`。
 - `npm run check` 會串接 `npm run lint && npm run build && node scripts/compliance-gate.mjs`，自動檢查法務紅線、禁用字樣、PR #14 保護區完整性與必要靜態資產。
 
 網站正式環境以 Node.js 22 同時提供 `dist/` 與同源候補名單 API。`npm test` 使用記憶體 Firestore 與假寄信服務，正式環境設定見 [Gigra 候補名單上線手冊](docs/ops/gigra-waitlist-setup.md)。
@@ -26,20 +26,23 @@ node server/index.mjs
 ```text
 src/
   main.jsx                     # 入口（載入 c1-tokens.css、index.css 與 Router）
-  Router.jsx                   # 母站雙語（/、/en/）與 Gigra 雙語 12 頁路由
-  App.jsx                      # 母站五區塊組合（Hero、Divisions、About、Contact、Footer）
+  Router.jsx                   # 母站多頁（/、/en/、/research/、/en/research/、/enterprise/、/en/enterprise/）與 Gigra 雙語 12 頁路由
+  App.jsx                      # 母站頁面編排（首頁三模組、研究圖譜子頁、企業研發子頁）
   prerender-entry.jsx          # 靜態預渲染共用匯出（母站＋Gigra）
-  styles/c1-tokens.css         # 跨站共用 C1 設計 Token 與深淺雙宣告
+  styles/c1-tokens.css         # Design System v3（Hybrid Kinetic Lab）雙軌 Token 與深淺模式
   data/
     ecosystem.json             # 集團法定主體、事業線與頁尾落款 SSOT
-    companyContent.js          # 母站雙語文案與 SEO Metadata
+    companyContent.js          # 母站多頁雙語文案、研究線互動預覽與 SEO Metadata
   components/
     BrandMark.jsx              # 原色透明 PNG 標誌
-    Nav.jsx                    # 72px 純淨頁首、雙語切換與無障礙行動選單
-    Hero.jsx                   # 研發母體定位與事業線導覽卡
-    Divisions.jsx              # 三大分流門廳（板塊 A/B/C，英文頁不主顯板塊 C）
-    About.jsx                  # 研發原則與權責分工
-    Contact.jsx                # 原廠聯絡與 DuDuClaw 總經銷分流
+    Nav.jsx                    # 64px 雙態黏性導覽列（冷曜黑／純白切換、aria-current 與深淺鍵）
+    Hero.jsx                   # 冷曜黑首屏（4K 視差壓暗融合＋公開版本索引列）
+    SignalTopologyCanvas.jsx   # 互動研究訊號拓撲 Canvas（離視口暫停、reduced-motion 靜態）
+    ResearchLabSwitcher.jsx    # 研究線活體實驗台（Vettalon／DuDuClaw／Gigra／港暮工作室切換）
+    HomeRoutes.jsx             # 精簡分頁導流卡與原廠直洽列
+    ResearchPage.jsx           # /research/ 與 /en/research/ 子頁（.subpage-stage＋工程原則）
+    PlanBArchitectureSvg.jsx   # 可點擊互動方案 B 研發架構圖譜 SVG 與手機直排堆疊
+    EnterprisePage.jsx         # /enterprise/ 企業 AI 系統研發合作與 Future Corp 分流
     SiteFooter.jsx             # ecosystem.json 驅動之 4 欄法定頁尾
   gigra/
     Gigra.jsx                  # Gigra 07A Console 誠實版預熱頁、A/B 試聽卡位與法務頁

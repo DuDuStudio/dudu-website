@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import App from './App';
 import Gigra from './gigra/Gigra';
-import { applyCompanyMetadata, matchCompany } from './data/companyContent';
+import {
+  applyCompanyMetadata,
+  matchCompany,
+  resolveLegacyCompanyHash,
+} from './data/companyContent';
 import {
   applyMetadata as applyGigraMetadata,
   isKnownGigraPath,
@@ -16,22 +20,35 @@ function resolveRoute(pathname) {
   if (gigra) return { kind: 'gigra', ...gigra };
   const company = matchCompany(pathname);
   if (company) return { kind: 'company', ...company };
-  return { kind: 'company', lang: 'zh-TW', path: '/' };
+  return { kind: 'company', lang: 'zh-TW', page: 'home', path: '/' };
 }
 
 function isSpaManagedPath(pathname) {
   return Boolean(isKnownGigraPath(pathname) || matchCompany(pathname));
 }
 
+function initialLocation() {
+  const mapped = resolveLegacyCompanyHash(window.location.pathname, window.location.hash);
+  if (mapped) {
+    window.history.replaceState(null, '', mapped);
+    return mapped;
+  }
+  return window.location.pathname + window.location.search + window.location.hash;
+}
+
 export default function Router() {
-  const [location, setLocation] = useState(
-    () => window.location.pathname + window.location.search + window.location.hash,
-  );
+  const [location, setLocation] = useState(initialLocation);
   const pathname = location.split(/[?#]/)[0];
   const route = resolveRoute(pathname);
 
   useEffect(() => {
     const update = () => {
+      const mapped = resolveLegacyCompanyHash(window.location.pathname, window.location.hash);
+      if (mapped) {
+        window.history.replaceState(null, '', mapped);
+        setLocation(mapped);
+        return;
+      }
       if (!isSpaManagedPath(window.location.pathname)) {
         window.location.reload();
         return;
@@ -59,6 +76,15 @@ export default function Router() {
         return;
       }
       if (isWaitlistAction(matchGigra(url.pathname)?.page)) return;
+
+      const legacyTarget = resolveLegacyCompanyHash(url.pathname, url.hash);
+      if (legacyTarget) {
+        event.preventDefault();
+        window.history.pushState(null, '', legacyTarget);
+        setLocation(legacyTarget);
+        return;
+      }
+
       // Let same-page hash jumps work natively without breaking smooth scrolling.
       if (url.pathname === window.location.pathname && url.hash) {
         return;
@@ -69,14 +95,19 @@ export default function Router() {
     };
 
     window.addEventListener('popstate', update);
+    window.addEventListener('hashchange', update);
     document.addEventListener('click', navigate);
     return () => {
       window.removeEventListener('popstate', update);
+      window.removeEventListener('hashchange', update);
       document.removeEventListener('click', navigate);
     };
   }, []);
 
-  const routeKey = route.kind === 'gigra' ? `gigra:${route.lang}:${route.page}` : `company:${route.lang}`;
+  const routeKey =
+    route.kind === 'gigra'
+      ? `gigra:${route.lang}:${route.page}`
+      : `company:${route.lang}:${route.page}`;
 
   const actionPage = route.kind === 'gigra' && isWaitlistAction(route.page);
   const actionToken = actionPage
@@ -91,7 +122,7 @@ export default function Router() {
     if (route.kind === 'gigra') {
       applyGigraMetadata(route.lang, route.page);
     } else {
-      applyCompanyMetadata(route.lang);
+      applyCompanyMetadata(route.lang, route.page);
     }
 
     const frame = requestAnimationFrame(() => {
@@ -119,5 +150,5 @@ export default function Router() {
   if (route.kind === 'gigra') {
     return <Gigra key={routeKey} lang={route.lang} page={route.page} actionToken={actionToken} />;
   }
-  return <App key={routeKey} lang={route.lang} />;
+  return <App key={routeKey} lang={route.lang} page={route.page} />;
 }

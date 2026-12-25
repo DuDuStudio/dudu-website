@@ -1,22 +1,119 @@
-import ecosystem from './ecosystem.json';
+import ecosystem from './ecosystem.json' with { type: 'json' };
 
 export const companyOrigin = 'https://www.dudustudio.monster';
 
 export const companyPages = [
-  { lang: 'zh-TW', path: '/' },
-  { lang: 'en', path: '/en/' },
+  { lang: 'zh-TW', page: 'home', path: '/' },
+  { lang: 'en', page: 'home', path: '/en/' },
+  { lang: 'zh-TW', page: 'research', path: '/research/' },
+  { lang: 'en', page: 'research', path: '/en/research/' },
+  { lang: 'zh-TW', page: 'enterprise', path: '/enterprise/' },
+  { lang: 'en', page: 'enterprise', path: '/en/enterprise/', noindex: true },
 ];
+
+export function companyPathFor(lang, page = 'home') {
+  const en = lang === 'en';
+  if (page === 'research') return en ? '/en/research/' : '/research/';
+  if (page === 'enterprise') return en ? '/en/enterprise/' : '/enterprise/';
+  return en ? '/en/' : '/';
+}
 
 export function matchCompany(pathname) {
   const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/en') return { lang: 'en', path: '/en/' };
-  if (clean === '/' || clean === '/index.html') return { lang: 'zh-TW', path: '/' };
+  if (clean === '/' || clean === '/index.html') return { lang: 'zh-TW', page: 'home', path: '/' };
+  if (clean === '/en' || clean === '/en/index.html') return { lang: 'en', page: 'home', path: '/en/' };
+  if (clean === '/research' || clean === '/research/index.html') {
+    return { lang: 'zh-TW', page: 'research', path: '/research/' };
+  }
+  if (clean === '/en/research' || clean === '/en/research/index.html') {
+    return { lang: 'en', page: 'research', path: '/en/research/' };
+  }
+  if (clean === '/enterprise' || clean === '/enterprise/index.html') {
+    return { lang: 'zh-TW', page: 'enterprise', path: '/enterprise/' };
+  }
+  if (clean === '/en/enterprise' || clean === '/en/enterprise/index.html') {
+    return { lang: 'en', page: 'enterprise', path: '/en/enterprise/' };
+  }
   return null;
 }
 
-export function companyMetadata(lang) {
+// Map retired v2 homepage anchors to their v3 multi-page destinations (zero broken links).
+export function resolveLegacyCompanyHash(pathname, hash = '') {
+  const matched = matchCompany(pathname);
+  if (!matched || matched.page !== 'home') return null;
+  const normalized = (hash || '').replace(/^#/, '').toLowerCase();
+  if (!normalized) return null;
+
+  const { lang } = matched;
   const en = lang === 'en';
-  const url = en ? `${companyOrigin}/en/` : `${companyOrigin}/`;
+  switch (normalized) {
+    case 'divisions':
+      return `${companyPathFor(lang, 'home')}#lab-switcher`;
+    case 'track-devsec':
+      return `${companyPathFor(lang, 'research')}?node=vettalon#architecture-map`;
+    case 'track-creative':
+      return `${companyPathFor(lang, 'research')}?node=gigra#architecture-map`;
+    case 'track-enterprise':
+      return en ? '/en/enterprise/#enterprise-scope' : '/enterprise/#enterprise-scope';
+    case 'about':
+      return `${companyPathFor(lang, 'research')}#principles`;
+    case 'contact':
+      return en ? '/en/#quick-contact' : '/enterprise/#enterprise-contact';
+    default:
+      return null;
+  }
+}
+
+export function companyMetadata(lang, page = 'home') {
+  const en = lang === 'en';
+  const path = companyPathFor(lang, page);
+  const url = `${companyOrigin}${path}`;
+
+  if (page === 'research') {
+    const title = en
+      ? 'R&D Architecture & Product Map | Dudu Technology Ltd.'
+      : '研發架構與技術圖譜｜Dudu Technology Ltd. 嘟嘟數位科技有限公司';
+    const description = en
+      ? 'Interactive R&D architecture map covering Vettalon offline Rust security, DuDuClaw & DuDuClaw-OS, Gigra Mac DAW, and Harbor Dusk Games.'
+      : '嘟嘟數位科技有限公司研發架構與技術圖譜：離線 Rust 資安稽核 Vettalon、本地 AI 員工平台 DuDuClaw 與 DuDuClaw-OS、Gigra Mac DAW 與港暮工作室技術基座。';
+    return {
+      title,
+      description,
+      url,
+      image: `${companyOrigin}/og.png?v=c1-color-20261016`,
+      locale: en ? 'en_US' : 'zh_TW',
+      htmlLang: en ? 'en' : 'zh-Hant',
+      noindex: false,
+      alternates: [
+        ['zh-TW', `${companyOrigin}/research/`],
+        ['en', `${companyOrigin}/en/research/`],
+        ['x-default', `${companyOrigin}/research/`],
+      ],
+    };
+  }
+
+  if (page === 'enterprise') {
+    const title = en
+      ? 'Enterprise R&D & Contact | Dudu Technology Ltd.'
+      : '企業 AI 系統研發合作｜Dudu Technology Ltd. 嘟嘟數位科技有限公司';
+    const description = en
+      ? 'Direct vendor R&D contact and Taiwan enterprise deployment channels for Dudu Technology Ltd. and Future Corp.'
+      : '面向台灣企業提供高可靠性內部系統架構、既有流程現代化與可控 AI 工作流工程諮詢；提供原廠直洽與 DuDuClaw 總經銷 Future Corp 分流。';
+    return {
+      title,
+      description,
+      url,
+      image: `${companyOrigin}/og.png?v=c1-color-20261016`,
+      locale: en ? 'en_US' : 'zh_TW',
+      htmlLang: en ? 'en' : 'zh-Hant',
+      noindex: en,
+      alternates: [
+        ['zh-TW', `${companyOrigin}/enterprise/`],
+        ['x-default', `${companyOrigin}/enterprise/`],
+      ],
+    };
+  }
+
   const title = en
     ? 'Dudu Technology Ltd. | Independent Software & AI Systems Studio'
     : 'Dudu Technology Ltd.｜嘟嘟數位科技有限公司：AI 系統、資安工具與專業軟體原廠';
@@ -30,15 +127,22 @@ export function companyMetadata(lang) {
     image: `${companyOrigin}/og.png?v=c1-color-20261016`,
     locale: en ? 'en_US' : 'zh_TW',
     htmlLang: en ? 'en' : 'zh-Hant',
+    noindex: false,
+    alternates: [
+      ['zh-TW', `${companyOrigin}/`],
+      ['en', `${companyOrigin}/en/`],
+      ['x-default', `${companyOrigin}/`],
+    ],
   };
 }
 
-export function companyStructuredData(lang) {
+export function companyStructuredData(lang, page = 'home') {
   const en = lang === 'en';
   const { legalEntity } = ecosystem;
-  return {
-    '@context': 'https://schema.org',
+  const meta = companyMetadata(lang, page);
+  const org = {
     '@type': 'Organization',
+    '@id': `${companyOrigin}/#organization`,
     name: legalEntity.nameEn,
     legalName: legalEntity.nameZh,
     alternateName: legalEntity.nameZh,
@@ -54,7 +158,7 @@ export function companyStructuredData(lang) {
       postalCode: '806002',
       addressCountry: 'TW',
     },
-    description: companyMetadata(lang).description,
+    description: meta.description,
     sameAs: [legalEntity.githubUrl],
     makesOffer: [
       {
@@ -95,6 +199,28 @@ export function companyStructuredData(lang) {
       },
     ],
   };
+
+  if (page === 'home') {
+    return {
+      '@context': 'https://schema.org',
+      ...org,
+    };
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      org,
+      {
+        '@type': 'WebPage',
+        url: meta.url,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: meta.htmlLang,
+        publisher: { '@id': `${companyOrigin}/#organization` },
+      },
+    ],
+  };
 }
 
 export const companyIconLinks = [
@@ -105,9 +231,13 @@ export const companyIconLinks = [
   { rel: 'manifest', href: '/site.webmanifest?v=c1-color-20261016' },
 ];
 
-export function applyCompanyMetadata(lang) {
-  const meta = companyMetadata(lang);
-  document.documentElement.lang = meta.htmlLang;
+export function applyCompanyMetadata(lang, page = 'home') {
+  const meta = companyMetadata(lang, page);
+  const root = document.documentElement;
+  root.lang = meta.htmlLang;
+  root.classList.remove('theme-gigra');
+  root.classList.add('theme-corp');
+  root.setAttribute('data-site', 'corp');
   document.title = meta.title;
 
   const set = (selector, attrs) => {
@@ -121,14 +251,16 @@ export function applyCompanyMetadata(lang) {
 
   set('meta[name="description"]', { name: 'description', content: meta.description });
   set('meta[name="title"]', { name: 'title', content: meta.title });
-  set('meta[name="robots"]', { name: 'robots', content: 'index, follow' });
+  set('meta[name="robots"]', {
+    name: 'robots',
+    content: meta.noindex ? 'noindex, follow' : 'index, follow',
+  });
   set('link[rel="canonical"]', { rel: 'canonical', href: meta.url });
 
-  // Restore company light/dark theme-color tags when navigating back from Gigra.
   document.head.querySelectorAll('meta[name="theme-color"]').forEach((el) => el.remove());
   for (const attrs of [
-    { name: 'theme-color', content: '#F5F4F0', media: '(prefers-color-scheme: light)' },
-    { name: 'theme-color', content: '#0B1E33', media: '(prefers-color-scheme: dark)' },
+    { name: 'theme-color', content: '#FFFFFF', media: '(prefers-color-scheme: light)' },
+    { name: 'theme-color', content: '#090A0D', media: '(prefers-color-scheme: dark)' },
   ]) {
     const el = document.createElement('meta');
     Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
@@ -159,12 +291,13 @@ export function applyCompanyMetadata(lang) {
     set(`meta[name="${name}"]`, { name, content });
   }
 
-  for (const [hreflang, href] of [
-    ['zh-TW', `${companyOrigin}/`],
-    ['en', `${companyOrigin}/en/`],
-    ['x-default', `${companyOrigin}/`],
-  ]) {
-    set(`link[hreflang="${hreflang}"]`, { rel: 'alternate', hreflang, href });
+  document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+  for (const [hreflang, href] of meta.alternates) {
+    const el = document.createElement('link');
+    el.setAttribute('rel', 'alternate');
+    el.setAttribute('hreflang', hreflang);
+    el.setAttribute('href', href);
+    document.head.append(el);
   }
 
   const current = [
@@ -189,7 +322,7 @@ export function applyCompanyMetadata(lang) {
   document.head.querySelectorAll('script[type="application/ld+json"]').forEach((el) => el.remove());
   const schema = document.createElement('script');
   schema.type = 'application/ld+json';
-  schema.textContent = JSON.stringify(companyStructuredData(lang));
+  schema.textContent = JSON.stringify(companyStructuredData(lang, page));
   document.head.append(schema);
 }
 
@@ -198,114 +331,237 @@ export const companyCopy = {
     skip: '跳到主要內容',
     nav: {
       ariaLabel: '主選單',
-      divisions: '產品與實驗室',
-      about: '研發與合作',
-      contact: '聯絡',
+      home: '首頁',
+      research: '研究圖譜',
+      enterprise: '企業研發',
+      gigra: 'Gigra',
       switchLabel: 'EN',
-      switchHref: '/en/',
       switchLang: 'en',
       menuOpen: '開啟選單',
       menuClose: '關閉選單',
+      themeToDark: '切換深色模式',
+      themeToLight: '切換淺色模式',
     },
     hero: {
-      h1: '以系統工程打造可控的 AI 工具與專業軟體',
-      lead: '高雄獨立研發原廠，專注於離線優先資安、原生 AI 系統、Mac 音訊軟體與原創 3D 互動作品。',
-      ctaPrimary: '探索三大事業線',
+      h1Line1: '以系統工程打造可控的',
+      h1Line2: 'AI 工具與專業軟體',
+      lead: '高雄獨立研發原廠。專注離線資安、本地 AI 治理、原生音訊與 3D 民俗互動。',
+      ctaPrimary: '啟動研究線實驗台',
+      ctaSecondary: '檢視研發架構圖譜',
+      versionsLabel: '公開版本索引',
+      versions: [
+        { name: 'Vettalon', version: 'v0.16.0', note: '離線 Rust 稽核' },
+        { name: 'DuDuClaw', version: 'v1.89.0', note: '人機共駕平台' },
+        { name: 'Gigra', version: '0.4.0', note: 'Apple silicon 封閉私測' },
+      ],
     },
-    divisions: {
-      heading: '三大事業線與研發實驗室',
-      lead: '依領域與使用場景獨立分流：開發者資安、企業原生 AI 系統、專業音訊創作與獨立遊戲各自維持清楚的產品脈絡與授權邊界。',
-      trackA: {
-        id: 'track-devsec',
-        title: 'AI 系統與資安工具',
-        summary: '開發者離線資安稽核與企業原生 AI 系統平台',
-        vettalon: {
+    labSwitcher: {
+      heading: '研究線活體實驗台',
+      lead: '點選四條研究線，直接操作對應的核心機制與安全邊界。',
+      tablistLabel: '選擇研究線',
+      lines: [
+        {
+          id: 'vettalon',
           name: 'Vettalon',
-          subtitle: '100% 離線 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核',
-          desc: '以確定性規則在開啟陌生專案前稽核 AI Coding Agent 設定與程式碼風險，並支援多模型對抗式覆核降低誤報。預設於本機執行掃描；deep 模式接雲端模型時僅送至使用者自選廠商，全用本機 Ollama 則完全不出本機。',
-          tiers: [
-            { label: 'Open Source (Apache-2.0)', value: 'scan / hunt / toolchain audit' },
-            { label: 'Commercial Pro', value: 'Desktop / Enterprise Report' },
-          ],
+          tag: 'AI 資安',
+          version: 'v0.16.0',
+          tone: 'vettalon',
+          oneLiner: '預設 100% 離線的 Rust 單檔稽核工具，掃描 AI Coding Agent 控制面與依賴供應鏈。',
           primaryCta: '前往 Vettalon 官網',
           primaryHref: 'https://vettalon.dudustudio.monster/',
-          secondaryCta: '檢視開源倉 (GitHub)',
+          external: true,
+          secondaryCta: 'GitHub 開源倉',
           secondaryHref: 'https://github.com/zhixuli0406/vettalon',
+          preview: {
+            command: 'vettalon toolchain audit . && vettalon deps-check .',
+            replayLabel: '重播離線掃描',
+            statusText: 'OFFLINE SIMULATION · ZERO TELEMETRY',
+            hint: '點擊下方命中規則檢視修補建議（互動示意）',
+            findings: [
+              {
+                rule: 'ST001',
+                severity: 'HIGH',
+                target: '.claude/settings.json',
+                summary: '偵測到未受限 shell hook 啟動命令',
+                fix: '鎖定指令白名單並停用自動外部腳本拉取',
+              },
+              {
+                rule: 'MC001',
+                severity: 'MED',
+                target: 'mcp.json',
+                summary: 'MCP stdio 啟動器未釘選精確套件版本',
+                fix: '改為釘選精確版本號或本機驗證二進位檔',
+              },
+              {
+                rule: 'DC001',
+                severity: 'HIGH',
+                target: 'package.json',
+                summary: '比對到疑似 AI 幻覺未宣告幽靈依賴',
+                fix: '移除未知套件並核對 lockfile 與官方來源',
+              },
+            ],
+          },
         },
-        duduclaw: {
+        {
+          id: 'duduclaw',
           name: 'DuDuClaw',
-          subtitle: '原生 AI 人機共駕員工平台，搭配 DuDuClaw-OS 核心隔離專機底座',
-          desc: '部署於團隊自有設備的本地端 AI 員工平台，支援職務權限分級、審批確認與外部工具串接；另提供以 Yocto 打造的 DuDuClaw-OS（pre-GA 技術試用，具唯讀根目錄與 A/B 更新回退，已有 QEMU 開機驗證，真機尚未驗證）。',
-          points: [
-            '開源核心採 Apache-2.0 授權，審批紀錄與工具權限可查核',
-            '台灣企業商業授權、導入顧問與技術支援由總經銷 Future Corp 承接',
-          ],
-          vendorCta: '產品與文件（原廠）',
-          vendorHref: 'https://duduclaw.dudustudio.monster/',
-          osCta: 'DuDuClaw-OS 說明',
-          osHref: 'https://os.duduclaw.dudustudio.monster/',
-          resellerCta: '台灣企業導入（Future Corp）',
-          resellerHref: 'https://www.futurecorp.tw/',
+          tag: '企業治理',
+          version: 'v1.89.0',
+          tone: 'duduclaw',
+          oneLiner: '部署於自有設備的人機共駕 AI 員工平台，搭配 Yocto 隔離專機 DuDuClaw-OS（pre-GA）。',
+          primaryCta: '產品與文件（原廠）',
+          primaryHref: 'https://duduclaw.dudustudio.monster/',
+          external: true,
+          secondaryCta: '台灣導入（Future Corp）',
+          secondaryHref: 'https://www.futurecorp.tw/',
+          tertiaryCta: 'DuDuClaw-OS',
+          tertiaryHref: 'https://os.duduclaw.dudustudio.monster/',
+          preview: {
+            header: '互動流程示意 · ACTION-GATE SIMULATION',
+            approveBtn: '核准 1 次',
+            denyBtn: '拒絕執行',
+            resetBtn: '重置示意',
+            stages: [
+              { id: 'allow', badge: 'ALLOW', action: 'gmail.compose (草稿)', detail: '只建草稿不自動寄出' },
+              { id: 'ask', badge: 'ASK', action: 'mcp.install (新工具)', detail: '暫停等待人工單次核准' },
+              { id: 'block', badge: 'BLOCK', action: 'env.secret.exfiltrate', detail: '立即攔截並留痕遮罩' },
+            ],
+            idleText: '互動模擬預覽 · 僅前端示意三段權限流向，不會簽發真實憑證或寫入紀錄',
+            approvedText: '模擬結果：ONCE · 示意單次核准流程（僅前端預覽，未寫入真實紀錄）',
+            deniedText: '模擬結果：DENIED · 示意駁回流程，維持原權限邊界',
+          },
         },
-      },
-      trackB: {
-        id: 'track-creative',
-        title: '創意科技與互動娛樂',
-        summary: '獨立品牌運作的 Mac 原生音訊創作工具與在地民俗 3D 遊戲工作室',
-        gigra: {
+        {
+          id: 'gigra',
           name: 'Gigra',
-          subtitle: '為 Apple silicon 打造的 Mac 原生買斷制 DAW',
-          desc: '專為 macOS 15 以上 Apple silicon Mac 打造的本機離線多軌編曲與混音軟體。採買斷制、工程檔預設留在本機，選配雲端 AI 結果一律放入靜音候選軌，把創作主導權留在音樂人手上。',
-          statusNote: '目前狀態：0.4.0 封閉私測中（尚未公開販售）；預計 2027 年 3 月開放搶先體驗（創始價 NT$2,490）。',
-          subEngine: '生態技術預告：ToneLab 可拆分 AI 音色引擎（Tech Preview 開發中，尚未商轉）。',
-          cta: '前往 Gigra 預熱頁',
-          href: '/gigra/',
-        },
-        games: {
-          name: '港暮工作室（Harbor Dusk Games）',
-          subtitle: '《打狗城隍錄》開發中：高雄旗津真實海岸地形與台灣老街 3D 民俗怪談冒險',
-          desc: '嘟嘟數位科技旗下獨立遊戲廠牌，以高雄旗津真實海岸地形與台灣老街日常為舞台，打造在海港日常與濃霧異界侵蝕之間穿梭、採收服或消滅雙路線多結局的 3D 民俗怪談冒險遊戲。',
-          note: '目前處於內部研發與測試階段，尚未開放公開試玩或商店頁，待實機體驗與合規覆核完成後另行公開。',
-        },
-      },
-      trackC: {
-        id: 'track-enterprise',
-        title: '企業系統與 AI 工程研發諮詢',
-        summary: '高可靠性內部系統設計、既有流程現代化與可控 AI 工作流整合',
-        desc: '面向台灣企業提供系統架構評估、既有作業流程現代化與可控 AI 工作流工程整合諮詢。我們著重資料權限邊界、可審計操作紀錄與長期維護性，協助企業團隊以可驗證的工程步調落地內部系統。',
-        points: [
-          '核心系統架構設計與既有內部工具現代化改造',
-          '在地部署與混合雲環境下的 AI 工具鏈、權限審批與資料邊界整合',
-          '所有委外或顧問專案均依個案書面合約明訂範圍與智財權歸屬',
-        ],
-        cta: '直接電話或信箱洽詢',
-        href: '#contact',
-      },
-    },
-    about: {
-      heading: '研發原則與權責分工',
-      lead: '軟體公司最長久的信用來自邊界清楚：知道資料去哪裡、知道哪些功能已驗證、知道誰負責研發與導入。',
-      items: [
-        {
-          title: '離線優先與隱私可控',
-          body: '核心工具優先在本機運算並將專案檔留在使用者裝置。需要連線至外部模型或雲端 GPU 時，明確揭露傳輸目的地與保留期限；全系列官網亦採無 Cookie Plausible 統計，不做跨站追蹤。',
+          tag: 'AI 音訊',
+          version: '0.4.0',
+          tone: 'gigra',
+          oneLiner: '專為 Apple silicon 打造的買斷制 Mac 原生 DAW，AI 結果一律進靜音候選軌。',
+          primaryCta: '前往 Gigra 預熱頁',
+          primaryHref: '/gigra/',
+          external: false,
+          secondaryCta: '加入候補名單',
+          secondaryHref: '/gigra/waitlist/',
+          preview: {
+            header: '07A CONSOLE · APPLE SILICON NATIVE',
+            modeDry: '原軌 Dry Track',
+            modeCandidate: '靜音候選軌 AI Candidate',
+            dryNote: '本機原始錄音零覆寫 · macOS 15+ 離線混音',
+            candidateNote: 'SoulX / ACE 輸出隔離於獨立靜音軌 · 創作者親手試聽選用',
+            footnote: '0.4.0 封閉私測中（build 690）· 含 ToneLab Tech Preview（尚未商轉）',
+          },
         },
         {
-          title: '開源與商業邊界透明',
-          body: 'Vettalon 與 DuDuClaw 核心皆以 Apache-2.0 開源提供檢視，清楚區分開源功能與商業授權範圍。對尚未完成實機驗收、封閉私測中或規劃中的能力一律誠實標註。',
-        },
-        {
-          title: '原廠研發與授權經銷清楚分工',
-          body: '嘟嘟數位科技有限公司專注於產品研發、開源維護與原廠技術文件；DuDuClaw 台灣企業商業授權與導入由授權總經銷未來企業（Future Corp）承接，Vettalon 與 Gigra 則由本廠直接提供。',
+          id: 'games',
+          name: '港暮工作室',
+          tag: '互動遊戲',
+          version: 'IN DEV',
+          tone: 'games',
+          oneLiner: '《打狗城隍錄》開發中：以高雄旗津真實海岸地形與老街打造雙線 3D 民俗怪談冒險。',
+          primaryCta: '檢視研究圖譜',
+          primaryHref: '/research/',
+          external: false,
+          secondaryCta: null,
+          secondaryHref: null,
+          preview: {
+            header: 'HARBOR DUSK GAMES · CIJIN COAST 3D',
+            realmDay: '旗津海港日常',
+            realmFog: '濃霧異界侵蝕',
+            dayDesc: '真實海岸高程與台灣老街聚落探索，收集民俗線索與地方記憶。',
+            fogDesc: '濃霧覆蓋異界化巷弄，依「收服」或「消滅」雙路線推進多結局。',
+            status: '內部研發階段 · 尚未開放公開試玩或商店頁',
+          },
         },
       ],
     },
-    contact: {
-      heading: '商務與技術聯絡',
-      lead: '請依需求選擇原廠窗口或授權總經銷窗口，讓我們能更快回應您的問題。',
+    routes: {
+      heading: '深入各專屬分頁',
+      lead: '依使用場景前往技術架構圖譜、企業研發合作或 Mac 音訊工作站專頁。',
+      items: [
+        {
+          id: 'research',
+          code: '01 / RESEARCH',
+          title: '研發架構與技術圖譜',
+          desc: '操作互動式研發架構圖譜，檢視各線技術基座與開源／商業授權邊界。',
+          cta: '開啟研究圖譜',
+          href: '/research/',
+          accent: 'corp',
+        },
+        {
+          id: 'enterprise',
+          code: '02 / ENTERPRISE',
+          title: '企業 AI 系統研發合作',
+          desc: '承接高可靠性內部系統與可控 AI 工作流工程諮詢，附原廠直洽與 Future Corp 窗口。',
+          cta: '前往企業研發頁',
+          href: '/enterprise/',
+          accent: 'duduclaw',
+        },
+        {
+          id: 'gigra',
+          code: '03 / AUDIO',
+          title: 'Gigra 07A Console',
+          desc: '檢視 0.4.0 實機截圖、零外部後製 A/B 引擎實錄，並登記 2027-03 搶先體驗候補。',
+          cta: '前往 Gigra 預熱頁',
+          href: '/gigra/',
+          accent: 'gigra',
+        },
+      ],
+    },
+    quickContact: {
+      label: '原廠直洽窗口',
+      distributorLabel: 'DuDuClaw 台灣總經銷',
+      distributorName: 'Future Corp',
+      distributorHref: 'https://www.futurecorp.tw/',
+    },
+    researchPage: {
+      breadcrumb: '首頁 / 研發架構與技術圖譜',
+      h1: '研發架構與技術圖譜',
+      lead: '點擊架構圖任一研究線節點，即時展開技術基座、開源與商業授權邊界及已驗證現況。',
+      principlesHeading: '三項工程邊界原則',
+      principlesLead: '所有產品線共享同一套工程信用標準：離線優先、誠實標註現況、清楚區分原廠與經銷權責。',
+      principles: [
+        {
+          title: '離線優先與隱私可控',
+          body: '核心工具優先在本機運算並保留檔案於自有設備；跨站官網採無 Cookie Plausible 統計，不設追蹤 Cookie。',
+        },
+        {
+          title: '開源與商業邊界透明',
+          body: 'Vettalon 與 DuDuClaw 核心皆以 Apache-2.0 公開檢視；未完成真機驗證或封閉私測狀態一律誠實揭露。',
+        },
+        {
+          title: '原廠研發與總經銷分工',
+          body: '嘟嘟數位科技專注產品研發與原廠文件；DuDuClaw 台灣企業導入由總經銷未來企業承接，Vettalon 與 Gigra 原廠直營。',
+        },
+      ],
+    },
+    enterprisePage: {
+      breadcrumb: '首頁 / 企業 AI 系統研發合作',
+      h1: '企業系統與 AI 工程研發合作',
+      lead: '面向台灣企業提供高可靠性內部系統設計、既有作業流程現代化與可控 AI 工作流工程整合。',
+      capabilitiesHeading: '工程合作範疇',
+      capabilities: [
+        {
+          code: 'ARC-01',
+          title: '核心系統架構與流程現代化',
+          body: '評估既有系統瓶頸，重構關鍵資料流與權限模型，提升長期可維護性與稽核透明度。',
+        },
+        {
+          code: 'AI-02',
+          title: '可控 AI 工具鏈與權限閘門整合',
+          body: '於在地部署或混合雲環境落地權限分級、單次核准與操作留痕，確保敏感資料邊界清楚。',
+        },
+        {
+          code: 'GOV-03',
+          title: '個案書面合約與智財權約定',
+          body: '所有顧問與研發合作均依專案書面合約明訂交付驗收標準、資安責任與智慧財產權歸屬。',
+        },
+      ],
+      contactHeading: '商務與技術聯絡分流',
+      contactLead: '請依需求選擇原廠研發窗口或 DuDuClaw 台灣授權總經銷窗口。',
       vendor: {
-        title: '原廠聯絡（產品技術／合作諮詢）',
-        desc: '適用於 Vettalon 商業授權、Gigra 相關洽詢、開源技術交流、法務隱私聯繫與企業系統研發諮詢。',
+        title: '原廠工程直洽（嘟嘟數位科技有限公司）',
+        desc: '適用於企業 AI 系統研發諮詢、Vettalon 商業授權、Gigra 相關洽詢、開源技術交流與法務隱私聯繫。',
         emailLabel: '電子郵件',
         phoneLabel: '商務電話',
         githubLabel: '開源程式碼',
@@ -313,7 +569,7 @@ export const companyCopy = {
       },
       reseller: {
         title: 'DuDuClaw 企業導入（台灣授權總經銷）',
-        desc: 'DuDuClaw 的台灣企業商業授權、顧問導入、系統整合、教育訓練與在地支援，請直接聯繫官方授權總經銷未來企業股份有限公司（Future Corp）。',
+        desc: 'DuDuClaw 台灣企業商業授權、顧問導入、教育訓練與在地支援，請直接聯繫官方授權總經銷未來企業股份有限公司（Future Corp）。',
         cta: '前往 Future Corp 官網',
         href: 'https://www.futurecorp.tw/',
       },
@@ -333,101 +589,227 @@ export const companyCopy = {
     skip: 'Skip to main content',
     nav: {
       ariaLabel: 'Main navigation',
-      divisions: 'Divisions',
-      about: 'Principles',
-      contact: 'Contact',
+      home: 'Home',
+      research: 'Research',
+      gigra: 'Gigra',
       switchLabel: '繁中',
-      switchHref: '/',
       switchLang: 'zh-TW',
       menuOpen: 'Open menu',
       menuClose: 'Close menu',
+      themeToDark: 'Switch to dark mode',
+      themeToLight: 'Switch to light mode',
     },
     hero: {
-      h1: 'Independent software and AI systems engineered for reliability.',
-      lead: 'Kaohsiung software studio building offline-first security tooling, native AI staff systems, Mac audio software, and original 3D folklore games.',
-      ctaPrimary: 'Explore divisions',
+      h1Line1: 'Engineered AI Systems &',
+      h1Line2: 'Precision Native Software.',
+      lead: 'Independent studio in Taiwan building offline security, local-first AI governance, Mac audio, and 3D folklore.',
+      ctaPrimary: 'Launch Lab Switcher',
+      ctaSecondary: 'Explore Research Map',
+      versionsLabel: 'Public release index',
+      versions: [
+        { name: 'Vettalon', version: 'v0.16.0', note: 'Offline Rust Audit' },
+        { name: 'DuDuClaw', version: 'v1.89.0', note: 'Local AI Staff' },
+        { name: 'Gigra', version: '0.4.0', note: 'Private Test' },
+      ],
     },
-    divisions: {
-      heading: 'Focused product tracks, built independently',
-      lead: 'Each product line serves its own audience with a dedicated site, transparent licensing boundaries, and zero cross-domain clutter.',
-      trackA: {
-        id: 'track-devsec',
-        title: 'AI Systems & Security',
-        summary: 'Developer control-plane security and local-first enterprise AI systems',
-        vettalon: {
+    labSwitcher: {
+      heading: 'Interactive Research Lab Switcher',
+      lead: 'Switch across four research tracks to test each core mechanism and security boundary directly.',
+      tablistLabel: 'Select research track',
+      lines: [
+        {
+          id: 'vettalon',
           name: 'Vettalon',
-          subtitle: '100% offline single-binary Rust audit for AI coding agent configs and source code',
-          desc: 'Deterministic control-plane auditing for AI coding agent workspaces plus multi-model adversarial review to reduce false positives. Runs locally by default; deep mode sends code only to models you configure, or stays completely local with Ollama.',
-          tiers: [
-            { label: 'Open Source (Apache-2.0)', value: 'scan / hunt / toolchain audit' },
-            { label: 'Commercial Pro', value: 'Desktop / Enterprise Report' },
-          ],
+          tag: 'AI Security',
+          version: 'v0.16.0',
+          tone: 'vettalon',
+          oneLiner: '100% offline-default Rust single-binary auditor for AI coding agent configs and supply chains.',
           primaryCta: 'Visit Vettalon',
           primaryHref: 'https://vettalon.dudustudio.monster/',
+          external: true,
           secondaryCta: 'Source on GitHub',
           secondaryHref: 'https://github.com/zhixuli0406/vettalon',
+          preview: {
+            command: 'vettalon toolchain audit . && vettalon deps-check .',
+            replayLabel: 'Replay Offline Audit',
+            statusText: 'OFFLINE SIMULATION · ZERO TELEMETRY',
+            hint: 'Click any matched rule below to inspect remediation (interactive preview)',
+            findings: [
+              {
+                rule: 'ST001',
+                severity: 'HIGH',
+                target: '.claude/settings.json',
+                summary: 'Unrestricted shell hook execution detected',
+                fix: 'Pin explicit command allowlist and disable remote fetch hooks',
+              },
+              {
+                rule: 'MC001',
+                severity: 'MED',
+                target: 'mcp.json',
+                summary: 'Unpinned package runner in MCP stdio launcher config',
+                fix: 'Pin exact immutable package version or verified local binary',
+              },
+              {
+                rule: 'DC001',
+                severity: 'HIGH',
+                target: 'package.json',
+                summary: 'Suspected slopsquatting / undeclared ghost dependency',
+                fix: 'Remove unknown package and verify lockfile integrity',
+              },
+            ],
+          },
         },
-        duduclaw: {
+        {
+          id: 'duduclaw',
           name: 'DuDuClaw',
-          subtitle: 'Local-first human-in-the-loop AI staff platform paired with DuDuClaw-OS',
-          desc: 'Self-hosted AI staff platform with role boundaries, confirmation cards, and tool governance. Paired with DuDuClaw-OS, a pre-GA Yocto Linux image with read-only root and A/B rollback (QEMU boot-verified; bare-metal hardware pending verification).',
-          points: [
-            'Apache-2.0 open-source core with auditable approvals and tool boundaries',
-            'Enterprise licensing and deployment in Taiwan handled by authorized distributor Future Corp',
-          ],
-          vendorCta: 'Product & Docs (Vendor)',
-          vendorHref: 'https://duduclaw.dudustudio.monster/',
-          osCta: 'DuDuClaw-OS Docs',
-          osHref: 'https://os.duduclaw.dudustudio.monster/',
-          resellerCta: 'Taiwan Rollout (Future Corp)',
-          resellerHref: 'https://www.futurecorp.tw/',
+          tag: 'Governance',
+          version: 'v1.89.0',
+          tone: 'duduclaw',
+          oneLiner: 'Local-first human-in-the-loop AI staff platform paired with Yocto DuDuClaw-OS (pre-GA).',
+          primaryCta: 'Product & Docs',
+          primaryHref: 'https://duduclaw.dudustudio.monster/',
+          external: true,
+          secondaryCta: 'Taiwan Rollout (Future Corp)',
+          secondaryHref: 'https://www.futurecorp.tw/',
+          tertiaryCta: 'DuDuClaw-OS',
+          tertiaryHref: 'https://os.duduclaw.dudustudio.monster/',
+          preview: {
+            header: 'INTERACTIVE SIMULATION · ACTION-GATE PREVIEW',
+            approveBtn: 'Approve Once',
+            denyBtn: 'Deny',
+            resetBtn: 'Reset Preview',
+            stages: [
+              { id: 'allow', badge: 'ALLOW', action: 'gmail.compose (draft)', detail: 'Creates draft only, never auto-sends' },
+              { id: 'ask', badge: 'ASK', action: 'mcp.install (3rd-party)', detail: 'Paused for explicit human single grant' },
+              { id: 'block', badge: 'BLOCK', action: 'env.secret.exfiltrate', detail: 'Blocked and redacted in local audit log' },
+            ],
+            idleText: 'Interactive frontend simulation · previews three-stage policy only, writes no real records',
+            approvedText: 'SIMULATED: ONCE · Preview of single-use approval flow (no real grant issued)',
+            deniedText: 'SIMULATED: DENIED · Preview of denied execution keeping original boundary',
+          },
         },
-      },
-      trackB: {
-        id: 'track-creative',
-        title: 'Creative Audio & Interactive',
-        summary: 'Independent audio creation software and Taiwanese folklore 3D game development',
-        gigra: {
+        {
+          id: 'gigra',
           name: 'Gigra',
-          subtitle: 'Native Apple silicon Mac DAW with human-led AI collaboration',
-          desc: 'A one-time-purchase multitrack DAW built natively for Apple silicon Macs on macOS 15+. Projects stay locally on your Mac, and optional cloud AI renders always land on a muted candidate track so musicians keep final say.',
-          statusNote: 'Current status: 0.4.0 private testing (not on public sale yet). Paid early access planned for March 2027 at NT$2,490 founder price.',
-          subEngine: 'Ecosystem preview: ToneLab modular AI tone engine (Tech Preview in development, not commercially released).',
-          cta: 'Explore Gigra preview',
-          href: '/en/gigra/',
+          tag: 'Mac Audio',
+          version: '0.4.0',
+          tone: 'gigra',
+          oneLiner: 'One-time-purchase native Apple silicon DAW where optional AI renders land on muted candidate tracks.',
+          primaryCta: 'Explore Gigra Preview',
+          primaryHref: '/en/gigra/',
+          external: false,
+          secondaryCta: 'Join Waitlist',
+          secondaryHref: '/en/gigra/waitlist/',
+          preview: {
+            header: '07A CONSOLE · APPLE SILICON NATIVE',
+            modeDry: 'Dry Track (Original)',
+            modeCandidate: 'AI Candidate (Muted)',
+            dryNote: 'Local original recording untouched · macOS 15+ offline mixing',
+            candidateNote: 'SoulX / ACE output isolated on a muted lane for musician review',
+            footnote: '0.4.0 private testing (build 690) · includes ToneLab Tech Preview (unreleased)',
+          },
         },
-        games: {
+        {
+          id: 'games',
           name: 'Harbor Dusk Games',
-          subtitle: 'Original 3D Taiwanese folklore adventure set on the real coast of Cijin, Kaohsiung',
-          desc: 'An independent game label under Dudu Technology Ltd. crafting a 3D folklore horror-adventure set across the real coastal terrain and old streets of Cijin, moving between everyday harbor life and a fog-drenched spirit realm with branching endings.',
-          note: 'Currently in active internal development without a public demo or store page yet.',
-        },
-      },
-    },
-    about: {
-      heading: 'How we build and draw boundaries',
-      lead: 'Long-term trust in software starts with clear boundaries: where data goes, what has been verified, and who supports what.',
-      items: [
-        {
-          title: 'Offline-first and verifiable privacy',
-          body: 'Core tools compute locally and keep project files on your own hardware. Whenever cloud models or remote GPUs are used, destinations and retention windows are disclosed plainly. Our sites use cookieless Plausible Analytics.',
-        },
-        {
-          title: 'Transparent open-core boundaries',
-          body: 'Both Vettalon and DuDuClaw ship Apache-2.0 open-source cores with explicit commercial boundaries. Private testing, pre-GA status, and unverified environments are labelled honestly.',
-        },
-        {
-          title: 'Clear vendor and distributor roles',
-          body: 'Dudu Technology Ltd. focuses on engineering, open-source maintenance, and vendor documentation. Future Corp handles DuDuClaw enterprise deployment in Taiwan; Vettalon and Gigra are offered directly by us.',
+          tag: 'Interactive',
+          version: 'IN DEV',
+          tone: 'games',
+          oneLiner: 'Original 3D Taiwanese folklore adventure set across Cijin, Kaohsiung with dual-realm branching endings.',
+          primaryCta: 'View Research Map',
+          primaryHref: '/en/research/',
+          external: false,
+          secondaryCta: null,
+          secondaryHref: null,
+          preview: {
+            header: 'HARBOR DUSK GAMES · CIJIN COAST 3D',
+            realmDay: 'Daylight Cijin Harbor',
+            realmFog: 'Spirit Fog Intrusion',
+            dayDesc: 'Real coastal terrain and old street exploration gathering local folklore clues.',
+            fogDesc: 'Fog-drenched spirit realm progressing through dual pacify or exorcise endings.',
+            status: 'Internal development · no public demo or store page yet',
+          },
         },
       ],
     },
-    contact: {
-      heading: 'Direct contact and enterprise channels',
-      lead: 'Reach the engineering vendor directly for technical or licensing inquiries, or contact Future Corp for DuDuClaw enterprise rollout in Taiwan.',
+    routes: {
+      heading: 'Focused Product & Architecture Pages',
+      lead: 'Navigate directly to our architecture map or native Mac audio workstation preview.',
+      items: [
+        {
+          id: 'research',
+          code: '01 / RESEARCH',
+          title: 'R&D Architecture & Product Map',
+          desc: 'Inspect the interactive R&D architecture graph, open-core boundaries, and verified substrates.',
+          cta: 'Open Research Map',
+          href: '/en/research/',
+          accent: 'corp',
+        },
+        {
+          id: 'gigra',
+          code: '02 / AUDIO',
+          title: 'Gigra 07A Console',
+          desc: 'Explore 0.4.0 workspace captures, unmastered A/B engine demos, and the March 2027 waitlist.',
+          cta: 'Visit Gigra Preview',
+          href: '/en/gigra/',
+          accent: 'gigra',
+        },
+      ],
+    },
+    quickContact: {
+      label: 'Direct Vendor Contact',
+      distributorLabel: 'DuDuClaw Taiwan Distributor',
+      distributorName: 'Future Corp',
+      distributorHref: 'https://www.futurecorp.tw/',
+    },
+    researchPage: {
+      breadcrumb: 'Home / R&D Architecture & Product Map',
+      h1: 'R&D Architecture & Product Map',
+      lead: 'Click any track node in the architecture graph to inspect its substrate, licensing boundary, and verification status.',
+      principlesHeading: 'Three Engineering Boundaries',
+      principlesLead: 'Every track shares the same verifiable standard: offline-first compute, honest status labels, and explicit vendor roles.',
+      principles: [
+        {
+          title: 'Offline-first and verifiable privacy',
+          body: 'Core tools compute locally on your own hardware. All sites run cookieless Plausible Analytics with zero tracking cookies.',
+        },
+        {
+          title: 'Transparent open-core boundaries',
+          body: 'Vettalon and DuDuClaw ship Apache-2.0 cores with explicit commercial boundaries and honest pre-GA / private-test disclosures.',
+        },
+        {
+          title: 'Clear vendor and distributor roles',
+          body: 'Dudu Technology Ltd. maintains core R&D and docs; Future Corp handles DuDuClaw Taiwan rollouts while Vettalon and Gigra are direct.',
+        },
+      ],
+    },
+    enterprisePage: {
+      breadcrumb: 'Home / Enterprise R&D & Contact',
+      h1: 'Direct Vendor & Taiwan Enterprise Channels',
+      lead: 'Enterprise system advisory is scoped per written contract in Taiwan; international visitors can reach the engineering vendor directly below.',
+      capabilitiesHeading: 'Engagement Scope (Taiwan)',
+      capabilities: [
+        {
+          code: 'ARC-01',
+          title: 'Reliable Internal Architecture',
+          body: 'Architecture review and workflow modernization focused on auditability and long-term maintainability.',
+        },
+        {
+          code: 'AI-02',
+          title: 'Controlled AI Toolchain Integration',
+          body: 'Local or hybrid AI workflow engineering with explicit approval gates and data boundaries.',
+        },
+        {
+          code: 'GOV-03',
+          title: 'Written Contract & IP Clarity',
+          body: 'Deliverables, security boundaries, and intellectual property terms are defined per written contract.',
+        },
+      ],
+      contactHeading: 'Direct Contact & Distributor Routing',
+      contactLead: 'Contact Dudu Technology Ltd. directly for technical inquiries, or Future Corp for DuDuClaw deployment in Taiwan.',
       vendor: {
-        title: 'Direct Vendor Contact',
-        desc: 'For Vettalon commercial licensing, Gigra inquiries, open-source collaboration, legal/privacy matters, or R&D partnerships.',
+        title: 'Direct Vendor Contact (Dudu Technology Ltd.)',
+        desc: 'For Vettalon commercial licensing, Gigra inquiries, open-source collaboration, legal/privacy matters, or Taiwan R&D advisory.',
         emailLabel: 'Email',
         phoneLabel: 'Phone',
         githubLabel: 'GitHub',
@@ -435,7 +817,7 @@ export const companyCopy = {
       },
       reseller: {
         title: 'DuDuClaw Enterprise Deployment (Taiwan)',
-        desc: 'Enterprise licensing, onboarding, training, and local support for DuDuClaw in Taiwan are provided by authorized master distributor Future Corp.',
+        desc: 'Enterprise licensing, onboarding, and local support for DuDuClaw in Taiwan are provided by authorized distributor Future Corp.',
         cta: 'Visit Future Corp',
         href: 'https://www.futurecorp.tw/',
       },

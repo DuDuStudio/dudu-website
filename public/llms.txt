@@ -3,6 +3,8 @@
 > 台灣獨立軟體與 AI 系統研發原廠，專注於離線優先資安工具、原生 AI 系統、專業音訊軟體與原創互動作品。
 
 - 官網: https://www.dudustudio.monster/ （英文: https://www.dudustudio.monster/en/）
+- 研究圖譜: https://www.dudustudio.monster/research/ （英文: https://www.dudustudio.monster/en/research/）
+- 企業研發合作（台灣）: https://www.dudustudio.monster/enterprise/
 - 聯絡信箱: info@dudustudio.monster
 - 商務電話: 0971-753-062
 - 統一編號: 94139082
@@ -12,21 +14,21 @@
 ## 三大事業線
 
 ### 一、AI 系統與資安工具
-- **Vettalon**: 預設 100% 離線的 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核（`deps-check` 與 `toolchain audit` 預設 100% 離線零連網，其他選配聯網模式（如 `--online`、`--profile deep`、`hunt`、`mal-index update`、`intake` 等）依指令需求連線）。
-  - Open Source CLI (`v0.11.0`, Apache-2.0，支援 macOS & Linux，不含 Windows): `scan` / `hunt` / `deps-check` / `toolchain audit`
+- **Vettalon**: 預設 100% 離線的 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核（`toolchain audit/pin`、`deps-check`、單倉 Policy-as-Code 與 Verified-Only 實證閘門預設 100% 離線零連網、零 LLM 呼叫；其他選配聯網模式如 `--online`、`--profile deep`、`hunt`、`mal-index update`、`intake` 等依指令需求連線）。
+  - Open Source CLI (`v0.16.0`, Apache-2.0，支援 macOS & Linux，不含 Windows): `scan` / `hunt` / `deps-check` / `toolchain audit` / `toolchain pin`，含單倉 Policy-as-Code（`vettalon.policy.toml`）與 Verified-Only 實證閘門（`vettalon.gate/1`，分母守恆 `N = V + U`），共 40 條規則
     - 預設 100% 離線 `vettalon deps-check .`（`dc-rules-1` 5 條：`DC001`–`DC005`，防範 AI 幻覺套件 Slopsquatting 與未宣告幽靈依賴；`DC004`/`DC005` 為選配 `--online`）
-    - `toolchain audit` 採 `tc-rules-5` 35 條規則（新增 `TC015` 套件指令供應鏈風險與 `MC008` 選配 `--online` MCP 名稱風險，`MC002` 擴展至 npm＋PyPI MCP 啟動器）
-    - GitHub Action: `vettalon-action v1.1.0`（`@v1`）支援 `mode: toolchain`
-  - Commercial Pro: Desktop (`0.7.0`) / Enterprise Report（由本公司直接提供）
+    - `toolchain audit/pin` 採 `tc-rules-5` 35 條規則（涵蓋 7 大 AI Agent，含 `TC015` 套件指令供應鏈風險與 `MC008` 選配 `--online` MCP 名稱風險，`MC002` 擴展至 npm＋PyPI MCP 啟動器）
+    - GitHub Action: `vettalon-action v1.2.0`（`@v1`）支援四模式 CI 閘門（`scan`、`toolchain`、`deps-check`、`verification-gate`）與單倉 Policy-as-Code 輸入
+  - Commercial Pro: Desktop (`0.7.0`，限 Apple Silicon Mac／Windows／Linux，不支援 Intel Mac；尚未內嵌 CLI v0.10+ 核心) / Enterprise Report（由本公司直接提供）
   - 官網: https://vettalon.dudustudio.monster/
   - 原始碼: https://github.com/zhixuli0406/vettalon
-- **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（Apache-2.0 開源核心）與 pre-GA Yocto Linux 專機映像（具 QEMU 開機驗證，真機尚未驗證）。
+- **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（商業平台現行正式版 `v1.89.0`，Apache-2.0 開源核心；原廠不直售，台灣唯一授權總經銷為未來企業 Future Corp）與 DuDuClaw-OS 現行公開下載版 `v0.6.0 (pre-GA)`（Yocto Linux 專機映像、內嵌 DuDuClaw `v1.88.0`，具 QEMU OVMF 開機驗證；`v1.0.0 GA` 候選版待實體機覆核）。
   - 原廠產品與文件: https://duduclaw.dudustudio.monster/ 、 https://os.duduclaw.dudustudio.monster/
   - 台灣企業商業授權與導入（總經銷 Future Corp 未來企業股份有限公司）: https://www.futurecorp.tw/
   - Google 資料隱私政策: https://www.dudustudio.monster/duduclaw/privacy/
 
 ### 二、創意科技與互動娛樂
-- **Gigra**: AI 與人類協作的 Mac 原生 DAW（僅支援 Apple silicon Mac、macOS 15+；64 軌編曲實測約 315 MB，200 軌混音約 373 MB）。目前為 0.4 封閉私測階段，預計 2027-03 開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490 / US$99.99）。內含開發中之 ToneLab 可拆分 AI 音色引擎（Tech Preview）。
+- **Gigra（0.4.0）**: AI 與人類協作的 Mac 原生 DAW（僅支援 Apple silicon Mac、macOS 15+；64 軌編曲實測約 315 MB，200 軌混音約 373 MB）。目前為 0.4 封閉私測階段，預計 2027-03 開放付費搶先體驗（創始價 NT$2,490，正式買斷 NT$3,490 / US$99.99）。內含開發中之 ToneLab 可拆分 AI 音色引擎（Tech Preview）。
   - 預熱頁: https://www.dudustudio.monster/gigra/ （英文: https://www.dudustudio.monster/en/gigra/）
   - 候補名單: https://www.dudustudio.monster/gigra/waitlist/ （繁中候補名單，雙重驗證通知上市與測試資格） · https://www.dudustudio.monster/en/gigra/waitlist/ （English Waitlist, Double Opt-in for launch and beta notifications）
   - 專屬法務頁: /gigra/privacy/ 、 /gigra/terms/ 、 /gigra/refund/

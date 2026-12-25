@@ -1,4 +1,5 @@
 import content from './content.json' with { type: 'json' };
+import ecosystem from '../data/ecosystem.json' with { type: 'json' };
 
 export const origin = 'https://www.dudustudio.monster';
 // Approved 07A Console app icon and 1200x630 OG image.
@@ -176,7 +177,28 @@ export function faqFor(lang) {
   return content[lang].faq;
 }
 
+function organizationSchema(lang) {
+  const en = lang === 'en';
+  const { legalEntity } = ecosystem;
+  return {
+    '@type': 'Organization',
+    name: legalEntity.nameEn,
+    legalName: legalEntity.nameZh,
+    alternateName: legalEntity.nameZh,
+    taxID: legalEntity.taxId,
+    url: legalEntity.companyUrl,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: en ? '3F., No. 42, Yixin 2nd Rd., Qianzhen Dist.' : '一心二路42號3樓',
+      addressLocality: en ? 'Kaohsiung City' : '高雄市前鎮區',
+      postalCode: '806002',
+      addressCountry: 'TW',
+    },
+  };
+}
+
 export function structuredData(lang, page) {
+  const organization = organizationSchema(lang);
   const graph = [
     {
       '@type': 'SoftwareApplication',
@@ -185,12 +207,8 @@ export function structuredData(lang, page) {
       applicationCategory: 'MultimediaApplication',
       url: origin + pathFor(lang),
       description: metadata(lang, '').description,
-      author: {
-        '@type': 'Organization',
-        name: 'Dudu Technology Ltd.',
-        legalName: '嘟嘟數位科技有限公司',
-        taxID: '94139082',
-      },
+      author: organization,
+      publisher: organization,
     },
   ];
   graph.push({
@@ -224,7 +242,11 @@ export function structuredData(lang, page) {
 
 export function applyMetadata(lang, page) {
   const meta = metadata(lang, page);
-  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  const root = document.documentElement;
+  root.lang = lang === 'en' ? 'en' : 'zh-Hant';
+  root.classList.remove('theme-corp');
+  root.classList.add('theme-gigra');
+  root.setAttribute('data-site', 'gigra');
   document.title = meta.title;
 
   const set = (selector, attrs) => {

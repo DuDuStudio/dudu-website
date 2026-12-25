@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const temporary = resolve('dist/.prerender-tmp');
-const buildDate = '2026-12-22';
+const buildDate = '2026-12-25';
 
 const escapeAttr = (value) =>
   String(value)
@@ -56,20 +56,20 @@ try {
   const baseTemplate = stripDynamicHead(rawTemplate);
   const sitemapEntries = [];
 
-  // 1. Prerender Company Site (/ and /en/)
-  for (const { lang, path } of companyPages) {
-    const meta = companyMetadata(lang);
-    const bodyHtml = renderToString(createElement(App, { lang }));
+  // 1. Prerender Company Multi-Page IA (/, /en/, /research/, /en/research/, /enterprise/, /en/enterprise/)
+  for (const { lang, page, path } of companyPages) {
+    const meta = companyMetadata(lang, page);
+    const bodyHtml = renderToString(createElement(App, { lang, page }));
     const tags = [
       `<meta name="title" content="${escapeAttr(meta.title)}" />`,
       `<meta name="description" content="${escapeAttr(meta.description)}" />`,
-      `<meta name="robots" content="index, follow" />`,
-      `<meta name="theme-color" content="#F5F4F0" media="(prefers-color-scheme: light)" />`,
-      `<meta name="theme-color" content="#0B1E33" media="(prefers-color-scheme: dark)" />`,
+      `<meta name="robots" content="${meta.noindex ? 'noindex, follow' : 'index, follow'}" />`,
+      `<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />`,
+      `<meta name="theme-color" content="#090A0D" media="(prefers-color-scheme: dark)" />`,
       `<link rel="canonical" href="${escapeAttr(meta.url)}" />`,
-      `<link rel="alternate" hreflang="zh-TW" href="${companyOrigin}/" />`,
-      `<link rel="alternate" hreflang="en" href="${companyOrigin}/en/" />`,
-      `<link rel="alternate" hreflang="x-default" href="${companyOrigin}/" />`,
+      ...meta.alternates.map(
+        ([hreflang, href]) => `<link rel="alternate" hreflang="${escapeAttr(hreflang)}" href="${escapeAttr(href)}" />`,
+      ),
       ...companyIconLinks.map(
         (attrs) =>
           `<link ${Object.entries(attrs)
@@ -94,11 +94,11 @@ try {
         'twitter:description': meta.description,
         'twitter:image': meta.image,
       }).map(([name, val]) => `<meta name="${name}" content="${escapeAttr(val)}" />`),
-      `<script type="application/ld+json">${JSON.stringify(companyStructuredData(lang)).replaceAll('<', '\\u003c')}</script>`,
+      `<script type="application/ld+json">${JSON.stringify(companyStructuredData(lang, page)).replaceAll('<', '\\u003c')}</script>`,
     ].join('\n    ');
 
     const html = baseTemplate
-      .replace(/<html lang="[^"]*">/, `<html lang="${meta.htmlLang}">`)
+      .replace(/<html\b[^>]*>/, `<html lang="${meta.htmlLang}" class="theme-corp" data-site="corp">`)
       .replace('<title>__TITLE__</title>', `<title>${escapeAttr(meta.title)}</title>`)
       .replace('</head>', `    ${tags}\n  </head>`)
       .replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);
@@ -106,7 +106,10 @@ try {
     const outDir = path === '/' ? resolve('dist') : resolve('dist', path.slice(1));
     await mkdir(outDir, { recursive: true });
     await writeFile(resolve(outDir, 'index.html'), html);
-    sitemapEntries.push({ loc: meta.url, priority: path === '/' ? '1.0' : '0.9' });
+    if (!meta.noindex) {
+      const priority = path === '/' ? '1.0' : path === '/en/' ? '0.9' : '0.8';
+      sitemapEntries.push({ loc: meta.url, priority });
+    }
   }
 
   // 2. Prerender both Gigra locales.
@@ -156,7 +159,7 @@ try {
       ].join('\n    ');
 
       const html = template
-        .replace(/<html lang="[^"]*">/, `<html lang="${htmlLang}">`)
+        .replace(/<html\b[^>]*>/, `<html lang="${htmlLang}" class="theme-gigra" data-site="gigra">`)
         .replace('<title>__TITLE__</title>', `<title>${escapeAttr(meta.title)}</title>`)
         .replace('</head>', `    ${tags}\n  </head>`)
         .replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`);

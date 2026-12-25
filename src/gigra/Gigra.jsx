@@ -1182,7 +1182,12 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
       </a>
       <header className={`gx-nav${isHome ? ' gx-nav--over-hero' : ''}${scrolled ? ' is-scrolled' : ''}`}>
         <div className="gx-container gx-nav-inner">
-          <a className="gx-brand" href={pathFor(lang)} onClick={closeMenu}>
+          <a
+            className="gx-brand"
+            href={pathFor(lang)}
+            aria-current={page === '' ? 'page' : undefined}
+            onClick={closeMenu}
+          >
             <img src={appIcons.svg} width="38" height="38" alt="" />
             <span>Gigra</span>
           </a>
@@ -1230,7 +1235,12 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
           >
             {en ? '繁中' : 'EN'}
           </a>
-          <a className="gx-button gx-nav-cta" href={waitlistHref} onClick={closeMenu}>
+          <a
+            className="gx-button gx-nav-cta"
+            href={waitlistHref}
+            aria-current={page === 'waitlist' ? 'page' : undefined}
+            onClick={closeMenu}
+          >
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
           <button

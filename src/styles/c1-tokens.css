@@ -1,6 +1,11 @@
-/* =========================================================
-   Dudu Technology Ltd. — Shared Foundation (c1-tokens.css)
-   ========================================================= */
+/* ==========================================================================
+   Dudu Technology Ltd. — Design System v3: Hybrid Kinetic Lab
+   File: c1-tokens.css (Zero-Dependency Native CSS Variables)
+   Direction C: Full-Bleed Obsidian Hero (.hero-stage) x Surgical White Body
+   WCAG 2.1 AA Verified | Zero External CDN
+   ========================================================================== */
+
+/* 0. Self-Hosted Typography (Zero Google Fonts CDN) */
 @font-face {
   font-family: "Uncut Sans";
   src: url("/fonts/UncutSans-Variable.woff2") format("woff2");
@@ -9,79 +14,136 @@
   font-display: swap;
 }
 
+/* ==========================================================================
+   1. ROOT BASE CHASSIS — SURGICAL WHITE INTERIOR (HYBRID DEFAULT)
+      Warm beige (#F5F4F0) & legacy navy (#102B48) are RETIRED in v3.
+   ========================================================================== */
 :root {
   color-scheme: light;
 
-  /* 1. Brand Primitives (C1 Palette) */
-  --dt-navy: #102B48;
-  --dt-navy-deep: #0B1E33;
-  --dt-navy-hover: #1B3B5E;
-  --dt-cream: #F5F4F0;
-  --dt-white: #FFFFFF;
-  --dt-silver: #7F858C;
-  --dt-amber: #CC8B2D;
-  --dt-teal: #0C7580;
-  --dt-mint: #6FD0C1;
+  /* 1.1 Neutral Primitives (Cold Obsidian & Surgical White) */
+  --v3-obsidian-950: #090A0D;
+  --v3-obsidian-900: #111318;
+  --v3-obsidian-850: #161A22;
+  --v3-obsidian-800: #1E2430;
+  --v3-white: #FFFFFF;
+  --v3-cool-50: #F6F8FA;
+  --v3-cool-100: #EEF2F6;
+  --v3-ink-950: #0A0D12;
+  --v3-ink-600: #4B5563;
+  --v3-ink-dark-100: #F4F6F9;
+  --v3-ink-dark-400: #9BA3B0;
 
-  /* 2. Semantic Surfaces & Ink (Default: Theme-Corp / C1 Light) */
-  --bg: var(--dt-cream);
-  --surface: var(--dt-white);
-  --surface-soft: #ECEAE3;
-  --text: var(--dt-navy);
-  --text-muted: #5B6470;
-  --rule: #D4D7D8;
-  --rule-strong: #B9BEC2;
-  --shadow-sm: 0 1px 2px rgba(16, 43, 72, 0.06);
+  /* 1.2 Interior Light Surfaces & Hairlines (Default below-the-fold) */
+  --bg: var(--v3-white);
+  --surface: var(--v3-cool-50);
+  --surface-elevated: var(--v3-white);
+  --surface-soft: var(--v3-cool-100);
+  --text: var(--v3-ink-950);
+  --text-muted: var(--v3-ink-600);
+  --rule: #E2E7EE;
+  --rule-strong: #858E9E;        /* >= 3.10:1 on #F6F8FA, >= 3.32:1 on #FFFFFF */
+  --crosshair-ink: #8C95A6;
+  --grid-dot: rgba(10, 13, 18, 0.08);
+  --logo-ink: var(--v3-ink-950);
+  --shadow-sm: none;             /* v3 uses 1px optical hairlines, not soft shadows */
 
-  /* 3. Interactive & Status Semantics */
-  --accent: var(--dt-silver);
-  --accent-text: #5B6470;
-  --duduclaw-text: #8A5A10;
-  --vettalon-text: #0C7580;
-  --gigra-text: #0C7580;
-  --focus-ring: var(--dt-teal);
-  --btn-bg: var(--dt-navy);
-  --btn-fg: var(--dt-cream);
-  --btn-bg-hover: var(--dt-navy-hover);
-  --status-success: #0C7580;
-  --status-warning: #8A5A10;
-  --status-danger: #B4532A;
+  /* 1.3 Obsidian Hero Stage Tokens (Always Dark in Direction C) */
+  --hero-bg: var(--v3-obsidian-950);
+  --hero-surface: var(--v3-obsidian-900);
+  --hero-surface-elevated: var(--v3-obsidian-850);
+  --hero-text: var(--v3-ink-dark-100);
+  --hero-text-muted: var(--v3-ink-dark-400);
+  --hero-rule: rgba(255, 255, 255, 0.11);
+  --hero-rule-strong: #5C6575;   /* 3.37:1 on #090A0D */
+  --hero-grid-dot: rgba(255, 255, 255, 0.08);
+  --hero-crosshair-ink: rgba(255, 255, 255, 0.28);
 
-  /* 4. Typography (Self-Hosted Uncut Sans + Native CJK Stack, Zero CDN) */
+  /* 1.4 Default Site Accent: Theme-Corp (Electric Cobalt, Zero Purple Slop) */
+  --accent: #1D4ED8;
+  --accent-text: #1D4ED8;        /* 6.70:1 on #FFFFFF, 6.30:1 on #F6F8FA */
+  --accent-tint: rgba(29, 78, 216, 0.08);
+  --accent-hero: #60A5FA;        /* 7.79:1 on #090A0D, 7.31:1 on #111318 */
+  --accent-hero-ink: #090A0D;    /* 7.79:1 on #60A5FA */
+  --accent-hero-tint: rgba(96, 165, 250, 0.12);
+  --focus-ring: #1D4ED8;
+  --btn-bg: #0A0D12;
+  --btn-fg: #FFFFFF;
+  --btn-bg-hover: #1D4ED8;
+
+  /* 1.4b Line Accent Tokens (WCAG AA Light Interior) */
+  --line-vettalon: #0E7490;      /* 5.36:1 on #FFFFFF */
+  --line-vettalon-dark: #22D3EE; /* 10.95:1 on #090A0D */
+  --line-duduclaw: #9A4507;      /* 6.50:1 on #FFFFFF */
+  --line-duduclaw-dark: #FBBF24; /* 11.86:1 on #090A0D */
+  --line-os: #047857;            /* 5.48:1 on #FFFFFF */
+  --line-os-dark: #34D399;       /* 10.30:1 on #090A0D */
+  --line-gigra: #156358;         /* 7.10:1 on #FFFFFF */
+  --line-gigra-dark: #6FD0C1;    /* 10.24:1 on #111214 */
+  --line-games: #1D4ED8;         /* 6.70:1 on #FFFFFF */
+  --line-games-dark: #60A5FA;    /* 7.79:1 on #090A0D */
+
+  /* 1.5 Status Semantics (Light Interior) */
+  --status-success: #047857;     /* 5.48:1 on #FFFFFF */
+  --status-warning: #9A4507;     /* 6.50:1 on #FFFFFF */
+  --status-danger: #BE123C;      /* 6.29:1 on #FFFFFF */
+
+  /* 1.6 Code & Terminal Surfaces (Unified Cold Obsidian in Both Modes) */
+  --code-bg: #0D1017;
+  --code-surface: #131823;
+  --code-fg: #F4F6F9;
+  --code-muted: #9BA3B0;
+  --code-rule: rgba(255, 255, 255, 0.12);
+  --inline-code-bg: #EEF2F6;
+
+  /* 1.7 Typography: Tight AI-Lab Display + Strict 3-Size Body Discipline */
   --font-sans: "Uncut Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --fs-eyebrow: 12px;
-  --fs-small: 14px;
-  --fs-body: 16px;
-  --lh-body: 1.65;
+  --font-mono: "JetBrains Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  /* 5. Code Block Tokens (Unified across all sites) */
-  --code-bg: var(--dt-navy);
-  --code-fg: var(--dt-cream);
-  --code-muted: #B7BDC4;
-  --code-rule: rgba(245, 244, 240, 0.18);
-  --inline-code-bg: rgba(16, 43, 72, 0.06);
+  /* Hero H1 & navbar wordmark are exempt from the 3-size body limit */
+  --fs-display: clamp(2.5rem, 5.2vw, 4.35rem);
+  --lh-display: 1.04;
+  --ls-display: -0.04em;
 
-  /* 6. Layout, Radius & Motion */
-  --container: 1120px;
+  /* Strictly 3 body scale steps below the hero (never < 13px above fold) */
+  --fs-heading: 1.75rem;         /* 28px — section H2 */
+  --fs-body: 1rem;               /* 16px — paragraphs, lists, H3 (weight 600), buttons */
+  --fs-sm: 0.875rem;             /* 14px — metadata, table headers, captions, footer */
+  --lh-body: 1.62;
+  --lh-body-zh: 1.74;
+  --measure: 66ch;
+
+  /* 1.8 Layout, Optical Geometry & Kinetic Motion */
+  --container: 1180px;
   --gutter: 24px;
-  --sect-pad: clamp(56px, 7vw, 96px);
-  --nav-h: 72px;
-  --radius-card: 10px;
-  --radius-btn: 8px;
-  --radius-code: 8px;
+  --sect-pad: clamp(64px, 7.5vw, 108px);
+  --nav-h: 64px;
+  --grid-step: 24px;
+  --radius-card: 2px;            /* Sharp architectural corners */
+  --radius-btn: 4px;
+  --radius-code: 4px;
   --radius-pill: 999px;
-  --dur: 180ms;
-  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+  --dur-reveal: 280ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Backward-compatibility aliases */
-  --navy: var(--dt-navy);
-  --silver: var(--dt-silver);
-  --amber: var(--dt-amber);
-  --teal: var(--dt-teal);
-  --cream: var(--dt-cream);
-  --white: var(--dt-white);
-  --shadow: var(--shadow-sm);
+  /* 1.9 Backward-Compatible C1/C2 Aliases */
+  --dt-navy: var(--v3-ink-950);
+  --dt-navy-deep: var(--v3-obsidian-950);
+  --dt-navy-hover: var(--v3-obsidian-800);
+  --dt-cream: var(--v3-white);
+  --dt-white: var(--v3-white);
+  --dt-silver: var(--v3-ink-600);
+  --dt-amber: #F59E0B;
+  --dt-amber-text: #9A4507;
+  --dt-teal: #0E7490;
+  --dt-mint: #6FD0C1;
+  --duduclaw-text: var(--line-duduclaw);
+  --vettalon-text: var(--line-vettalon);
+  --gigra-text: var(--line-gigra);
+  --fs-eyebrow: var(--fs-sm);
+  --fs-small: var(--fs-sm);
   --maxw: var(--container);
   --section: var(--sect-pad);
   --radius: var(--radius-card);
@@ -97,11 +159,312 @@
   --btn-text: var(--btn-fg);
 }
 
-/* Global numeric alignment & accessible focus */
+/* ==========================================================================
+   2. FULL-PAGE OBSIDIAN DARK MODE ([data-theme="dark"])
+      User toggle preserves crisp obsidian reading across the entire page.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--v3-obsidian-950);
+  --surface: var(--v3-obsidian-900);
+  --surface-elevated: var(--v3-obsidian-850);
+  --surface-soft: var(--v3-obsidian-850);
+  --text: var(--v3-ink-dark-100);
+  --text-muted: var(--v3-ink-dark-400);
+  --rule: rgba(255, 255, 255, 0.11);
+  --rule-strong: #667082;        /* 3.72:1 on #111318 */
+  --crosshair-ink: rgba(255, 255, 255, 0.28);
+  --grid-dot: rgba(255, 255, 255, 0.07);
+  --logo-ink: var(--v3-ink-dark-100);
+  --accent: var(--accent-hero);
+  --accent-text: var(--accent-hero);
+  --accent-tint: var(--accent-hero-tint);
+  --focus-ring: var(--accent-hero);
+  --btn-bg: var(--accent-hero);
+  --btn-fg: var(--accent-hero-ink);
+  --btn-bg-hover: #FFFFFF;
+  --inline-code-bg: rgba(255, 255, 255, 0.08);
+  --line-vettalon: var(--line-vettalon-dark);
+  --line-duduclaw: var(--line-duduclaw-dark);
+  --line-os: var(--line-os-dark);
+  --line-gigra: var(--line-gigra-dark);
+  --line-games: var(--line-games-dark);
+  --duduclaw-text: var(--line-duduclaw-dark);
+  --vettalon-text: var(--line-vettalon-dark);
+  --gigra-text: var(--line-gigra-dark);
+  --status-success: #34D399;     /* 9.67:1 on #111318 */
+  --status-warning: #FBBF24;     /* 11.13:1 on #111318 */
+  --status-danger: #FB7185;      /* 6.90:1 on #111318 */
+}
+
+/* ==========================================================================
+   3. SCOPED HERO STAGE (.hero-stage) — ALWAYS OBSIDIAN IN DIRECTION C
+      Applies seamlessly even when page body is Surgical White.
+   ========================================================================== */
+.hero-stage {
+  color-scheme: dark;
+  background-color: var(--hero-bg);
+  color: var(--hero-text);
+  border-bottom: 1px solid var(--hero-rule);
+  --bg: var(--hero-bg);
+  --surface: var(--hero-surface);
+  --surface-elevated: var(--hero-surface-elevated);
+  --text: var(--hero-text);
+  --text-muted: var(--hero-text-muted);
+  --rule: var(--hero-rule);
+  --rule-strong: var(--hero-rule-strong);
+  --accent: var(--accent-hero);
+  --accent-text: var(--accent-hero);
+  --accent-tint: var(--accent-hero-tint);
+  --focus-ring: var(--accent-hero);
+  --btn-bg: var(--accent-hero);
+  --btn-fg: var(--accent-hero-ink);
+  --btn-bg-hover: #FFFFFF;
+}
+
+/* ==========================================================================
+   4. SCOPED SITE THEMES (Mother Site Corp & Gigra 07A Console)
+   ========================================================================== */
+
+/* 4.1 Mother Site: www.dudustudio.monster — Electric Cobalt */
+:root.theme-corp,
+:root[data-site="corp"] {
+  --accent: #1D4ED8;
+  --accent-text: #1D4ED8;        /* 6.70:1 light */
+  --accent-tint: rgba(29, 78, 216, 0.08);
+  --accent-hero: #60A5FA;        /* 7.79:1 dark */
+  --accent-hero-ink: #090A0D;
+  --accent-hero-tint: rgba(96, 165, 250, 0.14);
+  --focus-ring: #1D4ED8;
+}
+
+:root.theme-corp[data-theme="dark"],
+:root[data-site="corp"][data-theme="dark"] {
+  --accent: #60A5FA;
+  --accent-text: #60A5FA;
+  --accent-tint: rgba(96, 165, 250, 0.14);
+  --focus-ring: #60A5FA;
+}
+
+/* 4.2 Gigra Audio Line: /gigra/ — Seamless 07A Console (Dark-Dominant) */
+:root.theme-gigra,
+:root[data-site="gigra"] {
+  color-scheme: dark;
+  --gx-bg: #111214;
+  --gx-brand-bg: #161A20;
+  --gx-panel: #17181B;
+  --gx-rule: #2A2C31;
+  --gx-text: #E8E9EC;
+  --gx-muted: #A3A7AE;
+  --gx-ai: #6FD0C1;              /* 10.24:1 on #111214 */
+  --gx-coral: #FF6A2B;           /* 6.56:1 on #111214 */
+  --gx-yellow: #F5C451;
+  --bg: var(--gx-bg);
+  --surface: var(--gx-panel);
+  --surface-elevated: #1F2024;
+  --text: var(--gx-text);
+  --text-muted: var(--gx-muted);
+  --rule: var(--gx-rule);
+  --rule-strong: #4A4E57;
+  --accent: var(--gx-ai);
+  --accent-text: var(--gx-ai);
+  --accent-hero: var(--gx-ai);
+  --accent-hero-ink: #111214;
+  --focus-ring: var(--gx-ai);
+  --btn-bg: var(--gx-ai);
+  --btn-fg: #111214;
+  --btn-bg-hover: #8CE0D3;
+}
+
+/* ==========================================================================
+   5. OPTICAL PRECISION UTILITIES (Dot Matrix, 1px Crosshairs, Kinetic Cards)
+   ========================================================================== */
+
+/* 24x24px subtle optical dot-matrix backdrop */
+.v3-dot-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+}
+
+.hero-stage .v3-dot-grid,
+.hero-stage.v3-dot-grid,
+.subpage-stage.v3-dot-grid {
+  background-image: radial-gradient(var(--hero-grid-dot) 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+}
+
+/* 1px optical bordered container with top accent sweep on hover (no blur/glow) */
+.v3-panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-card);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+
+.v3-panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  height: 2px;
+  background: var(--panel-accent, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.v3-panel:hover {
+  border-color: var(--rule-strong);
+}
+
+.v3-panel:hover::before {
+  transform: scaleX(1);
+}
+
+/* 1px optical crosshair corner marks (+) for section framing */
+.v3-crosshair-box {
+  position: relative;
+  border: 1px solid var(--rule);
+}
+
+.v3-crosshair-box::before,
+.v3-crosshair-box::after {
+  content: "+";
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--crosshair-ink);
+  pointer-events: none;
+  user-select: none;
+}
+
+.v3-crosshair-box::before {
+  top: -6px;
+  left: -4px;
+}
+
+.v3-crosshair-box::after {
+  bottom: -6px;
+  right: -4px;
+}
+
+.hero-stage .v3-crosshair-box::before,
+.hero-stage .v3-crosshair-box::after,
+.subpage-stage .v3-crosshair-box::before,
+.subpage-stage .v3-crosshair-box::after {
+  color: var(--hero-crosshair-ink);
+}
+
+/* ==========================================================================
+   6. MULTI-PAGE IA & KINETIC ANIMATION PRIMITIVES (GPU-Only, Zero Stuck Opacity)
+   ========================================================================== */
+
+/* Compact Obsidian Subpage Header Band (220-280px, keeps subpages Read-focused) */
+.subpage-stage {
+  color-scheme: dark;
+  background-color: var(--hero-bg);
+  color: var(--hero-text);
+  border-bottom: 1px solid var(--hero-rule);
+  padding: clamp(88px, 10vw, 118px) 0 clamp(36px, 4.5vw, 52px);
+  --bg: var(--hero-bg);
+  --surface: var(--hero-surface);
+  --text: var(--hero-text);
+  --text-muted: var(--hero-text-muted);
+  --rule: var(--hero-rule);
+  --rule-strong: var(--hero-rule-strong);
+  --accent: var(--accent-hero);
+  --accent-text: var(--accent-hero);
+}
+
+/* Sticky Dual-State Navbar (Obsidian over Hero -> Surgical White on Body) */
+.v3-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nav-h);
+  border-bottom: 1px solid var(--rule);
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.v3-nav.is-over-hero {
+  background-color: var(--hero-bg);
+  border-bottom-color: var(--hero-rule);
+  color: var(--hero-text);
+  --accent: var(--accent-hero);
+  --accent-text: var(--accent-hero);
+  --focus-ring: var(--accent-hero);
+}
+
+.v3-nav a[aria-current="page"] {
+  color: var(--accent-text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* Progressive-Enhancement Scroll Reveal (Never stuck at opacity: 0 without JS) */
+.js-anim .v3-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity var(--dur-reveal) var(--ease-out),
+              transform var(--dur-reveal) var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * 65ms);
+  will-change: transform, opacity;
+}
+
+.js-anim .v3-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* SVG 1px Signal-Flow Pulse (GPU-lightweight stroke-dashoffset) */
+@keyframes v3-signal-flow {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+
+.v3-signal-path {
+  stroke-dasharray: 6 10;
+  animation: v3-signal-flow 1.4s linear infinite;
+}
+
+/* Subtle Telemetry Dot Pulse (Zero purple glow blobs) */
+@keyframes v3-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.85); }
+}
+
+.v3-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: v3-dot-pulse 2.2s var(--ease-out) infinite;
+}
+
+/* Interactive Playground Panel Transitions */
+.v3-tab-panel {
+  transition: opacity var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+/* Tabular numeric alignment, accessible focus & strict reduced-motion guard */
 .num,
+.mono,
 table td,
 .metric-value {
   font-variant-numeric: tabular-nums;
+}
+
+.mono {
+  font-family: var(--font-mono);
 }
 
 :focus-visible {
@@ -109,51 +472,22 @@ table td,
   outline-offset: 2px;
 }
 
-/* Dark Mode (Dual Declaration: prefers-color-scheme + explicit [data-theme="dark"]) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: var(--dt-navy-deep);
-    --surface: var(--dt-navy);
-    --surface-soft: #163454;
-    --text: var(--dt-cream);
-    --text-muted: #B7BDC4;
-    --rule: #24405F;
-    --rule-strong: #35557A;
-    --shadow-sm: none;
-    --accent-text: #B7BDC4;
-    --duduclaw-text: #E0A54F;
-    --vettalon-text: #3FA7B3;
-    --gigra-text: #6FD0C1;
-    --btn-bg: var(--dt-cream);
-    --btn-fg: var(--dt-navy);
-    --btn-bg-hover: #FFFFFF;
-    --code-bg: #071628;
-    --code-rule: #24405F;
-    --inline-code-bg: rgba(245, 244, 240, 0.08);
-    --status-danger: #E39A76;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: var(--dt-navy-deep);
-  --surface: var(--dt-navy);
-  --surface-soft: #163454;
-  --text: var(--dt-cream);
-  --text-muted: #B7BDC4;
-  --rule: #24405F;
-  --rule-strong: #35557A;
-  --shadow-sm: none;
-  --accent-text: #B7BDC4;
-  --duduclaw-text: #E0A54F;
-  --vettalon-text: #3FA7B3;
-  --gigra-text: #6FD0C1;
-  --btn-bg: var(--dt-cream);
-  --btn-fg: var(--dt-navy);
-  --btn-bg-hover: #FFFFFF;
-  --code-bg: #071628;
-  --code-rule: #24405F;
-  --inline-code-bg: rgba(245, 244, 240, 0.08);
-  --status-danger: #E39A76;
+  .js-anim .v3-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .v3-signal-path,
+  .v3-live-dot {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

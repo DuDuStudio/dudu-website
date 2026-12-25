@@ -250,10 +250,12 @@ export function validateNginxConfig(rawNginxConfig) {
     ['Strict-Transport-Security "max-age=31536000" always', /add_header\s+Strict-Transport-Security\s+"max-age=31536000"\s+always;/i],
   ];
 
-  // 1. Validate server-level headers and default CSP.
+  // 1. Validate server-level headers, error_page, absolute_redirect, and default CSP.
   requireHeadersInBlock(serverOutsideLocations, 'server', [
     ...commonSecurityHeaders,
     ['Referrer-Policy "strict-origin-when-cross-origin" always', /add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"\s+always;/i],
+    ['absolute_redirect off', /\babsolute_redirect\s+off;/],
+    ['error_page 404 /404.html', /\berror_page\s+404\s+\/404\.html;/],
   ]);
   const serverCsps = [...serverOutsideLocations.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
   if (serverCsps.length !== 1) {
@@ -306,9 +308,62 @@ export function validateNginxConfig(rawNginxConfig) {
     }
   }
 
-  // 4. Validate any other CSP headers emitted in remaining location blocks.
+  // 4. Validate internal /404.html block with full security headers (no server add_header inheritance).
+  const notFoundBlock = locations.find(({ matcher }) => /^=\s+\/404\.html$/.test(matcher));
+  if (!notFoundBlock) {
+    errors.push('[NGINX:404-page] Missing exact location = /404.html block');
+  } else {
+    requireHeadersInBlock(notFoundBlock.body, '404-page', [
+      ...commonSecurityHeaders,
+      ['internal directive', /\binternal;/],
+      ['Referrer-Policy "strict-origin-when-cross-origin" always', /add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"\s+always;/i],
+      ['X-Robots-Tag "noindex, nofollow" always', /add_header\s+X-Robots-Tag\s+"noindex,\s*nofollow"\s+always;/i],
+      ['Cache-Control "no-store" always', /add_header\s+Cache-Control\s+"no-store"\s+always;/i],
+    ]);
+    const blockCsps = [...notFoundBlock.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
+    if (blockCsps.length !== 1) {
+      errors.push(`[NGINX:404-page] Expected exactly 1 Content-Security-Policy header (got ${blockCsps.length})`);
+    } else {
+      validateCspPolicy(blockCsps[0][1], 'nginx.conf [404-page]', { allowPlausible: true }, errors);
+    }
+  }
+
+  // 5. Validate legal directory 301 blocks using a strict allowlist:
+  //    only `if (-f $document_root/<file>) { return 301 /<file>; }` followed by exact `return 404;`.
+  for (const [slug, file] of [
+    ['privacy', 'privacy.html'],
+    ['terms', 'terms.html'],
+  ]) {
+    const redirectBlock = locations.find(({ matcher }) =>
+      new RegExp(`^~\\s+\\^\\/${slug}\\/\\?\\$$`).test(matcher),
+    );
+    if (!redirectBlock) {
+      errors.push(`[NGINX:legal-301-${slug}] Missing location block for /${slug}/? redirect`);
+      continue;
+    }
+    const escapedFile = file.replace('.', '\\.');
+    const strictBlockRe = new RegExp(
+      `^\\s*if\\s*\\(\\s*-f\\s+\\$document_root\\/${escapedFile}\\s*\\)\\s*\\{\\s*return\\s+301\\s+\\/${escapedFile};\\s*\\}\\s*return\\s+404;\\s*$`,
+    );
+    if (!strictBlockRe.test(redirectBlock.body)) {
+      errors.push(
+        `[NGINX:legal-301-${slug}] Block body must strictly match "if (-f $document_root/${file}) { return 301 /${file}; } return 404;" with no extra directives`,
+      );
+    }
+  }
+
+  // 6. Validate exact-match /health location (no prefix /health match).
+  if (locations.some(({ matcher }) => matcher === '/health')) {
+    errors.push('[NGINX:health] Prefix location /health is forbidden; use exact location = /health');
+  }
+  const healthBlock = locations.find(({ matcher }) => /^=\s+\/health$/.test(matcher));
+  if (!healthBlock) {
+    errors.push('[NGINX:health] Missing exact location = /health block');
+  }
+
+  // 7. Validate any other CSP headers emitted in remaining location blocks.
   for (const loc of locations) {
-    if (loc === shorthandBlock || loc === actionBlock) continue;
+    if (loc === shorthandBlock || loc === actionBlock || loc === notFoundBlock) continue;
     for (const cspMatch of loc.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"/gi)) {
       validateCspPolicy(cspMatch[1], `nginx.conf [location ${loc.matcher}]`, { allowPlausible: true }, errors);
     }
@@ -627,7 +682,7 @@ if (!existsSync(plausibleInitPath)) {
   }
 }
 
-// 5. Verify canonical tags and Plausible script on static legal pages
+// 5. Verify canonical tags and Plausible script on static legal pages, plus static internal 404.html safety
 for (const [relPath, expectedCanonical] of [
   ['dist/privacy.html', 'https://www.dudustudio.monster/privacy.html'],
   ['dist/terms.html', 'https://www.dudustudio.monster/terms.html'],
@@ -641,10 +696,27 @@ for (const [relPath, expectedCanonical] of [
   }
 }
 
-// 6. Verify all 26 prerendered routes & sitemap entries
+const notFoundPagePath = join(distDir, '404.html');
+if (!existsSync(notFoundPagePath)) {
+  errors.push('[REQUIRED] Missing dist/404.html for Nginx internal error_page 404');
+} else {
+  const notFoundHtml = readFileSync(notFoundPagePath, 'utf8');
+  if (!notFoundHtml.includes('content="noindex, nofollow"')) {
+    errors.push('[SEO] dist/404.html must include meta robots noindex, nofollow');
+  }
+  if (/<script\b/i.test(notFoundHtml) || /\bon[a-z]+\s*=/i.test(notFoundHtml)) {
+    errors.push('[CSP] dist/404.html must not contain scripts or inline event handlers');
+  }
+}
+
+// 6. Verify all 30 prerendered routes & sitemap entries
 const expectedRoutes = [
   '/',
   '/en/',
+  '/research/',
+  '/en/research/',
+  '/enterprise/',
+  '/en/enterprise/',
   ...['', 'features', 'features/ai', 'pricing', 'waitlist', 'release-notes', 'manual', 'privacy', 'terms', 'refund', 'waitlist/confirm', 'waitlist/unsubscribe'].flatMap(
     (p) => [`/gigra${p ? `/${p}` : ''}/`, `/en/gigra${p ? `/${p}` : ''}/`],
   ),
@@ -658,6 +730,8 @@ if (!sitemapXml) {
 
 for (const route of expectedRoutes) {
   const actionPage = /waitlist\/(?:confirm|unsubscribe)\/$/.test(route);
+  const enEnterprisePage = route === '/en/enterprise/';
+  const excludedFromSitemap = actionPage || enEnterprisePage;
   const htmlPath = route === '/' ? join(distDir, 'index.html') : join(distDir, route.slice(1), 'index.html');
   if (!existsSync(htmlPath)) {
     errors.push(`[ROUTE] Missing prerendered page: dist${route}index.html`);
@@ -678,12 +752,15 @@ for (const route of expectedRoutes) {
     ) {
       errors.push(`[ANALYTICS] Missing upgraded Plausible scripts on route: ${route}`);
     }
+    if (enEnterprisePage && !html.includes('content="noindex, follow"')) {
+      errors.push(`[ROUTE] /en/enterprise/ must stay noindex, follow per Plan B`);
+    }
     if (html.includes('<div id="root"></div>')) {
       errors.push(`[SSR] Empty root div in dist${route}index.html`);
     }
   }
   const fullUrl = `https://www.dudustudio.monster${route}`;
-  if (sitemapXml && sitemapXml.includes(`<loc>${fullUrl}</loc>`) === actionPage) {
+  if (sitemapXml && sitemapXml.includes(`<loc>${fullUrl}</loc>`) === excludedFromSitemap) {
     errors.push(`[SITEMAP] Incorrect visibility in dist/sitemap.xml: ${fullUrl}`);
   }
 }
@@ -706,7 +783,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, docs/, root .sh, nginx.conf, README.md; verified 26 prerendered routes, ${pr14Summary}, app-preview.html safety, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and Node/Nginx security headers.`,
+  `Compliance gate PASSED: scanned ${scanTargets.length} files across src/, public/, dist/, docs/, root .sh, nginx.conf, README.md; verified ${expectedRoutes.length} prerendered routes, ${pr14Summary}, app-preview.html safety, 1200x630 OG PNG, self-hosted font, canonical links, sitemap, and Node/Nginx security headers.`,
 );
 }
 

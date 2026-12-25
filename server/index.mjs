@@ -52,6 +52,74 @@ const isShorthandActionPath = (pathname) =>
 const isWaitlistActionPath = (pathname) =>
   /^\/(?:en\/)?gigra\/waitlist\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
 
+const legalDirectoryRedirects = new Map([
+  ['/privacy', '/privacy.html'],
+  ['/privacy/', '/privacy.html'],
+  ['/terms', '/terms.html'],
+  ['/terms/', '/terms.html'],
+  ['/en/privacy', '/en/privacy.html'],
+  ['/en/privacy/', '/en/privacy.html'],
+  ['/en/terms', '/en/terms.html'],
+  ['/en/terms/', '/en/terms.html'],
+]);
+
+// Known SPA routes allowed to fall back to /index.html if not prerendered.
+// Action pages are intentionally excluded so they never fall back to analytics-bearing /index.html.
+export const knownSpaRoutes = new Set([
+  '/',
+  '/en',
+  '/research',
+  '/en/research',
+  '/enterprise',
+  '/en/enterprise',
+  '/gigra',
+  '/gigra/features',
+  '/gigra/features/ai',
+  '/gigra/pricing',
+  '/gigra/waitlist',
+  '/gigra/release-notes',
+  '/gigra/manual',
+  '/gigra/privacy',
+  '/gigra/terms',
+  '/gigra/refund',
+  '/en/gigra',
+  '/en/gigra/features',
+  '/en/gigra/features/ai',
+  '/en/gigra/pricing',
+  '/en/gigra/waitlist',
+  '/en/gigra/release-notes',
+  '/en/gigra/manual',
+  '/en/gigra/privacy',
+  '/en/gigra/terms',
+  '/en/gigra/refund',
+]);
+
+function isKnownSpaRoute(pathname) {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return knownSpaRoutes.has(normalized);
+}
+
+const notFoundHtml = Buffer.from(
+  '<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8" />' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
+  '<meta name="robots" content="noindex, nofollow" />' +
+  '<title>404 Not Found | Dudu Technology Ltd.</title></head>' +
+  '<body><main><h1>404 Not Found</h1>' +
+  '<p>The requested page does not exist. <a href="/">Return to homepage</a>.</p>' +
+  '</main></body></html>',
+  'utf8',
+);
+
+function sendNotFound(request, response) {
+  response.writeHead(404, {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Length': notFoundHtml.length,
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+  });
+  return response.end(request.method === 'HEAD' ? undefined : notFoundHtml);
+}
+
 function applyActionPageHeaders(response) {
   response.setHeader('Referrer-Policy', 'no-referrer');
   response.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -208,11 +276,25 @@ export function createSiteServer({
       }
 
       const root = await realpath(distDir);
+      const internalNotFoundPath = resolve(root, '404.html');
+      const redirectTarget = legalDirectoryRedirects.get(pathname);
+      if (redirectTarget && (await findStaticFile(root, redirectTarget))) {
+        response.writeHead(301, {
+          Location: redirectTarget,
+          'Cache-Control': 'public, max-age=3600',
+        });
+        return response.end();
+      }
+
       let file = await findStaticFile(root, pathname);
-      if (!file && !extname(pathname) && !/^\/(?:fonts|assets)(?:\/|$)/.test(pathname)) file = await findStaticFile(root, '/index.html');
-      if (!file) return sendJson(response, 404, { error: 'not_found' });
+      if (!file && isKnownSpaRoute(pathname)) file = await findStaticFile(root, '/index.html');
+      if (!file) return sendNotFound(request, response);
 
       const resolvedStaticPath = '/' + relative(root, file.physical).replaceAll('\\', '/');
+      // Never serve internal dist/404.html directly (covers /404.html, /404.html/, //404.html, case variants).
+      if (file.physical === internalNotFoundPath || resolvedStaticPath.toLowerCase() === '/404.html') {
+        return sendNotFound(request, response);
+      }
       const actionPage = isWaitlistActionPath(pathname) || isWaitlistActionPath(resolvedStaticPath);
       if (actionPage) applyActionPageHeaders(response);
 

@@ -21,6 +21,14 @@ import {
   waitlistPathWithUtm,
 } from '../../src/gigra/data.js';
 import { scanTextForForbidden, stripNginxComments, validateNginxConfig } from '../../scripts/compliance-gate.mjs';
+import {
+  companyCopy,
+  companyMetadata,
+  companyPages,
+  companyPathFor,
+  matchCompany,
+  resolveLegacyCompanyHash,
+} from '../../src/data/companyContent.js';
 
 const origin = 'https://www.dudustudio.monster';
 const api = '/api/gigra/waitlist';
@@ -47,6 +55,10 @@ before(async () => {
   distDir = await mkdtemp(join(tmpdir(), 'gigra-waitlist-'));
   const paths = [
     'duduclaw/privacy',
+    'research',
+    'en/research',
+    'enterprise',
+    'en/enterprise',
     'gigra/waitlist/confirm',
     'gigra/waitlist/unsubscribe',
     'en/gigra/waitlist/confirm',
@@ -58,6 +70,10 @@ before(async () => {
   await Promise.all(paths.map((path) => mkdir(join(distDir, path), { recursive: true })));
   await Promise.all([
     writeFile(join(distDir, 'index.html'), '<main>Website</main>'.repeat(100)),
+    writeFile(join(distDir, 'research/index.html'), '<main>Research zh-TW</main>'),
+    writeFile(join(distDir, 'en/research/index.html'), '<main>Research en</main>'),
+    writeFile(join(distDir, 'enterprise/index.html'), '<main>Enterprise zh-TW</main>'),
+    writeFile(join(distDir, 'en/enterprise/index.html'), '<main>Enterprise en</main>'),
     writeFile(join(distDir, 'gigra/waitlist/confirm/index.html'), '<h1>確認 Gigra 候補名單登記</h1>'),
     writeFile(join(distDir, 'gigra/waitlist/unsubscribe/index.html'), '<h1>刪除候補名單資料</h1>'),
     writeFile(join(distDir, 'en/gigra/waitlist/confirm/index.html'), '<h1>Confirm your Gigra waitlist signup</h1>'),
@@ -66,6 +82,8 @@ before(async () => {
     writeFile(join(distDir, 'gigra/demos/sample.m4a'), audioFixture),
     writeFile(join(distDir, 'gigra/demos/sample.mp3'), audioFixture),
     cp('public/duduclaw/privacy/index.html', join(distDir, 'duduclaw/privacy/index.html')),
+    cp('public/privacy.html', join(distDir, 'privacy.html')),
+    cp('public/terms.html', join(distDir, 'terms.html')),
     cp('public/fonts/UncutSans-Variable.woff2', join(distDir, 'fonts/UncutSans-Variable.woff2')),
     cp('public/plausible-init.js', join(distDir, 'plausible-init.js')),
   ]);
@@ -136,8 +154,8 @@ async function fixture(t, { mailer, ...rateOptions } = {}) {
   await once(server, 'listening');
   t.after(() => new Promise((done) => server.close(done)));
   const port = server.address().port;
-  const get = (path, headers) => fetch(`http://127.0.0.1:${port}${path}`, { headers });
-  const head = (path, headers) => fetch(`http://127.0.0.1:${port}${path}`, { method: 'HEAD', headers });
+  const get = (path, headers, init = {}) => fetch(`http://127.0.0.1:${port}${path}`, { headers, ...init });
+  const head = (path, headers, init = {}) => fetch(`http://127.0.0.1:${port}${path}`, { method: 'HEAD', headers, ...init });
   const post = (path, data, headers = {}) => fetch(`http://127.0.0.1:${port}${path}`, {
     method: 'POST',
     headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
@@ -280,7 +298,16 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   assert.match(await home.text(), /Website/);
   assert.equal((await f.get('/', { 'Accept-Encoding': 'gzip;q=0' })).headers.get('content-encoding'), null);
   assert.equal((await f.get('/duduclaw/privacy/')).status, 200);
-  assert.match(await (await f.get('/spa/deep-link')).text(), /Website/);
+  // Known SPA routes fall back to /index.html when not individually prerendered.
+  assert.match(await (await f.get('/en/')).text(), /Website/);
+  assert.match(await (await f.get('/gigra/pricing/')).text(), /Website/);
+  assert.match(await (await f.get('/en/gigra/waitlist')).text(), /Website/);
+  // Unknown paths must return real HTTP 404 instead of soft-200 SPA fallback.
+  const unknown = await f.get('/spa/deep-link');
+  assert.equal(unknown.status, 404);
+  assert.equal(unknown.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.equal(unknown.headers.get('cache-control'), 'no-store');
+  assert.doesNotMatch(await unknown.text(), /Website/);
   const font = await f.get('/fonts/UncutSans-Variable.woff2');
   assert.equal(font.status, 200);
   assert.match(font.headers.get('cache-control'), /31536000, immutable/);
@@ -693,4 +720,156 @@ test('waitlist form avoids no-JS 415 POST and states double opt-in guidance accu
   assert.match(formSource, /double opt-in/i);
   assert.match(formSource, /does not automatically add you to the waitlist/i);
   assert.match(formSource, /來信不會自動加入候補名單/);
+});
+
+test('company v3 multi-page routes match, resolve metadata, and keep EN enterprise out of sitemap/nav', async (t) => {
+  const routeCases = [
+    ['/', { lang: 'zh-TW', page: 'home', path: '/' }],
+    ['/en/', { lang: 'en', page: 'home', path: '/en/' }],
+    ['/research', { lang: 'zh-TW', page: 'research', path: '/research/' }],
+    ['/research/', { lang: 'zh-TW', page: 'research', path: '/research/' }],
+    ['/en/research/', { lang: 'en', page: 'research', path: '/en/research/' }],
+    ['/enterprise', { lang: 'zh-TW', page: 'enterprise', path: '/enterprise/' }],
+    ['/enterprise/', { lang: 'zh-TW', page: 'enterprise', path: '/enterprise/' }],
+    ['/en/enterprise/', { lang: 'en', page: 'enterprise', path: '/en/enterprise/' }],
+  ];
+  for (const [pathname, expected] of routeCases) {
+    assert.deepEqual(matchCompany(pathname), expected, `unexpected matchCompany result for ${pathname}`);
+  }
+  assert.equal(matchCompany('/unknown-path/'), null);
+  assert.equal(companyPages.length, 6);
+  assert.equal(companyPathFor('zh-TW', 'research'), '/research/');
+  assert.equal(companyPathFor('en', 'research'), '/en/research/');
+  assert.equal(companyPathFor('zh-TW', 'enterprise'), '/enterprise/');
+
+  const researchMeta = companyMetadata('zh-TW', 'research');
+  assert.equal(researchMeta.url, 'https://www.dudustudio.monster/research/');
+  assert.equal(researchMeta.noindex, false);
+
+  const enEnterpriseMeta = companyMetadata('en', 'enterprise');
+  assert.equal(enEnterpriseMeta.url, 'https://www.dudustudio.monster/en/enterprise/');
+  assert.equal(enEnterpriseMeta.noindex, true);
+
+  // Verify English navigation omits enterprise link while zh-TW includes it.
+  assert.equal('enterprise' in companyCopy['zh-TW'].nav, true);
+  assert.equal('enterprise' in companyCopy.en.nav, false);
+
+  // Verify Research Lab Switcher has all 4 interactive product tracks in both locales.
+  for (const lang of ['zh-TW', 'en']) {
+    const ids = companyCopy[lang].labSwitcher.lines.map((line) => line.id);
+    assert.deepEqual(ids, ['vettalon', 'duduclaw', 'gigra', 'games']);
+  }
+
+  // Verify server returns HTTP 200 for all new multi-page routes (including /en/enterprise/ with zero 500).
+  const f = await fixture(t);
+  for (const [routePath, expectedText] of [
+    ['/research/', 'Research zh-TW'],
+    ['/en/research/', 'Research en'],
+    ['/enterprise/', 'Enterprise zh-TW'],
+    ['/en/enterprise/', 'Enterprise en'],
+  ]) {
+    const res = await f.get(routePath);
+    assert.equal(res.status, 200, `expected HTTP 200 for ${routePath}`);
+    assert.match(await res.text(), new RegExp(expectedText));
+  }
+});
+
+test('legacy homepage hash anchors map cleanly to v3 multi-page targets in both locales', () => {
+  const cases = [
+    ['/', '#divisions', '/#lab-switcher'],
+    ['/en/', '#divisions', '/en/#lab-switcher'],
+    ['/', '#track-devsec', '/research/?node=vettalon#architecture-map'],
+    ['/en/', '#track-devsec', '/en/research/?node=vettalon#architecture-map'],
+    ['/', '#track-creative', '/research/?node=gigra#architecture-map'],
+    ['/en/', '#track-creative', '/en/research/?node=gigra#architecture-map'],
+    ['/', '#track-enterprise', '/enterprise/#enterprise-scope'],
+    ['/en/', '#track-enterprise', '/en/enterprise/#enterprise-scope'],
+    ['/', '#about', '/research/#principles'],
+    ['/en/', '#about', '/en/research/#principles'],
+    ['/', '#contact', '/enterprise/#enterprise-contact'],
+    ['/en/', '#contact', '/en/#quick-contact'],
+  ];
+  for (const [pathname, hash, expected] of cases) {
+    assert.equal(resolveLegacyCompanyHash(pathname, hash), expected, `unexpected legacy mapping for ${pathname}${hash}`);
+  }
+  assert.equal(resolveLegacyCompanyHash('/', '#unknown'), null);
+  assert.equal(resolveLegacyCompanyHash('/research/', '#about'), null);
+});
+
+test('R2 regression guards: verified versions, ARIA/focus continuity, simulation disclaimer, Gigra aria-current, and canvas motion listener', async () => {
+  // Verified public versions & real Vettalon rule code across both locales.
+  for (const lang of ['zh-TW', 'en']) {
+    const versions = Object.fromEntries(companyCopy[lang].hero.versions.map((v) => [v.name, v.version]));
+    assert.deepEqual(versions, { Vettalon: 'v0.16.0', DuDuClaw: 'v1.89.0', Gigra: '0.4.0' });
+    const vettalonRules = companyCopy[lang].labSwitcher.lines[0].preview.findings.map((f) => f.rule);
+    assert.deepEqual(vettalonRules, ['ST001', 'MC001', 'DC001']);
+  }
+
+  const [contentSrc, archSrc, switcherSrc, canvasSrc, gigraSrc] = await Promise.all([
+    readFile('src/data/companyContent.js', 'utf8'),
+    readFile('src/components/PlanBArchitectureSvg.jsx', 'utf8'),
+    readFile('src/components/ResearchLabSwitcher.jsx', 'utf8'),
+    readFile('src/components/SignalTopologyCanvas.jsx', 'utf8'),
+    readFile('src/gigra/Gigra.jsx', 'utf8'),
+  ]);
+
+  // Zero unverified 0.4.3, internal Plan B codenames, local paths, or fourth-wall copy.
+  for (const [label, src] of [
+    ['companyContent.js', contentSrc],
+    ['PlanBArchitectureSvg.jsx', archSrc],
+    ['ResearchLabSwitcher.jsx', switcherSrc],
+  ]) {
+    assert.doesNotMatch(src, /0\.4\.3/, `unverified 0.4.3 in ${label}`);
+    assert.doesNotMatch(src, /~\/\.duduclaw/, `local path claim in ${label}`);
+    assert.doesNotMatch(src, /不再閱讀長篇|規格牆/, `fourth-wall copy in ${label}`);
+    assert.doesNotMatch(src, /方案\s*B|\bPlan\s+B\b/, `internal codename in ${label}`);
+  }
+
+  // M3: all 4 tabpanels rendered with hidden toggle + focus recovery refs.
+  assert.match(switcherSrc, /hidden=\{!isActive\}/);
+  assert.match(switcherSrc, /resetBtnRef\.current\?\.focus\(\)/);
+  assert.match(switcherSrc, /approveBtnRef\.current\?\.focus\(\)/);
+
+  // L2: Gigra brand & waitlist nav links expose aria-current="page".
+  assert.match(gigraSrc, /className="gx-brand"[\s\S]*?aria-current=\{page === '' \? 'page' : undefined\}/);
+  assert.match(gigraSrc, /className="gx-button gx-nav-cta"[\s\S]*?aria-current=\{page === 'waitlist' \? 'page' : undefined\}/);
+
+  // L3: SignalTopologyCanvas subscribes to dynamic prefers-reduced-motion changes and cleans up.
+  assert.match(canvasSrc, /motionMedia\.addEventListener\('change',\s*syncMotionPreference\)/);
+  assert.match(canvasSrc, /motionMedia\.removeEventListener\('change',\s*syncMotionPreference\)/);
+});
+
+test('legal directory redirects and unknown paths enforce 301/404 hygiene without soft-200', async (t) => {
+  const f = await fixture(t);
+  for (const [source, expectedTarget] of [
+    ['/privacy', '/privacy.html'],
+    ['/privacy/', '/privacy.html'],
+    ['/terms', '/terms.html'],
+    ['/terms/', '/terms.html'],
+  ]) {
+    const getRes = await f.get(source, undefined, { redirect: 'manual' });
+    assert.equal(getRes.status, 301, `expected 301 for GET ${source}`);
+    assert.equal(getRes.headers.get('location'), expectedTarget);
+    assert.equal(getRes.headers.get('strict-transport-security'), 'max-age=31536000');
+
+    const headRes = await f.head(source, undefined, { redirect: 'manual' });
+    assert.equal(headRes.status, 301, `expected 301 for HEAD ${source}`);
+    assert.equal(headRes.headers.get('location'), expectedTarget);
+  }
+
+  for (const missingPath of ['/en/privacy', '/en/privacy/', '/en/terms', '/en/terms/', '/nonexistent-path-check/', '/foo/bar']) {
+    const res = await f.get(missingPath, undefined, { redirect: 'manual' });
+    assert.equal(res.status, 404, `expected 404 for GET ${missingPath}`);
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    assert.match(res.headers.get('content-security-policy'), /script-src 'self' https:\/\/plausible\.io;/);
+    const body = await res.text();
+    assert.match(body, /<meta name="robots" content="noindex, nofollow" \/>/);
+    assert.doesNotMatch(body, /Website/);
+
+    const headRes = await f.head(missingPath, undefined, { redirect: 'manual' });
+    assert.equal(headRes.status, 404, `expected 404 for HEAD ${missingPath}`);
+    assert.equal(headRes.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.equal(await headRes.text(), '');
+  }
 });

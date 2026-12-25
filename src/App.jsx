@@ -1,14 +1,15 @@
 import Nav from './components/Nav';
 import Hero from './components/Hero';
-import Divisions from './components/Divisions';
-import About from './components/About';
-import Contact from './components/Contact';
+import ResearchLabSwitcher from './components/ResearchLabSwitcher';
+import HomeRoutes from './components/HomeRoutes';
+import ResearchPage from './components/ResearchPage';
+import EnterprisePage from './components/EnterprisePage';
 import SiteFooter from './components/SiteFooter';
 import { companyCopy } from './data/companyContent';
 import { useReveal } from './useReveal';
 
-function App({ lang = 'zh-TW' }) {
-  useReveal();
+function App({ lang = 'zh-TW', page = 'home' }) {
+  useReveal(`${lang}:${page}`);
   const copy = companyCopy[lang];
 
   return (
@@ -16,12 +17,19 @@ function App({ lang = 'zh-TW' }) {
       <a href="#main-content" className="sr-only">
         {copy.skip}
       </a>
-      <Nav lang={lang} />
+      <Nav lang={lang} page={page} />
       <main id="main-content" tabIndex="-1">
-        <Hero lang={lang} />
-        <Divisions lang={lang} />
-        <About lang={lang} />
-        <Contact lang={lang} />
+        {page === 'research' ? (
+          <ResearchPage lang={lang} />
+        ) : page === 'enterprise' ? (
+          <EnterprisePage lang={lang} />
+        ) : (
+          <>
+            <Hero lang={lang} />
+            <ResearchLabSwitcher lang={lang} />
+            <HomeRoutes lang={lang} />
+          </>
+        )}
       </main>
       <SiteFooter lang={lang} />
     </div>

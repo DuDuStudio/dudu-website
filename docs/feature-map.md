@@ -1,12 +1,16 @@
-# `dudu-website` Feature Map & Verification Standard (v2)
+# `dudu-website` Feature Map & Verification Standard (v3 Hybrid Kinetic Lab)
 
-## 1. 公開路由清冊（26 頁預渲染＋3 頁靜態法務＋API）
+## 1. 公開路由清冊（30 頁預渲染＋3 頁靜態法務＋API）
 
-### 母站（Dudu Technology Ltd.）
+### 母站（Dudu Technology Ltd. — Design System v3 Multi-Page IA）
 | 路由 | 語系 | 性質 | 備註 |
 |---|---|---|---|
-| `/` | zh-TW | 預渲染 | 公司母站首頁（C1 視差首屏＋三大事業線） |
-| `/en/` | en | 預渲染 | 公司母站英文首頁 |
+| `/` | zh-TW | 預渲染 | 公司母站首頁（冷曜黑 `.hero-stage` 視差＋訊號拓撲 Canvas＋研究線活體實驗台＋分頁導流） |
+| `/en/` | en | 預渲染 | 公司母站英文首頁（聚焦研究線與 Gigra，不掛企業外包入口） |
+| `/research/` | zh-TW | 預渲染 | 研究領域與技術圖譜（`.subpage-stage`＋可點擊方案 B 互動架構 SVG） |
+| `/en/research/` | en | 預渲染 | 英文研究領域與技術圖譜互動頁 |
+| `/enterprise/` | zh-TW | 預渲染 | 企業 AI 系統研發合作頁（原廠直洽 `0971-753-062`＋Future Corp 總經銷分流） |
+| `/en/enterprise/` | en | 預渲染 | 英文直接造訪對應頁（`noindex, follow`，不掛於英文主導覽，回傳 HTTP 200） |
 | `/privacy.html` | zh-TW | 靜態 HTML | 母站隱私權政策（無 Cookie Plausible＋個資法 §8） |
 | `/terms.html` | zh-TW | 靜態 HTML | 母站服務條款（高雄地院管轄） |
 | `/duduclaw/privacy/` | zh-TW | 靜態 HTML | **PR #14 保護區**（Google OAuth 隱私頁，嚴禁異動 `<body>`） |
@@ -17,11 +21,13 @@
 | `/gigra/`（zh-TW）與 `/en/gigra/`（en） | `/`、`features/`、`features/ai/`、`pricing/`、`waitlist/`、`release-notes/`、`manual/`、`privacy/`、`terms/`、`refund/` |
 | 動作頁（`noindex, nofollow`、零 Plausible） | `waitlist/confirm/`、`waitlist/unsubscribe/`（`Referrer-Policy: no-referrer`、`Cache-Control: no-store`） |
 
-### 伺服器端點（`server/index.mjs`）
-- `GET /health`：Cloud Run 健康檢查（`200 ok`，`Cache-Control: no-store`）。
+### 伺服器端點（`server/index.mjs` 與 `nginx.conf` 對齊契約）
+- `GET /health`：Cloud Run 健康檢查精確匹配（`200 ok`，`Cache-Control: no-store`；Nginx 對應 `location = /health`，`/health-check` 等前綴路徑嚴格回傳 `404`）。
 - `POST /api/gigra/waitlist`：同源 JSON 候補登記（Firestore 交易＋Resend Double Opt-in）。
 - `POST /api/gigra/waitlist/confirm`、`POST /api/gigra/waitlist/unsubscribe`：驗證與永久刪除（URL fragment `#token=...` 傳遞）。
-- `GET|HEAD /(en/)?gigra/(confirm|unsubscribe)/?`：嚴格回傳 `404`，不 fallback 至 SPA。
+- `GET|HEAD /privacy`、`/privacy/` → `301 /privacy.html`；`GET|HEAD /terms`、`/terms/` → `301 /terms.html`（Node 與 Nginx 均於目標靜態檔存在時才重導，缺檔落回 `404` 且維持 `absolute_redirect off;` 防 Host header 注入；未存在之 `/en/privacy/`、`/en/terms/` 維持 `404`）。
+- `GET|HEAD /(en/)?gigra/(confirm|unsubscribe)/?`：嚴格回傳 `404` JSON（`no-store`、`no-referrer`、`noindex, nofollow`、零分析 CSP），不 fallback 至 SPA。
+- 未定義未知路徑（如 `/nonexistent-path-check/`、`/foo/bar`、`/health-check`、直接存取 `/404.html`）：嚴格回傳真實 `404` 固定 HTML（`public/404.html` → `dist/404.html`；`X-Robots-Tag: noindex, nofollow`、`Cache-Control: no-store`、全套 `always` 安全標頭與嚴格 CSP、零 inline script、零反射路徑與查詢字串），不再 Soft-200 回傳首頁；僅已知合法非動作頁 SPA 路由於未預渲染時允許 fallback 至 `/index.html`。
 
 ---
 
@@ -31,7 +37,7 @@
 # 1. 安裝依賴
 npm_config_maxsockets=2 UV_THREADPOOL_SIZE=2 GOMAXPROCS=2 npm ci --maxsockets=2
 
-# 2. 全量品質與合規閘門（ESLint + Vite build + 26 頁預渲染 + compliance-gate.mjs）
+# 2. 全量品質與合規閘門（ESLint + Vite build + 30 頁預渲染 + compliance-gate.mjs）
 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 npm run check
 
 # 3. 伺服器、安全標頭、合規防漏、TRUSTED_PROXY_HOPS 與 UTM 透傳單元測試
@@ -69,7 +75,7 @@ fi
 
 GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node "$QA_RUNNER" \
   --url "http://127.0.0.1:${PORT}" \
-  --routes /,/en/,/gigra/,/en/gigra/,/gigra/waitlist/,/en/gigra/waitlist/ \
+  --routes /,/en/,/research/,/enterprise/,/gigra/,/gigra/waitlist/ \
   --out-dir "$QA_OUT_DIR" \
   --cover-allow-busy-bg
 ```
