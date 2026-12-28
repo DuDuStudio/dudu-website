@@ -23,6 +23,7 @@
 
 ### 伺服器端點（`server/index.mjs` 與 `nginx.conf` 對齊契約）
 - `GET /health`：Cloud Run 健康檢查精確匹配（`200 ok`，`Cache-Control: no-store`；Nginx 對應 `location = /health`，`/health-check` 等前綴路徑嚴格回傳 `404`）。
+- `GET|HEAD /.well-known/security.txt`：RFC 9116 資安通報檔精準白名單（`public/.well-known/security.txt` → `dist/.well-known/security.txt`，回傳 `200`、`Content-Type: text/plain; charset=utf-8`、`X-Content-Type-Options: nosniff`、`Cache-Control: public, max-age=3600` 與全套安全標頭；所有其他點開頭路徑、編碼變體如 `/%2ewell-known/security.txt`、尾斜線變體與目錄遍歷皆嚴格拒絕回傳 `400`／`404`）。
 - `POST /api/gigra/waitlist`：同源 JSON 候補登記（Firestore 交易＋Resend Double Opt-in）。
 - `POST /api/gigra/waitlist/confirm`、`POST /api/gigra/waitlist/unsubscribe`：驗證與永久刪除（URL fragment `#token=...` 傳遞）。
 - `GET|HEAD /privacy`、`/privacy/` → `301 /privacy.html`；`GET|HEAD /terms`、`/terms/` → `301 /terms.html`（Node 與 Nginx 均於目標靜態檔存在時才重導，缺檔落回 `404` 且維持 `absolute_redirect off;` 防 Host header 注入；未存在之 `/en/privacy/`、`/en/terms/` 維持 `404`）。

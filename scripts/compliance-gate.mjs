@@ -361,9 +361,32 @@ export function validateNginxConfig(rawNginxConfig) {
     errors.push('[NGINX:health] Missing exact location = /health block');
   }
 
+  // 6b. Validate exact-match RFC 9116 /.well-known/security.txt block and dotfile deny-all guard.
+  const securityTxtBlock = locations.find(({ matcher }) => /^=\s+\/\.well-known\/security\.txt$/.test(matcher));
+  if (!securityTxtBlock) {
+    errors.push('[NGINX:security-txt] Missing exact location = /.well-known/security.txt block');
+  } else {
+    requireHeadersInBlock(securityTxtBlock.body, 'security-txt', [
+      ...commonSecurityHeaders,
+      ['Referrer-Policy "strict-origin-when-cross-origin" always', /add_header\s+Referrer-Policy\s+"strict-origin-when-cross-origin"\s+always;/i],
+      ['Cache-Control "public, max-age=3600" always', /add_header\s+Cache-Control\s+"public,\s*max-age=3600"\s+always;/i],
+      ['try_files $uri =404', /try_files\s+\$uri\s+=404;/],
+    ]);
+    const blockCsps = [...securityTxtBlock.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"\s+always;/gi)];
+    if (blockCsps.length !== 1) {
+      errors.push(`[NGINX:security-txt] Expected exactly 1 Content-Security-Policy header (got ${blockCsps.length})`);
+    } else {
+      validateCspPolicy(blockCsps[0][1], 'nginx.conf [security-txt]', { allowPlausible: true }, errors);
+    }
+  }
+  const dotfilesBlock = locations.find(({ matcher }) => /^~\s+\/\\\.$/.test(matcher));
+  if (!dotfilesBlock || !/\bdeny\s+all;/.test(dotfilesBlock.body)) {
+    errors.push('[NGINX:dotfiles] Missing location ~ /\\. { deny all; } guard');
+  }
+
   // 7. Validate any other CSP headers emitted in remaining location blocks.
   for (const loc of locations) {
-    if (loc === shorthandBlock || loc === actionBlock || loc === notFoundBlock) continue;
+    if (loc === shorthandBlock || loc === actionBlock || loc === notFoundBlock || loc === securityTxtBlock) continue;
     for (const cspMatch of loc.body.matchAll(/add_header\s+Content-Security-Policy\s+"([^"]+)"/gi)) {
       validateCspPolicy(cspMatch[1], `nginx.conf [location ${loc.matcher}]`, { allowPlausible: true }, errors);
     }
@@ -706,6 +729,39 @@ if (!existsSync(notFoundPagePath)) {
   }
   if (/<script\b/i.test(notFoundHtml) || /\bon[a-z]+\s*=/i.test(notFoundHtml)) {
     errors.push('[CSP] dist/404.html must not contain scripts or inline event handlers');
+  }
+}
+
+// 5b. Verify RFC 9116 /.well-known/security.txt in both public/ and dist/
+const publicSecurityTxtPath = resolve('public/.well-known/security.txt');
+const distSecurityTxtPath = join(distDir, '.well-known/security.txt');
+if (!existsSync(publicSecurityTxtPath) || !existsSync(distSecurityTxtPath)) {
+  errors.push('[REQUIRED] Missing public/.well-known/security.txt or dist/.well-known/security.txt');
+} else {
+  const pubBuf = readFileSync(publicSecurityTxtPath);
+  const distBuf = readFileSync(distSecurityTxtPath);
+  if (!pubBuf.equals(distBuf)) {
+    errors.push('[SECURITY-TXT] public/.well-known/security.txt and dist/.well-known/security.txt diverged');
+  }
+  const secTxt = distBuf.toString('utf8');
+  for (const [field, expectedLine] of [
+    ['Contact', /^Contact:\s*mailto:info@dudustudio\.monster$/m],
+    ['Canonical', /^Canonical:\s*https:\/\/www\.dudustudio\.monster\/\.well-known\/security\.txt$/m],
+    ['Preferred-Languages', /^Preferred-Languages:\s*zh-Hant,\s*en$/m],
+    ['Policy', /^Policy:\s*https:\/\/www\.dudustudio\.monster\/privacy\.html$/m],
+  ]) {
+    if (!expectedLine.test(secTxt)) {
+      errors.push(`[SECURITY-TXT] Missing or invalid RFC 9116 ${field} field in dist/.well-known/security.txt`);
+    }
+  }
+  const expiresMatch = secTxt.match(/^Expires:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))$/m);
+  if (!expiresMatch) {
+    errors.push('[SECURITY-TXT] Missing or non-RFC-3339 Expires field in dist/.well-known/security.txt');
+  } else {
+    const expiresMs = Date.parse(expiresMatch[1]);
+    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
+      errors.push(`[SECURITY-TXT] Expires timestamp is invalid or already expired: ${expiresMatch[1]}`);
+    }
   }
 }
 

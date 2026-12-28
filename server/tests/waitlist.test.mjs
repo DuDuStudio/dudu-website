@@ -54,6 +54,8 @@ let distDir;
 before(async () => {
   distDir = await mkdtemp(join(tmpdir(), 'gigra-waitlist-'));
   const paths = [
+    '.well-known',
+    '.git',
     'duduclaw/privacy',
     'research',
     'en/research',
@@ -81,6 +83,12 @@ before(async () => {
     writeFile(join(distDir, 'assets/index-Ab123_-9.js'), 'export {};'),
     writeFile(join(distDir, 'gigra/demos/sample.m4a'), audioFixture),
     writeFile(join(distDir, 'gigra/demos/sample.mp3'), audioFixture),
+    writeFile(join(distDir, '.env'), 'SECRET=do_not_expose\n'),
+    writeFile(join(distDir, '.git/HEAD'), 'ref: refs/heads/main\n'),
+    writeFile(join(distDir, '.git/config'), '[core]\n'),
+    writeFile(join(distDir, '.well-known/unknown'), 'not-allowed\n'),
+    writeFile(join(distDir, '.well-known/other'), 'not-allowed\n'),
+    cp('public/.well-known/security.txt', join(distDir, '.well-known/security.txt')),
     cp('public/duduclaw/privacy/index.html', join(distDir, 'duduclaw/privacy/index.html')),
     cp('public/privacy.html', join(distDir, 'privacy.html')),
     cp('public/terms.html', join(distDir, 'terms.html')),
@@ -710,6 +718,23 @@ test('validateNginxConfig enforces headers, CSP and 404 rules per location block
     commentedCacheErrors.some((e) => e.includes('[NGINX:waitlist-action]') && e.includes('Cache-Control')),
     `expected commented Cache-Control in waitlist-action to fail, got: ${JSON.stringify(commentedCacheErrors)}`,
   );
+
+  const missingSecurityTxt = realNginx.replace(
+    /location\s*=\s*\/\.well-known\/security\.txt\s*\{[\s\S]*?\}/,
+    '',
+  );
+  const securityTxtErrors = validateNginxConfig(missingSecurityTxt);
+  assert.ok(
+    securityTxtErrors.some((e) => e.includes('[NGINX:security-txt]')),
+    `expected missing security.txt location error, got: ${JSON.stringify(securityTxtErrors)}`,
+  );
+
+  const brokenDotfiles = realNginx.replace(/location\s*~\s*\/\\\.\s*\{[\s\S]*?\}/, '');
+  const dotfilesErrors = validateNginxConfig(brokenDotfiles);
+  assert.ok(
+    dotfilesErrors.some((e) => e.includes('[NGINX:dotfiles]')),
+    `expected missing dotfiles deny-all error, got: ${JSON.stringify(dotfilesErrors)}`,
+  );
 });
 
 test('waitlist form avoids no-JS 415 POST and states double opt-in guidance accurately', async () => {
@@ -871,5 +896,68 @@ test('legal directory redirects and unknown paths enforce 301/404 hygiene withou
     assert.equal(headRes.status, 404, `expected 404 for HEAD ${missingPath}`);
     assert.equal(headRes.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.equal(await headRes.text(), '');
+  }
+});
+
+test('precision allowlist serves RFC 9116 /.well-known/security.txt and strictly rejects all other dotfile and traversal vectors', async (t) => {
+  const f = await fixture(t);
+
+  const getRes = await f.get('/.well-known/security.txt');
+  assert.equal(getRes.status, 200);
+  assert.equal(getRes.headers.get('content-type'), 'text/plain; charset=utf-8');
+  assert.equal(getRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(getRes.headers.get('cache-control'), 'public, max-age=3600');
+  for (const header of [
+    'x-frame-options',
+    'referrer-policy',
+    'permissions-policy',
+    'strict-transport-security',
+    'content-security-policy',
+  ]) {
+    assert.ok(getRes.headers.get(header), `missing security header ${header}`);
+  }
+  assert.equal(getRes.headers.get('x-xss-protection'), null);
+
+  const body = await getRes.text();
+  assert.match(body, /^Contact:\s*mailto:info@dudustudio\.monster$/m);
+  assert.match(body, /^Canonical:\s*https:\/\/www\.dudustudio\.monster\/\.well-known\/security\.txt$/m);
+  assert.match(body, /^Preferred-Languages:\s*zh-Hant,\s*en$/m);
+  assert.match(body, /^Policy:\s*https:\/\/www\.dudustudio\.monster\/privacy\.html$/m);
+  const expiresMatch = body.match(/^Expires:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))$/m);
+  assert.ok(expiresMatch, 'expected valid RFC 3339 Expires line');
+  assert.ok(Date.parse(expiresMatch[1]) > Date.now(), 'expected Expires timestamp in the future');
+
+  const headRes = await f.head('/.well-known/security.txt');
+  assert.equal(headRes.status, 200);
+  assert.equal(headRes.headers.get('content-type'), 'text/plain; charset=utf-8');
+  assert.equal(headRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(headRes.headers.get('cache-control'), 'public, max-age=3600');
+  assert.equal(await headRes.text(), '');
+
+  const postRes = await f.post('/.well-known/security.txt', {});
+  assert.equal(postRes.status, 405);
+  assert.equal(postRes.headers.get('allow'), 'GET, HEAD');
+
+  // Negative attack vectors must never return 200 even when corresponding dotfiles exist in distDir.
+  const attackVectors = [
+    '/.env',
+    '/.git/config',
+    '/.git/HEAD',
+    '/.well-known/other',
+    '/.well-known/unknown',
+    '/.well-known/../.env',
+    '/.well-known/../server/index.mjs',
+    '/%2ewell-known/security.txt',
+    '/.well-known/security.txt/',
+    '/.well-known/security.txt/extra',
+    '/%2e%2e/.well-known/security.txt',
+    '//.well-known/security.txt',
+    '/.well-known/%73ecurity.txt',
+    '/.WELL-KNOWN/security.txt',
+  ];
+  for (const vector of attackVectors) {
+    const status = await f.raw(vector);
+    assert.ok(status === 400 || status === 404, `expected 400/404 for ${vector}, got ${status}`);
+    assert.equal(status, 400, `expected strict 400 invalid_path for ${vector}, got ${status}`);
   }
 });

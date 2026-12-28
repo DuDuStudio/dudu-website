@@ -32,6 +32,7 @@ const mimeTypes = {
 };
 
 function cachePolicy(pathname, extension) {
+  if (pathname === '/.well-known/security.txt') return 'public, max-age=3600';
   if (extension === '.html') return 'no-cache';
   if (pathname.startsWith('/fonts/') || /^\/assets\/.+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/i.test(pathname)) {
     return 'public, max-age=31536000, immutable';
@@ -197,9 +198,13 @@ async function findStaticFile(root, pathname) {
   }
 }
 
+const allowedDotPaths = new Set(['/.well-known/security.txt']);
+
 function readPath(url = '') {
   try {
-    const path = decodeURIComponent(url.split('?')[0]);
+    const rawPath = url.split('?')[0];
+    if (allowedDotPaths.has(rawPath)) return rawPath;
+    const path = decodeURIComponent(rawPath);
     if (!path.startsWith('/') || /[\\\p{Cc}]/u.test(path) ||
         path.split('/').some((part) => part.startsWith('.'))) return null;
     return path;

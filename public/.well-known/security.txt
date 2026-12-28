@@ -1,0 +1,7 @@
+# Security Vulnerability Disclosure Policy for Dudu Technology Ltd.
+# https://www.dudustudio.monster/
+Contact: mailto:info@dudustudio.monster
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: zh-Hant, en
+Canonical: https://www.dudustudio.monster/.well-known/security.txt
+Policy: https://www.dudustudio.monster/privacy.html
