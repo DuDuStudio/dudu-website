@@ -1,179 +1,112 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import BrandMark from './BrandMark';
 import { companyCopy, companyPathFor } from '../data/companyContent';
 
-const Nav = ({ lang = 'zh-TW', page = 'home' }) => {
-  const [overHero, setOverHero] = useState(true);
+const menuLabel = 'MENU [04]';
+const closeLabel = 'CLOSE [×]';
+
+export default function Nav({ lang = 'zh-TW', page = 'home' }) {
+  const drawer = useRef(null);
+  const trigger = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-  const menuBtnRef = useRef(null);
+  const [drawerReady, setDrawerReady] = useState(false);
   const en = lang === 'en';
   const copy = companyCopy[lang].nav;
-
-  const homeHref = companyPathFor(lang, 'home');
-  const researchHref = companyPathFor(lang, 'research');
-  const enterpriseHref = '/enterprise/';
-  const gigraHref = en ? '/en/gigra/' : '/gigra/';
-
-  // Map language switcher to equivalent page (EN minimizes enterprise link -> falls back to /en/).
-  const switchHref =
-    page === 'research'
-      ? companyPathFor(en ? 'zh-TW' : 'en', 'research')
-      : page === 'enterprise'
-        ? en
-          ? '/enterprise/'
-          : '/en/'
-        : companyPathFor(en ? 'zh-TW' : 'en', 'home');
+  const homeHref = companyPathFor(lang);
+  const otherLang = en ? 'zh-TW' : 'en';
+  const routes = [
+    { page: 'home', label: copy.home, href: homeHref },
+    { page: 'research', label: copy.research, href: companyPathFor(lang, 'research') },
+    { page: 'enterprise', label: copy.enterprise, href: companyPathFor(lang, 'enterprise') },
+    { page: 'gigra', label: copy.gigra, href: en ? '/en/gigra/' : '/gigra/' },
+  ];
 
   useEffect(() => {
-    const stage = document.querySelector('.hero-stage, .subpage-stage');
-    if (!stage) {
-      setOverHero(false);
-      return undefined;
-    }
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        ([entry]) => {
-          setOverHero(entry.isIntersecting && entry.boundingClientRect.bottom > 68);
-        },
-        { threshold: [0, 0.05, 0.25], rootMargin: '-64px 0px 0px 0px' },
-      );
-      io.observe(stage);
-
-      const onScroll = () => {
-        const rect = stage.getBoundingClientRect();
-        setOverHero(rect.bottom > 68);
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-      return () => {
-        io.disconnect();
-        window.removeEventListener('scroll', onScroll);
-      };
-    }
-
-    const onScroll = () => setOverHero(window.scrollY < 160);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [page, lang]);
-
-  useEffect(() => {
-    const current = document.documentElement.getAttribute('data-theme');
-    setDarkMode(current === 'dark');
+    setDrawerReady(typeof drawer.current?.showModal === 'function');
   }, []);
 
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-        menuBtnRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
-
-  const toggleTheme = () => {
-    setDarkMode((prev) => {
-      const next = !prev;
-      if (next) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      } else {
-        document.documentElement.removeAttribute('data-theme');
-      }
-      return next;
-    });
+  const close = () => {
+    drawer.current.close();
+    setMenuOpen(false);
+    trigger.current.focus();
   };
 
-  const closeMenu = () => setMenuOpen(false);
-
   return (
-    <header className={`v3-nav nav${overHero ? ' is-over-hero' : ''}`}>
-      <div className="nav__in">
-        <a
-          className="nav__brand"
-          href={homeHref}
-          aria-label="Dudu Technology Ltd. 嘟嘟數位科技有限公司"
-          onClick={closeMenu}
-        >
-          <BrandMark name="company" size={32} loading="eager" />
-          <span className="nav__word">
-            <span className="nav__word-en">Dudu Technology Ltd.</span>
-            <span className="nav__word-zh">嘟嘟數位科技有限公司</span>
-          </span>
-        </a>
-
-        <nav
-          id="site-navigation"
-          className={`nav__links${menuOpen ? ' is-open' : ''}`}
-          aria-label={copy.ariaLabel}
-        >
-          <a
-            href={homeHref}
-            aria-current={page === 'home' ? 'page' : undefined}
-            onClick={closeMenu}
-          >
-            {copy.home}
-          </a>
-          <a
-            href={researchHref}
-            aria-current={page === 'research' ? 'page' : undefined}
-            onClick={closeMenu}
-          >
-            {copy.research}
-          </a>
-          {!en && (
-            <a
-              href={enterpriseHref}
-              aria-current={page === 'enterprise' ? 'page' : undefined}
-              onClick={closeMenu}
-            >
-              {copy.enterprise}
-            </a>
-          )}
-          <a href={gigraHref} onClick={closeMenu}>
-            {copy.gigra}
-          </a>
-          <div className="nav__utils">
-            <a
-              className="nav__lang"
-              href={switchHref}
-              lang={copy.switchLang}
-              hrefLang={copy.switchLang}
-              onClick={closeMenu}
-            >
-              {copy.switchLabel}
-            </a>
-            <button
-              type="button"
-              className="nav__theme-btn"
-              aria-label={darkMode ? copy.themeToLight : copy.themeToDark}
-              aria-pressed={darkMode}
-              onClick={toggleTheme}
-            >
-              {darkMode ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-            </button>
-          </div>
-        </nav>
-
+    <header className="hud">
+      <a className="hud__brand" href={homeHref} aria-label={en ? 'Dudu Technology Ltd. home' : '嘟嘟數位科技首頁'}>
+        <BrandMark name="company" size={24} loading="eager" />
+        <span className="mono">94139082</span>
+      </a>
+      <div className="hud__controls">
         <button
-          ref={menuBtnRef}
+          ref={trigger}
           type="button"
-          className="nav__menu-btn"
-          aria-label={menuOpen ? copy.menuClose : copy.menuOpen}
+          className="hud__menu"
+          hidden={!drawerReady}
+          aria-label={`${menuLabel} — ${copy.menuOpen}`}
+          aria-haspopup="dialog"
           aria-expanded={menuOpen}
           aria-controls="site-navigation"
-          onClick={() => setMenuOpen((prev) => !prev)}
+          onClick={() => {
+            drawer.current.showModal();
+            setMenuOpen(true);
+          }}
         >
-          {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+          {menuLabel}
         </button>
+        <a
+          className="hud__language"
+          href={companyPathFor(otherLang, page)}
+          lang={otherLang}
+          hrefLang={otherLang}
+          aria-label={en ? '切換為繁體中文' : 'Switch to English'}
+        >
+          {en ? '繁' : 'EN'}
+        </a>
       </div>
+      <nav className="hud__fallback" hidden={drawerReady} aria-label={copy.ariaLabel}>
+        {routes.map((route) => (
+          <a key={route.page} href={route.href} aria-current={page === route.page ? 'page' : undefined}>
+            {route.label}
+          </a>
+        ))}
+      </nav>
+      <dialog
+        ref={drawer}
+        className="hud-drawer"
+        id="site-navigation"
+        aria-label={copy.ariaLabel}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+      >
+        <div className="hud-drawer__bar">
+          <span className="mono">94139082</span>
+          <button
+            type="button"
+            className="hud__menu"
+            onClick={close}
+            aria-label={`${closeLabel} — ${copy.menuClose}`}
+          >
+            {closeLabel}
+          </button>
+        </div>
+        <nav aria-label={copy.ariaLabel}>
+          <ol className="hud-drawer__grid">
+            {routes.map((route, index) => (
+              <li key={route.page}>
+                <a href={route.href} onClick={close} aria-current={page === route.page ? 'page' : undefined}>
+                  <span className="mono">0{index + 1}</span>
+                  <span>{route.label}</span>
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </dialog>
     </header>
   );
-};
-
-export default Nav;
+}

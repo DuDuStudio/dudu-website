@@ -17,6 +17,7 @@ import content from './content.json';
 import { gigraLegal } from './legalContent';
 import ecosystem from '../data/ecosystem.json';
 import preview from './app-preview.html?raw';
+import './app-preview.css';
 import {
   extractUtmSearch,
   faqFor,
@@ -53,47 +54,30 @@ function HeroShot({ lang }) {
 }
 
 function Shot({ crop = 'full', lang }) {
-  const ref = useRef(null);
-  const [width, setWidth] = useState(0);
   const crops = {
-    full: [0, 0, 1440, 900],
-    timeline: [220, 70, 910, 700],
-    ai: [410, 395, 400, 240],
-    thread: [1136, 52, 304, 600],
-    version: [0, 812, 1136, 64],
+    full: '0 0 1440 900',
+    timeline: '220 70 910 700',
+    ai: '410 395 400 240',
+    thread: '1136 52 304 600',
+    version: '0 812 1136 64',
   };
-  const [x, y, w, h] = crops[crop];
-
-  useEffect(() => {
-    if (!ref.current || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <figure className={`gx-shot gx-shot-${crop}`}>
-      <div
-        ref={ref}
+      <svg
+        className="gx-shot-viewport"
+        viewBox={crops[crop]}
         role="img"
         aria-label={
           lang === 'en'
             ? 'Gigra multi-track workspace illustrative preview: tracks, timeline, version lane and muted candidate track'
             : 'Gigra 多軌工作區介面示意圖：音軌、時間軸、版本軌與靜音候選軌'
         }
-        style={{ aspectRatio: `${w}/${h}` }}
       >
-        <div
-          className="gx-shot-canvas"
-          aria-hidden="true"
-          style={{
-            transform: `scale(${(width || w) / w})`,
-            left: (-x * (width || w)) / w,
-            top: (-y * (width || w)) / w,
-          }}
-          dangerouslySetInnerHTML={{ __html: preview }}
-        />
-      </div>
+        <foreignObject x="0" y="0" width="1440" height="900" aria-hidden="true">
+          <div className="gx-shot-canvas" inert dangerouslySetInnerHTML={{ __html: preview }} />
+        </foreignObject>
+      </svg>
       <figcaption>
         {lang === 'en'
           ? 'Gigra 07A workspace layout illustrative preview (Chinese UI)'

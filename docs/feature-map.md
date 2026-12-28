@@ -1,16 +1,16 @@
-# `dudu-website` Feature Map & Verification Standard (v3 Hybrid Kinetic Lab)
+# `dudu-website` 功能與驗證清單
 
 ## 1. 公開路由清冊（30 頁預渲染＋3 頁靜態法務＋API）
 
 ### 母站（Dudu Technology Ltd. — Design System v3 Multi-Page IA）
 | 路由 | 語系 | 性質 | 備註 |
 |---|---|---|---|
-| `/` | zh-TW | 預渲染 | 公司母站首頁（冷曜黑 `.hero-stage` 視差＋訊號拓撲 Canvas＋研究線活體實驗台＋分頁導流） |
-| `/en/` | en | 預渲染 | 公司母站英文首頁（聚焦研究線與 Gigra，不掛企業外包入口） |
+| `/` | zh-TW | 預渲染 | 公司母站首頁（滿版海報、Gigra／Vettalon／DuDuClaw／Harbor Dusk 影帶、研究線實驗台與分頁入口） |
+| `/en/` | en | 預渲染 | 公司母站英文首頁（同樣提供四格影帶與站點選單） |
 | `/research/` | zh-TW | 預渲染 | 研究領域與技術圖譜（`.subpage-stage`＋可點擊方案 B 互動架構 SVG） |
 | `/en/research/` | en | 預渲染 | 英文研究領域與技術圖譜互動頁 |
 | `/enterprise/` | zh-TW | 預渲染 | 企業 AI 系統研發合作頁（原廠直洽 `0971-753-062`＋Future Corp 總經銷分流） |
-| `/en/enterprise/` | en | 預渲染 | 英文直接造訪對應頁（`noindex, follow`，不掛於英文主導覽，回傳 HTTP 200） |
+| `/en/enterprise/` | en | 預渲染 | 英文企業合作頁（`noindex, follow`，可由英文選單或語言切換進入，回傳 HTTP 200） |
 | `/privacy.html` | zh-TW | 靜態 HTML | 母站隱私權政策（無 Cookie Plausible＋個資法 §8） |
 | `/terms.html` | zh-TW | 靜態 HTML | 母站服務條款（高雄地院管轄） |
 | `/duduclaw/privacy/` | zh-TW | 靜態 HTML | **PR #14 保護區**（Google OAuth 隱私頁，嚴禁異動 `<body>`） |
@@ -90,7 +90,7 @@ GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node "$QA_RUNNER" \
 - `desktop-1610` 與 `desktop-169` 全文字區塊通過 WCAG 2.1 像素對比稽核，首屏圖檔總量 `<= 800 KiB`。
 - Mobile `<768px` 僅載入單張 `768×432` 靜態合成圖，零下載 4K 視差圖層，且首屏 H1 與主 CTA 皆完整可見；Waitlist 頁零視差。
 - `reduced-motion` 模式下零可見元素停留在 `opacity: 0`。
-- 行動版互動元件（含公司站與 Gigra 展開後的導覽選單連結 `.nav__links a`、`.gx-navigation a`，以及 `.gx-nav-cta`、`.gx-demo-play`、`.gx-demo-toggle button`、`.gx-menu`、`.gx-language`、`.nav__menu-btn`、`.nav__lang`、表單輸入與提交鈕）觸控目標皆 `>= 44×44px`；Waitlist 提交鈕於 `<768px` 滿版寬。
+- 行動版互動元件（含公司站與 Gigra 展開後的導覽選單連結 `.hud-drawer__grid a`、`.gx-navigation a`，以及 `.gx-nav-cta`、`.gx-demo-play`、`.gx-demo-toggle button`、`.gx-menu`、`.gx-language`、`.hud__menu`、`.hud__language`、`.cinema__index button`、表單輸入與提交鈕）觸控目標皆 `>= 44×44px`；Waitlist 提交鈕於 `<768px` 滿版寬。
 - `/gigra/` 試聽 `<audio>` 採 `preload="none"`，首載零多餘音檔請求。
 
 ---
@@ -103,5 +103,6 @@ GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node "$QA_RUNNER" \
 4. **安全標頭、靜態動作頁保護與合規掃描**：
    - `server/security.mjs`、`server/index.mjs` 與 `nginx.conf` 均送出 `Strict-Transport-Security: max-age=31536000`、嚴格 `img-src 'self' data:`，且不得送出已廢棄之 `X-XSS-Protection`。
    - 動作頁路由與直接存取其靜態 `index.html`（`/(en/)?gigra/waitlist/(confirm|unsubscribe)(/|/index.html)?`）一律回傳 `Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow` 與零分析腳本 CSP；簡寫路徑（`/(en/)?gigra/(confirm|unsubscribe)(/|/index.html)?`）一律嚴格回傳 `404`。
+   - 頁面的程式、樣式、字型與媒體均由同源提供。Plausible 以本地模組載入，只把統計事件送至 Plausible API。
    - `scripts/compliance-gate.mjs` 涵蓋 `src/`、`public/`、`dist/`、`docs/` 與根目錄 `.sh`，阻擋本機使用者家目錄、外接掛載磁碟區等主機絕對路徑與內部代號外洩，並驗證 `src/gigra/app-preview.html` 不含 `<script`、事件屬性、`javascript:` 或外部 `http(s)://` URL。
 5. **零 Cookie / 零 Storage UTM 透傳邊界**：僅允許純記憶體提取、正規化並保留 5 鍵白名單 UTM（`utm_source`、`utm_medium`、`utm_campaign`、`utm_term`、`utm_content`，單欄上限 200 字元，丟棄其餘查詢參數）至 `/gigra/waitlist/` 與 `/en/gigra/waitlist/`；**嚴禁**附加至 `/gigra/waitlist/confirm/` 或 `/gigra/waitlist/unsubscribe/`，且兩動作頁維持絕對零分析腳本。

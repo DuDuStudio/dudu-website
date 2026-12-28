@@ -4,12 +4,9 @@ const MARKS = {
   vettalon: '/brand/vettalon-mark.png',
 };
 
-// Use the delivered PNG artwork, including its transparent negative space.
+// Use delivered transparent PNG artwork with discrete CSS size classes (zero inline style).
 const BrandMark = ({ name, size = 32, className = '', loading = 'lazy' }) => (
-  <span
-    className={`brand-mark ${className}`.trim()}
-    style={{ width: size, height: size }}
-  >
+  <span className={`brand-mark brand-mark--${size} ${className}`.trim()}>
     <img src={MARKS[name]} alt="" width={size} height={size} loading={loading} />
   </span>
 );

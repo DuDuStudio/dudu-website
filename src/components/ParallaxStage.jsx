@@ -47,18 +47,19 @@ export default function ParallaxStage({
   }, []);
 
   useEffect(() => {
-    if (!desktopParallax) {
-      for (const ref of [sceneRef, titleRef, midRef, nearRef]) {
-        if (ref.current) {
-          ref.current.style.transform = '';
-          ref.current.style.opacity = '';
-        }
-      }
-      return undefined;
-    }
-
     const section = sectionRef.current;
-    if (!section) return undefined;
+    if (!desktopParallax || !section || typeof KeyframeEffect === 'undefined') return undefined;
+
+    const animations = [sceneRef, titleRef, midRef, nearRef].map(({ current }) => {
+      if (!current) return null;
+      const effect = new KeyframeEffect(current, [], { fill: 'both', duration: 1 });
+      const animation = new Animation(effect, document.timeline);
+      animation.currentTime = 0;
+      return animation;
+    });
+    const updateLayer = (index, properties) => {
+      animations[index]?.effect.setKeyframes([properties, properties]);
+    };
 
     const pointerFine = window.matchMedia('(pointer: fine)').matches;
     let pointerX = 0;
@@ -79,27 +80,29 @@ export default function ParallaxStage({
       if (sceneRef.current) {
         const sx = pointerX * -6;
         const sy = progress * 26 + pointerY * -4;
-        sceneRef.current.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(1.06)`;
+        updateLayer(0, { transform: `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0) scale(1.06)` });
       }
 
       if (titleRef.current) {
         const tx = pointerX * -12;
         const ty = progress * -34 + pointerY * -5;
         const fade = Math.max(0.25, 1 - progress * 0.85);
-        titleRef.current.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
-        titleRef.current.style.opacity = fade.toFixed(3);
+        updateLayer(1, {
+          transform: `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`,
+          opacity: fade.toFixed(3),
+        });
       }
 
       if (midRef.current) {
         const mx = Math.max(-4, pointerX * 10);
         const my = Math.max(-24, progress * -22 + pointerY * 5);
-        midRef.current.style.transform = `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0) scale(1.04)`;
+        updateLayer(2, { transform: `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0) scale(1.04)` });
       }
 
       if (nearRef.current) {
         const nx = Math.max(-2, pointerX * 18);
         const ny = Math.max(-36, progress * -40 + pointerY * 8);
-        nearRef.current.style.transform = `translate3d(${nx.toFixed(2)}px, ${ny.toFixed(2)}px, 0) scale(1.05)`;
+        updateLayer(3, { transform: `translate3d(${nx.toFixed(2)}px, ${ny.toFixed(2)}px, 0) scale(1.05)` });
       }
 
       if (Math.abs(targetX - pointerX) > 0.002 || Math.abs(targetY - pointerY) > 0.002) {
@@ -135,6 +138,7 @@ export default function ParallaxStage({
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      animations.forEach((animation) => animation?.cancel());
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       if (pointerFine) {

@@ -343,14 +343,14 @@ export const companyCopy = {
       themeToLight: '切換淺色模式',
     },
     hero: {
-      h1Line1: '以系統工程打造可控的',
-      h1Line2: 'AI 工具與專業軟體',
+      h1Line1: '以系統工程',
+      h1Line2: '造可控軟體',
       lead: '高雄獨立研發原廠。專注離線資安、本地 AI 治理、原生音訊與 3D 民俗互動。',
       ctaPrimary: '啟動研究線實驗台',
       ctaSecondary: '檢視研發架構圖譜',
       versionsLabel: '公開版本索引',
       versions: [
-        { name: 'Vettalon', version: 'v0.16.0', note: '離線 Rust 稽核' },
+        { name: 'Vettalon', version: 'v0.17.0', note: '離線 Rust 稽核' },
         { name: 'DuDuClaw', version: 'v1.89.0', note: '人機共駕平台' },
         { name: 'Gigra', version: '0.4.0', note: 'Apple silicon 封閉私測' },
       ],
@@ -364,7 +364,7 @@ export const companyCopy = {
           id: 'vettalon',
           name: 'Vettalon',
           tag: 'AI 資安',
-          version: 'v0.16.0',
+          version: 'v0.17.0',
           tone: 'vettalon',
           oneLiner: '預設 100% 離線的 Rust 單檔稽核工具，掃描 AI Coding Agent 控制面與依賴供應鏈。',
           primaryCta: '前往 Vettalon 官網',
@@ -540,6 +540,7 @@ export const companyCopy = {
       h1: '企業系統與 AI 工程研發合作',
       lead: '面向台灣企業提供高可靠性內部系統設計、既有作業流程現代化與可控 AI 工作流工程整合。',
       capabilitiesHeading: '工程合作範疇',
+      scopeLead: '從現行資料流與權限盤點開始，逐案確認部署環境、核准流程與交付驗收。',
       capabilities: [
         {
           code: 'ARC-01',
@@ -591,6 +592,7 @@ export const companyCopy = {
       ariaLabel: 'Main navigation',
       home: 'Home',
       research: 'Research',
+      enterprise: 'Enterprise',
       gigra: 'Gigra',
       switchLabel: '繁中',
       switchLang: 'zh-TW',
@@ -600,14 +602,14 @@ export const companyCopy = {
       themeToLight: 'Switch to light mode',
     },
     hero: {
-      h1Line1: 'Engineered AI Systems &',
-      h1Line2: 'Precision Native Software.',
+      h1Line1: 'ENGINEERED',
+      h1Line2: 'AI SYSTEMS.',
       lead: 'Independent studio in Taiwan building offline security, local-first AI governance, Mac audio, and 3D folklore.',
       ctaPrimary: 'Launch Lab Switcher',
       ctaSecondary: 'Explore Research Map',
       versionsLabel: 'Public release index',
       versions: [
-        { name: 'Vettalon', version: 'v0.16.0', note: 'Offline Rust Audit' },
+        { name: 'Vettalon', version: 'v0.17.0', note: 'Offline Rust Audit' },
         { name: 'DuDuClaw', version: 'v1.89.0', note: 'Local AI Staff' },
         { name: 'Gigra', version: '0.4.0', note: 'Private Test' },
       ],
@@ -621,7 +623,7 @@ export const companyCopy = {
           id: 'vettalon',
           name: 'Vettalon',
           tag: 'AI Security',
-          version: 'v0.16.0',
+          version: 'v0.17.0',
           tone: 'vettalon',
           oneLiner: '100% offline-default Rust single-binary auditor for AI coding agent configs and supply chains.',
           primaryCta: 'Visit Vettalon',
@@ -788,6 +790,7 @@ export const companyCopy = {
       h1: 'Direct Vendor & Taiwan Enterprise Channels',
       lead: 'Enterprise system advisory is scoped per written contract in Taiwan; international visitors can reach the engineering vendor directly below.',
       capabilitiesHeading: 'Engagement Scope (Taiwan)',
+      scopeLead: 'Each engagement starts with a review of data flows and permissions, followed by agreement on deployment, approvals and acceptance criteria.',
       capabilities: [
         {
           code: 'ARC-01',

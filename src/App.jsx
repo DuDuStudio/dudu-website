@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import Nav from './components/Nav';
+import ChapterProgressRail from './components/ChapterProgressRail';
 import Hero from './components/Hero';
+import PanoramicMediaStrips from './components/PanoramicMediaStrips';
 import ResearchLabSwitcher from './components/ResearchLabSwitcher';
 import HomeRoutes from './components/HomeRoutes';
 import ResearchPage from './components/ResearchPage';
@@ -9,7 +12,8 @@ import { companyCopy } from './data/companyContent';
 import { useReveal } from './useReveal';
 
 function App({ lang = 'zh-TW', page = 'home' }) {
-  useReveal(`${lang}:${page}`);
+  const [activeChapter, setActiveChapter] = useState('');
+  useReveal(`${lang}:${page}`, setActiveChapter);
   const copy = companyCopy[lang];
 
   return (
@@ -18,6 +22,7 @@ function App({ lang = 'zh-TW', page = 'home' }) {
         {copy.skip}
       </a>
       <Nav lang={lang} page={page} />
+      <ChapterProgressRail lang={lang} page={page} activeChapter={activeChapter} />
       <main id="main-content" tabIndex="-1">
         {page === 'research' ? (
           <ResearchPage lang={lang} />
@@ -26,6 +31,7 @@ function App({ lang = 'zh-TW', page = 'home' }) {
         ) : (
           <>
             <Hero lang={lang} />
+            <PanoramicMediaStrips lang={lang} />
             <ResearchLabSwitcher lang={lang} />
             <HomeRoutes lang={lang} />
           </>

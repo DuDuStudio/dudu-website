@@ -183,7 +183,7 @@
   gap: 10px;
   min-height: 48px;
   padding: 12px 22px;
-  border-radius: 8px;
+  border-radius: 0;
   border: 1px solid transparent;
   background: #E8E9EC;
   color: #111214 !important;
@@ -237,7 +237,7 @@
   background: #E8E9EC;
   color: #111214 !important;
   padding: 12px 20px;
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .gx-skip:focus {
@@ -325,7 +325,7 @@
   white-space: nowrap;
   padding: 6px 12px;
   border: 1px solid var(--gx-rule-strong);
-  border-radius: 8px;
+  border-radius: 0;
   color: var(--gx-text);
   transition: border-color 180ms var(--gx-ease);
 }
@@ -349,7 +349,7 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--gx-rule-strong);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--gx-panel);
   color: var(--gx-text);
 }
@@ -444,20 +444,20 @@
   width: 100%;
 }
 
-.gx-shot > div {
+.gx-shot > div,
+.gx-shot-viewport {
+  display: block;
   position: relative;
   overflow: hidden;
   background: #0C0D0F;
   border: 1px solid var(--gx-rule);
-  border-radius: 12px;
+  border-radius: 0;
   width: 100%;
 }
 
 .gx-shot-canvas {
-  position: absolute;
   width: 1440px;
   height: 900px;
-  transform-origin: 0 0;
   pointer-events: none;
 }
 
@@ -570,7 +570,7 @@
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: 0;
   border: 1px solid var(--gx-rule-strong);
   background: #1C1F26;
   color: #F4F5F7;
@@ -608,13 +608,13 @@
   gap: 4px;
   background: #14161A;
   border: 1px solid var(--gx-rule);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 4px;
 }
 
 .gx-demo-toggle button {
   border: 0;
-  border-radius: 6px;
+  border-radius: 0;
   min-height: 44px;
   padding: 8px 10px;
   font-size: var(--gx-sm);
@@ -649,7 +649,7 @@
   gap: 3px;
   height: 76px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: 0;
   background: #14161A;
   border: 1px solid var(--gx-rule);
   cursor: pointer;
@@ -666,12 +666,15 @@
   border-color: rgba(111, 208, 193, 0.5);
 }
 
+.gx-wave-geometry {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .gx-wave-bar {
-  flex: 1;
-  min-width: 2px;
-  border-radius: 2px;
-  background: #616773;
-  transition: background-color 120ms var(--gx-ease), opacity 120ms var(--gx-ease);
+  fill: #616773;
+  transition: fill 120ms var(--gx-ease), opacity 120ms var(--gx-ease);
 }
 
 .gx-wave-bar.is-silent {
@@ -679,28 +682,28 @@
 }
 
 .gx-wave.has-progress .gx-wave-bar {
-  background: #616773;
+  fill: #616773;
   opacity: 0.55;
 }
 
 .gx-wave.has-progress .gx-wave-bar.is-played,
 .gx-wave.has-progress .gx-wave-bar.is-current {
-  background: #E8E9EC;
+  fill: #E8E9EC;
   opacity: 1;
 }
 
 .gx-wave.is-after .gx-wave-bar {
-  background: var(--gx-ai);
+  fill: var(--gx-ai);
 }
 
 .gx-wave.is-after.has-progress .gx-wave-bar {
-  background: rgba(111, 208, 193, 0.34);
+  fill: rgba(111, 208, 193, 0.34);
   opacity: 1;
 }
 
 .gx-wave.is-after.has-progress .gx-wave-bar.is-played,
 .gx-wave.is-after.has-progress .gx-wave-bar.is-current {
-  background: var(--gx-ai);
+  fill: var(--gx-ai);
   opacity: 1;
 }
 
@@ -858,7 +861,7 @@
   min-height: 42px;
   padding: 6px 14px 6px 8px;
   border: 1px solid var(--gx-rule);
-  border-radius: 8px;
+  border-radius: 0;
   font-size: var(--gx-sm);
   transition: border-color 160ms var(--gx-ease);
 }
@@ -872,7 +875,7 @@
   color: #111214;
   font-size: 13px;
   font-weight: 700;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 2px 8px;
 }
 
@@ -914,7 +917,7 @@
 
 .gx-anchor-nav a {
   border: 1px solid var(--gx-rule);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 8px 14px;
   font-size: var(--gx-sm);
   transition: border-color 160ms var(--gx-ease);
@@ -1192,7 +1195,7 @@
   width: 100%;
   min-width: 0;
   border: 1px solid var(--gx-rule-strong);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 11px 14px;
   min-height: 48px;
   background: #14161A;
@@ -1309,7 +1312,7 @@
 
 .gx-legal-links a {
   border: 1px solid var(--gx-rule);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 6px 14px;
   font-size: var(--gx-sm);
   color: var(--gx-muted);
@@ -1404,7 +1407,7 @@
 .gx-site pre {
   background: #0C0D0F;
   border: 1px solid var(--gx-rule);
-  border-radius: 10px;
+  border-radius: 0;
   padding: 18px;
   overflow-x: auto;
   max-width: 100%;

@@ -370,20 +370,27 @@ function DemoCard({ demo, lang, isActiveCard, activeCardRef, onActivate }) {
         onClick={handleWaveClick}
         onKeyDown={handleWaveKeyDown}
       >
-        {bars.map((amplitude, idx) => {
-          const barStart = idx / bars.length;
-          const barEnd = (idx + 1) / bars.length;
-          const isPlayed = hasProgress && progress >= barEnd;
-          const isCurrent = hasProgress && progress >= barStart && progress < barEnd;
-          const heightPct = amplitude <= 0.001 ? 8 : Math.max(12, Math.round(amplitude * 100));
-          return (
-            <span
-              key={idx}
-              className={`gx-wave-bar${isPlayed ? ' is-played' : ''}${isCurrent ? ' is-current' : ''}${amplitude <= 0.001 ? ' is-silent' : ''}`}
-              style={{ height: `${heightPct}%` }}
-            />
-          );
-        })}
+        <svg className="gx-wave-geometry" viewBox={`0 0 ${bars.length * 6} 100`} preserveAspectRatio="none" aria-hidden="true">
+          {bars.map((amplitude, idx) => {
+            const barStart = idx / bars.length;
+            const barEnd = (idx + 1) / bars.length;
+            const isPlayed = hasProgress && progress >= barEnd;
+            const isCurrent = hasProgress && progress >= barStart && progress < barEnd;
+            const isSilent = amplitude <= 0.001;
+            const height = isSilent ? 8 : Math.max(12, Math.round(amplitude * 100));
+            return (
+              <rect
+                key={idx}
+                className={`gx-wave-bar${isPlayed ? ' is-played' : ''}${isCurrent ? ' is-current' : ''}${isSilent ? ' is-silent' : ''}`}
+                x={idx * 6 + 1}
+                y={(100 - height) / 2}
+                width="4"
+                height={height}
+                rx="1"
+              />
+            );
+          })}
+        </svg>
       </div>
 
       <audio

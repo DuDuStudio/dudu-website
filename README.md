@@ -14,10 +14,12 @@ npm test
 node server/index.mjs
 ```
 
-- 技術棧：React 19、Vite 6、lucide-react、Design System v3（Hybrid Kinetic Lab）原生 CSS Variables（`src/styles/c1-tokens.css`）與靜態 SSR 預渲染（`scripts/prerender.mjs`）。
-- 字型與分析：全面採用本地自託管 `Uncut Sans`（`/fonts/UncutSans-Variable.woff2`，SIL OFL 1.1）搭配系統繁中字體堆疊，以及無 Cookie Plausible Analytics；不載入 GA4 與外部字型 CDN。
+- 技術棧：React 19、Vite 6、lucide-react、瑞士海報與滿版影帶原生 CSS Variables（`src/styles/c1-tokens.css`）與靜態 SSR 預渲染（`scripts/prerender.mjs`）。
+- 字型與分析：全面採用本地自託管 `Uncut Sans`（`/fonts/UncutSans-Variable.woff2`，SIL OFL 1.1）搭配系統繁中字體堆疊，與本地託管的 Plausible Analytics 瀏覽器模組（MIT，版本 0.4.7）。分析事件送至 Plausible；網站的字型、樣式、程式與媒體由同源提供。
 - `npm run build` 會先執行 `vite build`，再預渲染共 30 頁靜態 HTML（母站多頁架構 6 頁：`/`、`/en/`、`/research/`、`/en/research/`、`/enterprise/`、`/en/enterprise/` ＋ Gigra 中英各 12 頁含專屬法務頁）並生成 `dist/sitemap.xml`。
 - `npm run check` 會串接 `npm run lint && npm run build && node scripts/compliance-gate.mjs`，自動檢查法務紅線、禁用字樣、PR #14 保護區完整性與必要靜態資產。
+
+首頁底部四格索引切換 Gigra、Vettalon、DuDuClaw 與 Harbor Dusk 的實機畫面。各頁右上選單提供四個入口與雙語切換，可用 Escape 關閉並回到開啟選單的按鈕。抽屜尚未就緒時，頁首直接提供這四個連結。系統啟用減少動態效果時，影帶直接切換。
 
 網站正式環境以 Node.js 22 同時提供 `dist/` 與同源候補名單 API。`npm test` 使用記憶體 Firestore 與假寄信服務，正式環境設定見 [Gigra 候補名單上線手冊](docs/ops/gigra-waitlist-setup.md)。
 
@@ -25,11 +27,11 @@ node server/index.mjs
 
 ```text
 src/
-  main.jsx                     # 入口（載入 c1-tokens.css、index.css 與 Router）
+  main.jsx                     # 入口（載入站點 CSS 與 Router）
   Router.jsx                   # 母站多頁（/、/en/、/research/、/en/research/、/enterprise/、/en/enterprise/）與 Gigra 雙語 12 頁路由
-  App.jsx                      # 母站頁面編排（首頁三模組、研究圖譜子頁、企業研發子頁）
+  App.jsx                      # 母站頁面編排（首頁影帶、研究圖譜、企業合作）
   prerender-entry.jsx          # 靜態預渲染共用匯出（母站＋Gigra）
-  styles/c1-tokens.css         # Design System v3（Hybrid Kinetic Lab）雙軌 Token 與深淺模式
+  styles/c1-tokens.css         # 瑞士海報與滿版影帶雙軌 Token 與深淺模式
   data/
     ecosystem.json             # 集團法定主體、事業線與頁尾落款 SSOT
     companyContent.js          # 母站多頁雙語文案、研究線互動預覽與 SEO Metadata

@@ -15,7 +15,7 @@
 
 ### 一、AI 系統與資安工具
 - **Vettalon**: 預設 100% 離線的 Rust 單檔 AI Coding Agent 控制面與程式碼資安稽核（`toolchain audit/pin`、`deps-check`、單倉 Policy-as-Code 與 Verified-Only 實證閘門預設 100% 離線零連網、零 LLM 呼叫；其他選配聯網模式如 `--online`、`--profile deep`、`hunt`、`mal-index update`、`intake` 等依指令需求連線）。
-  - Open Source CLI (`v0.16.0`, Apache-2.0，支援 macOS & Linux，不含 Windows): `scan` / `hunt` / `deps-check` / `toolchain audit` / `toolchain pin`，含單倉 Policy-as-Code（`vettalon.policy.toml`）與 Verified-Only 實證閘門（`vettalon.gate/1`，分母守恆 `N = V + U`），共 40 條規則
+  - Open Source CLI (`v0.17.0`, Apache-2.0，支援 macOS & Linux，不含 Windows): `scan` / `hunt` / `deps-check` / `toolchain audit` / `toolchain pin`，含單倉 Policy-as-Code（`vettalon.policy.toml`）與 Verified-Only 實證閘門（`vettalon.gate/1`，分母守恆 `N = V + U`），共 40 條規則
     - 預設 100% 離線 `vettalon deps-check .`（`dc-rules-1` 5 條：`DC001`–`DC005`，防範 AI 幻覺套件 Slopsquatting 與未宣告幽靈依賴；`DC004`/`DC005` 為選配 `--online`）
     - `toolchain audit/pin` 採 `tc-rules-5` 35 條規則（涵蓋 7 大 AI Agent，含 `TC015` 套件指令供應鏈風險與 `MC008` 選配 `--online` MCP 名稱風險，`MC002` 擴展至 npm＋PyPI MCP 啟動器）
     - GitHub Action: `vettalon-action v1.2.0`（`@v1`）支援四模式 CI 閘門（`scan`、`toolchain`、`deps-check`、`verification-gate`）與單倉 Policy-as-Code 輸入

@@ -55,7 +55,7 @@ test('public/llms.txt and public/llms-full.txt align with live product versions 
     assert.deepEqual(scanTextForForbidden(text, label), [], `${label} must have zero forbidden hits`);
     assert.doesNotMatch(text, /\bv0\.11\.0\b/, `${label} must not contain stale Vettalon v0.11.0`);
     assert.doesNotMatch(text, /\bv1\.1\.0\b/, `${label} must not contain stale vettalon-action v1.1.0`);
-    assert.match(text, /\bv0\.16\.0\b/, `${label} must mention Vettalon v0.16.0`);
+    assert.match(text, /\bv0\.17\.0\b/, `${label} must mention Vettalon v0.17.0`);
     assert.match(text, /vettalon-action v1\.2\.0/, `${label} must mention vettalon-action v1.2.0`);
     assert.match(text, /tc-rules-5/, `${label} must mention tc-rules-5`);
     assert.match(text, /dc-rules-1/, `${label} must mention dc-rules-1`);
@@ -199,7 +199,7 @@ test('built dist/ satisfies all 28 sitemap URLs, Gigra JSON-LD, 301 legal redire
       assert.equal(res.status, 301, `expected 301 for ${method} ${source}`);
       assert.equal(res.headers.get('location'), target);
       assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000');
-      assert.match(res.headers.get('content-security-policy'), /script-src 'self' https:\/\/plausible\.io;/);
+      assert.match(res.headers.get('content-security-policy'), /(?:^|; )script-src 'self';/);
       await res.text();
     }
   }
@@ -232,7 +232,7 @@ test('built dist/ satisfies all 28 sitemap URLs, Gigra JSON-LD, 301 legal redire
     assert.equal(res.headers.get('cache-control'), 'no-store');
     assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000');
     const csp = res.headers.get('content-security-policy');
-    assert.match(csp, /script-src 'self' https:\/\/plausible\.io;/);
+    assert.match(csp, /(?:^|; )script-src 'self';/);
     assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/i);
     const body = await res.text();
     assert.match(body, /<meta name="robots" content="noindex, nofollow" \/>/);
@@ -257,7 +257,7 @@ test('built dist/ satisfies all 28 sitemap URLs, Gigra JSON-LD, 301 legal redire
       assert.equal(res.headers['x-robots-tag'], 'noindex, nofollow');
       assert.equal(res.headers['cache-control'], 'no-store');
       assert.equal(res.headers['strict-transport-security'], 'max-age=31536000');
-      assert.match(res.headers['content-security-policy'], /script-src 'self' https:\/\/plausible\.io;/);
+      assert.match(res.headers['content-security-policy'], /(?:^|; )script-src 'self';/);
       if (method === 'HEAD') {
         assert.equal(res.body, '');
       } else {

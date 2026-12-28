@@ -5,7 +5,6 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { runInNewContext } from 'node:vm';
 import { FieldValue } from '@google-cloud/firestore';
 import { createResendMailer } from '../email.mjs';
 import { createFirestoreStore, PENDING_TTL_MS, RESEND_COOLDOWN_MS } from '../firestore.mjs';
@@ -279,7 +278,7 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   assert.equal(await health.text(), 'ok');
   const home = await f.get('/', { 'Accept-Encoding': 'gzip' });
   const csp = home.headers.get('content-security-policy');
-  assert.match(csp, /script-src 'self' https:\/\/plausible\.io;/);
+  assert.match(csp, /(?:^|; )script-src 'self';/);
   assert.match(csp, /img-src 'self' data:;/);
   assert.match(csp, /media-src 'self';/);
   assert.match(csp, /connect-src 'self' https:\/\/plausible\.io;/);
@@ -289,15 +288,12 @@ test('serves health, directory indexes, SPA, gzip, caching and security headers'
   assert.equal(initScript.status, 200);
   assert.match(initScript.headers.get('content-type'), /text\/javascript/);
   const initSource = await initScript.text();
-  const sandbox = {};
-  sandbox.window = sandbox;
-  runInNewContext(initSource, sandbox);
-  assert.equal(typeof sandbox.plausible, 'function');
-  assert.deepEqual({ ...sandbox.plausible.o }, {
-    formSubmissions: false,
-    fileDownloads: false,
-    outboundLinks: false,
-  });
+  assert.match(initSource, /import \{ init \} from '\.\/vendor\/plausible-tracker\.js'/);
+  assert.match(initSource, /domain: 'dudustudio\.monster'/);
+  for (const feature of ['formSubmissions', 'fileDownloads', 'outboundLinks']) {
+    assert.match(initSource, new RegExp(`\\b${feature}: false`));
+  }
+  assert.match(csp, /(?:^|; )style-src 'self';/);
   for (const header of ['x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy', 'strict-transport-security']) {
     assert.ok(home.headers.get(header));
   }
@@ -747,7 +743,7 @@ test('waitlist form avoids no-JS 415 POST and states double opt-in guidance accu
   assert.match(formSource, /來信不會自動加入候補名單/);
 });
 
-test('company v3 multi-page routes match, resolve metadata, and keep EN enterprise out of sitemap/nav', async (t) => {
+test('company v3 multi-page routes match, resolve metadata, and keep EN enterprise out of the sitemap', async (t) => {
   const routeCases = [
     ['/', { lang: 'zh-TW', page: 'home', path: '/' }],
     ['/en/', { lang: 'en', page: 'home', path: '/en/' }],
@@ -775,9 +771,9 @@ test('company v3 multi-page routes match, resolve metadata, and keep EN enterpri
   assert.equal(enEnterpriseMeta.url, 'https://www.dudustudio.monster/en/enterprise/');
   assert.equal(enEnterpriseMeta.noindex, true);
 
-  // Verify English navigation omits enterprise link while zh-TW includes it.
+  // Both localized drawers expose the enterprise link.
   assert.equal('enterprise' in companyCopy['zh-TW'].nav, true);
-  assert.equal('enterprise' in companyCopy.en.nav, false);
+  assert.equal('enterprise' in companyCopy.en.nav, true);
 
   // Verify Research Lab Switcher has all 4 interactive product tracks in both locales.
   for (const lang of ['zh-TW', 'en']) {
@@ -825,7 +821,7 @@ test('R2 regression guards: verified versions, ARIA/focus continuity, simulation
   // Verified public versions & real Vettalon rule code across both locales.
   for (const lang of ['zh-TW', 'en']) {
     const versions = Object.fromEntries(companyCopy[lang].hero.versions.map((v) => [v.name, v.version]));
-    assert.deepEqual(versions, { Vettalon: 'v0.16.0', DuDuClaw: 'v1.89.0', Gigra: '0.4.0' });
+    assert.deepEqual(versions, { Vettalon: 'v0.17.0', DuDuClaw: 'v1.89.0', Gigra: '0.4.0' });
     const vettalonRules = companyCopy[lang].labSwitcher.lines[0].preview.findings.map((f) => f.rule);
     assert.deepEqual(vettalonRules, ['ST001', 'MC001', 'DC001']);
   }
@@ -887,7 +883,7 @@ test('legal directory redirects and unknown paths enforce 301/404 hygiene withou
     assert.equal(res.status, 404, `expected 404 for GET ${missingPath}`);
     assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
     assert.equal(res.headers.get('cache-control'), 'no-store');
-    assert.match(res.headers.get('content-security-policy'), /script-src 'self' https:\/\/plausible\.io;/);
+    assert.match(res.headers.get('content-security-policy'), /(?:^|; )script-src 'self';/);
     const body = await res.text();
     assert.match(body, /<meta name="robots" content="noindex, nofollow" \/>/);
     assert.doesNotMatch(body, /Website/);

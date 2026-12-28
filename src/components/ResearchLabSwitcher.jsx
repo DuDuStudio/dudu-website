@@ -47,7 +47,7 @@ function VettalonPreview({ preview }) {
         {preview.findings.map((finding, idx) => {
           const active = idx === selectedIdx;
           return (
-            <li key={finding.rule} style={{ '--row-i': idx }}>
+            <li key={finding.rule}>
               <button
                 type="button"
                 className={`lab-finding${active ? ' is-selected' : ''}`}
@@ -221,7 +221,6 @@ function GigraPreview({ preview }) {
                 height={height}
                 rx="1"
                 className="lab-wave-bar"
-                style={{ '--bar-i': idx }}
               />
             );
           })}
@@ -290,6 +289,7 @@ function GamesPreview({ preview }) {
 }
 
 export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
+  const en = lang === 'en';
   const copy = companyCopy[lang].labSwitcher;
   const [activeId, setActiveId] = useState(copy.lines[0].id);
 
@@ -309,13 +309,21 @@ export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
   };
 
   return (
-    <section className="sect sect--lab" id="lab-switcher" data-testid="research-lab-switcher">
+    <section
+      className="sect"
+      id="lab-switcher"
+      data-chapter="true"
+      data-testid="research-lab-switcher"
+    >
       <div className="sect__header">
-        <h2>{copy.heading}</h2>
+        <div className="sect__header-main">
+          <span className="ed-chapter-num">03 / INTERACTIVE DEMO</span>
+          <h2>{copy.heading}</h2>
+        </div>
         <p className="sect__lead">{copy.lead}</p>
       </div>
 
-      <div className="lab-shell v3-crosshair-box">
+      <div className="lab-shell">
         <div className="lab-tabs" role="tablist" aria-label={copy.tablistLabel}>
           {copy.lines.map((line, idx) => {
             const selected = line.id === activeId;
@@ -353,7 +361,7 @@ export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
               role="tabpanel"
               aria-labelledby={`lab-tab-${line.id}`}
               hidden={!isActive}
-              className="lab-stage v3-tab-panel"
+              className="lab-stage"
               data-active-line={isActive ? line.id : undefined}
             >
               <div className="lab-info">
@@ -365,6 +373,11 @@ export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
                 </div>
                 <h3>{line.name}</h3>
                 <p className="lab-info__desc">{line.oneLiner}</p>
+                <p className="lab-info__demo-note">
+                  {en
+                    ? 'Client-side demo · deterministic browser preview, no external requests'
+                    : '前端示意 · 純瀏覽器互動預覽，不發送外部請求'}
+                </p>
 
                 <div className="lab-info__actions">
                   <a

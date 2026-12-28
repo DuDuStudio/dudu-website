@@ -1,1 +1,8 @@
-window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init({formSubmissions:false,fileDownloads:false,outboundLinks:false});
+import { init } from './vendor/plausible-tracker.js';
+
+init({
+  domain: 'dudustudio.monster',
+  formSubmissions: false,
+  fileDownloads: false,
+  outboundLinks: false,
+});

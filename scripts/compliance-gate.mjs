@@ -83,7 +83,7 @@ export function scanTextForForbidden(content, relPath) {
   return hits;
 }
 
-const expectedPlausibleScript = 'https://plausible.io/js/pa-S9W9p3LC1_yYc_S0fq0Ce.js';
+const expectedPlausibleScript = '/vendor/plausible-tracker.js';
 const expectedPlausibleInit = '/plausible-init.js';
 
 function walk(dir, acc = []) {
@@ -130,11 +130,14 @@ function parseCspDirectives(policyValue, sourceLabel, errors) {
 
 function validateCspPolicy(policy, sourceLabel, { allowPlausible = true } = {}, errors) {
   const directives = parseCspDirectives(policy, sourceLabel, errors);
-  const expectedScriptSrc = allowPlausible ? "'self' https://plausible.io" : "'self'";
+  const expectedScriptSrc = "'self'";
   const expectedConnectSrc = allowPlausible ? "'self' https://plausible.io" : "'self'";
   const scriptSrc = directives.get('script-src');
   if (scriptSrc !== expectedScriptSrc) {
     errors.push(`[CSP] ${sourceLabel} script-src must be exactly "${expectedScriptSrc}" (got ${JSON.stringify(scriptSrc)})`);
+  }
+  if (directives.get('style-src') !== "'self'") {
+    errors.push(`[CSP] ${sourceLabel} style-src must be "'self'"`);
   }
   const connectSrc = directives.get('connect-src');
   if (connectSrc !== expectedConnectSrc) {
@@ -430,6 +433,32 @@ for (const file of scanTargets) {
   errors.push(...scanTextForForbidden(content, rel));
 }
 
+// Check served markup and the local app preview, including statically copied legal pages.
+const markupFiles = [
+  resolve('index.html'),
+  resolve('src/gigra/app-preview.html'),
+  ...walk(distDir).filter((file) => file.endsWith('.html')),
+];
+for (const file of markupFiles) {
+  const rel = relative(rootDir, file);
+  const html = readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  for (const tag of html.match(/<[a-z][a-z0-9:-]*(?:"[^"]*"|'[^']*'|[^"'<>])*>/gi) || []) {
+    const attrs = tag.replace(/"[^"]*"|'[^']*'/g, '""');
+    if (/^<style\b|\s(?:style|on[a-z]+)\s*=/i.test(attrs)) {
+      errors.push(`[CSP] Inline style or event attribute in ${rel}`);
+    }
+    const externalAsset = /^(?:<link\b[^>]*\brel=["']?(?:stylesheet|preload|modulepreload)|<(?:script|img|source|audio|video|iframe)\b)/i;
+    if (externalAsset.test(tag) && /\s(?:src(?:set)?|href|poster)\s*=\s*["']?(?:https?:)?\/\//i.test(tag)) {
+      errors.push(`[CSP] Remote resource in ${rel}`);
+    }
+  }
+  for (const [script, attrs] of html.matchAll(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi)) {
+    if (!/\ssrc\s*=/i.test(attrs) && !/\stype=["']application\/ld\+json["']/i.test(attrs)) {
+      errors.push(`[CSP] Executable inline script in ${rel}: ${script.slice(0, 60)}`);
+    }
+  }
+}
+
 // 1b. L-04 protection: verify src/gigra/app-preview.html contains no executable markup or external URLs
 const appPreviewPath = resolve('src/gigra/app-preview.html');
 if (!existsSync(appPreviewPath)) {
@@ -695,7 +724,7 @@ if (!existsSync(plausibleInitPath)) {
   errors.push('[REQUIRED] Missing dist/plausible-init.js');
 } else {
   const initContent = readFileSync(plausibleInitPath, 'utf8');
-  if (!initContent.includes('window.plausible') || !/plausible\.init\s*\(\s*\{/.test(initContent)) {
+  if (!initContent.includes(`'.${expectedPlausibleScript}'`) || !/\binit\s*\(\s*\{/.test(initContent)) {
     errors.push('[ANALYTICS] dist/plausible-init.js is missing Plausible initialization options');
   }
   for (const key of ['formSubmissions', 'fileDownloads', 'outboundLinks']) {
@@ -703,6 +732,10 @@ if (!existsSync(plausibleInitPath)) {
       errors.push(`[ANALYTICS] dist/plausible-init.js must disable ${key}`);
     }
   }
+}
+
+if (!existsSync(join(distDir, expectedPlausibleScript))) {
+  errors.push(`[REQUIRED] Missing local Plausible module: ${expectedPlausibleScript}`);
 }
 
 // 5. Verify canonical tags and Plausible script on static legal pages, plus static internal 404.html safety
@@ -714,8 +747,8 @@ for (const [relPath, expectedCanonical] of [
   if (!html.includes(`rel="canonical" href="${expectedCanonical}"`)) {
     errors.push(`[SEO] Missing canonical link ${expectedCanonical} in ${relPath}`);
   }
-  if (!html.includes(`src="${expectedPlausibleScript}"`) || !html.includes(`src="${expectedPlausibleInit}"`)) {
-    errors.push(`[ANALYTICS] Missing upgraded Plausible scripts in ${relPath}`);
+  if (!html.includes(`src="${expectedPlausibleInit}"`)) {
+    errors.push(`[ANALYTICS] Missing local Plausible entry in ${relPath}`);
   }
 }
 
@@ -803,10 +836,9 @@ for (const route of expectedRoutes) {
         errors.push(`[ROUTE] Action page must disable indexing and analytics: ${route}`);
       }
     } else if (
-      !html.includes(`src="${expectedPlausibleScript}"`) ||
       !html.includes(`src="${expectedPlausibleInit}"`)
     ) {
-      errors.push(`[ANALYTICS] Missing upgraded Plausible scripts on route: ${route}`);
+      errors.push(`[ANALYTICS] Missing local Plausible entry on route: ${route}`);
     }
     if (enEnterprisePage && !html.includes('content="noindex, follow"')) {
       errors.push(`[ROUTE] /en/enterprise/ must stay noindex, follow per Plan B`);

@@ -45,7 +45,7 @@ function cachePolicy(pathname, extension) {
 const singleByteRangePattern = /^bytes=(\d*)-(\d*)$/i;
 
 const actionPageCsp =
-  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self';";
+  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self';";
 
 const isShorthandActionPath = (pathname) =>
   /^\/(?:en\/)?gigra\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
