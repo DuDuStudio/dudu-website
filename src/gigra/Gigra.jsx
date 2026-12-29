@@ -1,3 +1,5 @@
+import { useWaitlistUtm } from './useWaitlistUtm.js';
+import { trackWaitlistCta } from './waitlistAnalytics.js';
 import { WaitlistAction, WaitlistForm } from './WaitlistForm';
 import { DemosSection } from './DemoPlayerSection';
 import { HERO_CAPTURE } from './demosData';
@@ -19,19 +21,14 @@ import ecosystem from '../data/ecosystem.json';
 import preview from './app-preview.html?raw';
 import './app-preview.css';
 import {
-  extractUtmSearch,
   faqFor,
   icons as appIcons,
   isWaitlistAction,
   labels,
   pages,
   pathFor,
-  waitlistPathWithUtm,
 } from './data';
 import './gigra.css';
-
-// Pure in-memory session UTM query (zero Cookie, zero Storage, client-only).
-let sessionUtmSearch = '';
 
 function HeroShot({ lang }) {
   return (
@@ -321,7 +318,7 @@ function Cta({ lang, waitlistHref }) {
               : '付費搶先體驗預告 2027 年 3 月開放，創始價 NT$2,490（正式買斷 NT$3,490 / US$99.99，1.x 更新免費）。目前為 0.4 私測階段，尚未開放收單。'}
           </p>
         </div>
-        <a className="gx-button" href={waitlistHref || pathFor(lang, 'waitlist')}>
+        <a className="gx-button" href={waitlistHref} onClick={() => trackWaitlistCta(lang, 'page_end')}>
           {en ? 'Join waitlist' : '加入候補名單'}
           <ArrowRight size={17} aria-hidden="true" />
         </a>
@@ -364,7 +361,8 @@ function Home({ lang, waitlistHref }) {
             <div className="gx-actions">
               <a
                 className="gx-button gx-button--mint"
-                href={waitlistHref || pathFor(lang, 'waitlist')}
+                href={waitlistHref}
+                onClick={() => trackWaitlistCta(lang, 'hero')}
                 data-qa-primary-cta="true"
               >
                 {en ? 'Join waitlist' : '加入候補名單'}
@@ -659,7 +657,7 @@ function Pricing({ lang, waitlistHref }) {
               </li>
             ))}
           </ul>
-          <a className="gx-button gx-button--mint" href={waitlistHref || pathFor(lang, 'waitlist')}>
+          <a className="gx-button gx-button--mint" href={waitlistHref} onClick={() => trackWaitlistCta(lang, 'pricing')}>
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
         </div>
@@ -759,7 +757,7 @@ function Pricing({ lang, waitlistHref }) {
 }
 
 // Waitlist page: strictly ZERO parallax, clean high-contrast gemini-frontend-design alignment.
-function Waitlist({ lang }) {
+function Waitlist({ lang, utm }) {
   const en = lang === 'en';
   return (
     <>
@@ -772,7 +770,7 @@ function Waitlist({ lang }) {
                 ? 'Native Apple silicon Mac DAW with human-led AI. Paid early access is previewed for March 2027 at NT$2,490 founder price (regular US$99.99 / NT$3,490).'
                 : 'AI 與人類協作的 Mac 原生買斷制 DAW。預告 2027 年 3 月開放付費搶先體驗，創始價 NT$2,490（正式買斷 NT$3,490）。'}
             </p>
-            <WaitlistForm lang={lang} />
+            <WaitlistForm lang={lang} utm={utm} />
           </div>
 
           <aside className="gx-waitlist-summary" aria-label={en ? 'Release summary' : '版本與規格摘要'}>
@@ -1099,7 +1097,8 @@ function LegalPage({ lang, docKey }) {
 export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [clientSearch, setClientSearch] = useState('');
+  const actionPage = isWaitlistAction(page);
+  const utm = useWaitlistUtm(!actionPage);
   const menuRef = useRef(null);
   const en = lang === 'en';
   const titles = labels[lang];
@@ -1107,21 +1106,8 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
   const year = new Date().getFullYear();
   const isHome = page === '';
 
-  useEffect(() => {
-    if (isWaitlistAction(page)) {
-      setClientSearch('');
-      return;
-    }
-    const sanitized = extractUtmSearch(window.location.search);
-    if (sanitized) {
-      sessionUtmSearch = sanitized;
-    }
-    setClientSearch(sessionUtmSearch);
-  }, [lang, page]);
-
-  const waitlistHref = isWaitlistAction(page)
-    ? pathFor(lang, 'waitlist')
-    : waitlistPathWithUtm(lang, clientSearch);
+  const waitlistHref = pathFor(lang, 'waitlist') + utm;
+  const languageSuffix = actionToken ? `#token=${encodeURIComponent(actionToken)}` : utm;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -1212,7 +1198,7 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
 
           <a
             className="gx-language"
-            href={pathFor(en ? 'zh-TW' : 'en', page) + (actionToken ? `#token=${encodeURIComponent(actionToken)}` : '')}
+            href={pathFor(en ? 'zh-TW' : 'en', page) + languageSuffix}
             lang={en ? 'zh-TW' : 'en'}
             hrefLang={en ? 'zh-TW' : 'en'}
             onClick={closeMenu}
@@ -1223,7 +1209,10 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
             className="gx-button gx-nav-cta"
             href={waitlistHref}
             aria-current={page === 'waitlist' ? 'page' : undefined}
-            onClick={closeMenu}
+            onClick={() => {
+              closeMenu();
+              if (!actionPage) trackWaitlistCta(lang, 'nav');
+            }}
           >
             {en ? 'Join waitlist' : '加入候補名單'}
           </a>
@@ -1243,7 +1232,7 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
 
       <main id="gigra-main" tabIndex="-1">
         {View ? (
-          <View lang={lang} waitlistHref={waitlistHref} />
+          <View lang={lang} waitlistHref={waitlistHref} utm={utm} />
         ) : (
           <>
             <PageHeading lang={lang} title={en ? 'Page not found' : '找不到頁面'} />
@@ -1284,6 +1273,7 @@ export default function Gigra({ lang = 'zh-TW', page = '', actionToken }) {
                 <a
                   key={index}
                   href={pages[index] === 'waitlist' ? waitlistHref : pathFor(lang, pages[index])}
+                  onClick={!actionPage && pages[index] === 'waitlist' ? () => trackWaitlistCta(lang, 'footer') : undefined}
                 >
                   {titles[index]}
                 </a>

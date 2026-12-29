@@ -1,9 +1,12 @@
+import { useContext } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import BrandMark from './BrandMark';
 import { duduClawVersion } from '../data/companyContent';
 import { HERO_CAPTURE } from '../gigra/demosData';
 
 export default function PanoramicMediaStrips({ lang = 'zh-TW' }) {
+  const utm = useContext(WaitlistUtmContext);
   const en = lang === 'en';
   const gigraHref = en ? '/en/gigra/' : '/gigra/';
 
@@ -51,7 +54,7 @@ export default function PanoramicMediaStrips({ lang = 'zh-TW' }) {
             <span className="ed-band__caption-code">GIGRA 07A CONSOLE · 0.4.0 (BUILD 690)</span>
             <span>{HERO_CAPTURE.caption[lang]}</span>
           </div>
-          <a className="inline-link" href={gigraHref}>
+          <a className="inline-link" href={withWaitlistUtm(gigraHref, utm)}>
             {en ? 'Open Dark 07A Console Preview' : '進入暗色 07A Console 預熱頁'}
             <ArrowRight size={15} aria-hidden="true" />
           </a>

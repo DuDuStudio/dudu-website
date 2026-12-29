@@ -1,8 +1,11 @@
+import { useContext } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
 import BrandMark from './BrandMark';
 import ecosystem from '../data/ecosystem.json';
 import { companyCopy, companyPathFor } from '../data/companyContent';
 
 const SiteFooter = ({ lang = 'zh-TW' }) => {
+  const utm = useContext(WaitlistUtmContext);
   const en = lang === 'en';
   const copy = companyCopy[lang].footer;
   const navCopy = companyCopy[lang].nav;
@@ -36,7 +39,7 @@ const SiteFooter = ({ lang = 'zh-TW' }) => {
               {site.name}
             </a>
           ))}
-          <a href={gigraHref}>Gigra</a>
+          <a href={withWaitlistUtm(gigraHref, utm)}>Gigra</a>
         </div>
 
         <div className="footer__grp">

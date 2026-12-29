@@ -1,3 +1,4 @@
+import { matchWaitlistActionPath } from '../src/gigra/waitlistActionPath.js';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
@@ -49,9 +50,6 @@ const actionPageCsp =
 
 const isShorthandActionPath = (pathname) =>
   /^\/(?:en\/)?gigra\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
-
-const isWaitlistActionPath = (pathname) =>
-  /^\/(?:en\/)?gigra\/waitlist\/(?:confirm|unsubscribe)(?:\/(?:index\.html)?)?$/.test(pathname);
 
 const legalDirectoryRedirects = new Map([
   ['/privacy', '/privacy.html'],
@@ -300,7 +298,7 @@ export function createSiteServer({
       if (file.physical === internalNotFoundPath || resolvedStaticPath.toLowerCase() === '/404.html') {
         return sendNotFound(request, response);
       }
-      const actionPage = isWaitlistActionPath(pathname) || isWaitlistActionPath(resolvedStaticPath);
+      const actionPage = matchWaitlistActionPath(request.url.split('?')[0]) || matchWaitlistActionPath(resolvedStaticPath);
       if (actionPage) applyActionPageHeaders(response);
 
       const extension = extname(file.physical).toLowerCase();

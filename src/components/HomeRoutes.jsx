@@ -1,8 +1,11 @@
+import { useContext } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import ecosystem from '../data/ecosystem.json';
 import { companyCopy } from '../data/companyContent';
 
 export default function HomeRoutes({ lang = 'zh-TW' }) {
+  const utm = useContext(WaitlistUtmContext);
   const copy = companyCopy[lang].routes;
   const quick = companyCopy[lang].quickContact;
   const { legalEntity } = ecosystem;
@@ -23,7 +26,7 @@ export default function HomeRoutes({ lang = 'zh-TW' }) {
             <span className="ed-index-row__code">{item.code}</span>
             <h3>{item.title}</h3>
             <p>{item.desc}</p>
-            <a className="ed-index-row__cta" href={item.href}>
+            <a className="ed-index-row__cta" href={withWaitlistUtm(item.href, utm)}>
               {item.cta}
               <ArrowRight size={15} aria-hidden="true" />
             </a>

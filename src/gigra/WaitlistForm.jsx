@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pathFor, utmKeys } from './data';
+import { pathFor } from './data';
 
 const endpoint = '/api/gigra/waitlist';
 const dawChoices = [
@@ -38,7 +38,7 @@ function OptionalSelect({ name, label, choices, en }) {
   );
 }
 
-export function WaitlistForm({ lang }) {
+export function WaitlistForm({ lang, utm }) {
   const en = lang === 'en';
   const [hydrated, setHydrated] = useState(false);
   const [status, setStatus] = useState('');
@@ -46,12 +46,12 @@ export function WaitlistForm({ lang }) {
     setHydrated(true);
   }, []);
   const messages = en ? {
-    success: 'Check your inbox and click the confirmation link to finish signing up. The link is valid for 7 days from signup.',
+    success: 'Check your inbox and click the confirmation link to finish signing up. A new verification period lasts 7 days. Resending during that period keeps the same expiry.',
     invalid_email: 'Enter a valid email address.',
     rate_limited: 'Too many requests. Please wait a minute and try again.',
     unavailable: 'We could not process your signup. Please try again later.',
   } : {
-    success: '請到信箱點擊確認連結完成登記。連結自首次登記起 7 天內有效。',
+    success: '請到信箱點擊確認連結完成登記。每次新驗證期間為 7 天，有效期間內重寄會沿用原到期時間。',
     invalid_email: '請輸入有效的電子郵件地址。',
     rate_limited: '操作次數過多，請稍候一分鐘再試。',
     unavailable: '目前無法處理登記，請稍後再試。',
@@ -61,14 +61,10 @@ export function WaitlistForm({ lang }) {
     event.preventDefault();
     if (status === 'loading' || status === 'success') return;
     const body = Object.fromEntries(new FormData(event.currentTarget));
-    const params = new URLSearchParams(window.location.search);
-    for (const key of utmKeys) {
-      if (params.has(key)) body[key] = params.get(key).slice(0, 200);
-    }
     setStatus('loading');
     let result;
     try {
-      result = await post(endpoint, { ...body, locale: lang });
+      result = await post(endpoint, { ...body, ...Object.fromEntries(new URLSearchParams(utm)), locale: lang });
     } catch {
       result = 'unavailable';
     }
@@ -123,8 +119,8 @@ export function WaitlistForm({ lang }) {
           : '本候補名單由嘟嘟數位科技有限公司（Dudu Technology Ltd.）蒐集，僅用於寄送 Gigra 上市、測試資格與版本更新通知。選填之 DAW／創作類型僅供開發優先序與測試邀請參考，不影響加入名單。'}</p>
         <p>
           {en
-            ? 'Stored on Google Cloud (Taiwan) and delivered via Resend (AWS Tokyo) with double opt-in. Unverified entries expire after 7 days and are automatically deleted. Open the unsubscribe link in any email and follow the page instructions to confirm deletion, or write to '
-            : '資料存於 Google Cloud 台灣機房，並經 Resend（透過 AWS 東京節點）寄送雙重驗證信。未驗證紀錄於 7 天後失效並自動刪除，您可隨時開啟信中的退訂連結，依頁面指示確認退訂並刪除資料，或來信 '}
+            ? 'Stored on Google Cloud (Taiwan) and delivered via Resend (AWS Tokyo) with double opt-in. When the verification period ends, links expire. If you sign up again before automatic deletion, a new verification period starts. Expired entries are typically deleted within 24 hours. Open the unsubscribe link in any email and follow the page instructions to confirm deletion, or write to '
+            : '資料存於 Google Cloud 台灣機房，並經 Resend（透過 AWS 東京節點）寄送雙重驗證信。驗證期間結束後，連結即失效。若在自動刪除前重新登記，會開始新的驗證期間。到期紀錄通常會在 24 小時內自動刪除。您可隨時開啟信中的退訂連結，依頁面指示確認退訂並刪除資料，或來信 '}
           <a href="mailto:info@dudustudio.monster">info@dudustudio.monster</a>
           {en ? '. See the ' : ' 辦理。詳見 '}
           <a href={pathFor(lang, 'privacy')}>{en ? 'Gigra Privacy Policy' : 'Gigra 隱私權政策'}</a>

@@ -1,3 +1,4 @@
+import { sanitizeUtm } from '../public/waitlist-utm.js';
 import { clientIp, createRateLimiter, createToken, isSameOrigin, isToken, normalizeSignup, sha256 } from './security.mjs';
 
 export const waitlistPath = '/api/gigra/waitlist';
@@ -72,6 +73,7 @@ export function createWaitlistHandler({ store, mailer, origin, proxyHops, allow 
     const unsubToken = createToken();
     const expiresAt = await store.createOrRefreshPending(sha256(signup.email), {
       ...signup,
+      utm: sanitizeUtm(body),
       confirmTokenHash: sha256(confirmToken),
       unsubTokenHash: sha256(unsubToken),
     });

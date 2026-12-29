@@ -10,7 +10,6 @@ export const securityHeaders = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://plausible.io; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self';",
 };
 
-export const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 export const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 export const createToken = () => randomBytes(32).toString('base64url');
 export const isToken = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
@@ -25,17 +24,11 @@ export function normalizeSignup(body) {
   if (email.length > 254 || local.length > 64 || local.startsWith('.') || local.endsWith('.') ||
       local.includes('..') || !emailPattern.test(email)) return null;
 
-  const utm = {};
-  for (const key of utmKeys) {
-    const value = cleanText(body[key], 200);
-    if (value) utm[key] = value;
-  }
   return {
     email,
     primaryDaw: cleanText(body.primaryDaw, 100),
     creationFocus: cleanText(body.creationFocus, 100),
     locale: body.locale === 'en' ? 'en' : 'zh-TW',
-    utm,
   };
 }
 

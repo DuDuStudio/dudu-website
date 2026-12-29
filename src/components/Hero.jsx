@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
+import { useContext, useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { companyCopy, companyPathFor, duduClawVersion } from '../data/companyContent';
 import { HERO_CAPTURE } from '../gigra/demosData';
 import PosterCrosshairs from './PosterCrosshairs';
 
 export default function Hero({ lang = 'zh-TW' }) {
+  const utm = useContext(WaitlistUtmContext);
   const [reel, setReel] = useState(1);
   const [hasCut, setHasCut] = useState(false);
   const en = lang === 'en';
@@ -89,7 +91,7 @@ export default function Hero({ lang = 'zh-TW' }) {
               <span className="cinema__coordinates mono">0{reel} / {active.frame}</span>
               {active.caption && <span className="cinema__capture-note">{active.caption}</span>}
             </div>
-            <a href={active.href} className="cinema__link" data-qa-primary-cta="true">
+            <a href={withWaitlistUtm(active.href, utm)} className="cinema__link" data-qa-primary-cta="true">
               <span>{active.name} {active.version}</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>

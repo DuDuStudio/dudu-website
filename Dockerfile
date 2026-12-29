@@ -15,6 +15,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --maxsockets=4
 COPY --from=build /app/dist/ ./dist/
 COPY server/*.mjs ./server/
+COPY public/waitlist-utm.js ./public/waitlist-utm.js
+COPY src/gigra/waitlistActionPath.js ./src/gigra/waitlistActionPath.js
 USER node
 EXPOSE 8080
 CMD ["node", "server/index.mjs"]

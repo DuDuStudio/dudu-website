@@ -1,3 +1,4 @@
+import { matchWaitlistActionPath } from './waitlistActionPath.js';
 import content from './content.json' with { type: 'json' };
 import ecosystem from '../data/ecosystem.json' with { type: 'json' };
 
@@ -39,42 +40,15 @@ export const pages = [
 
 export const isWaitlistAction = (page) => page === 'waitlist/confirm' || page === 'waitlist/unsubscribe';
 
-export const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
-
 export const pathFor = (lang, page = '') =>
   `${lang === 'en' ? '/en' : ''}/gigra${page ? `/${page}` : ''}/`;
 
-export function extractUtmSearch(search = '') {
-  if (typeof search !== 'string' || !search) return '';
-  const input = new URLSearchParams(search);
-  const filtered = new URLSearchParams();
-  for (const key of utmKeys) {
-    if (!input.has(key)) continue;
-    const value = input.get(key).replace(/\p{Cc}/gu, '').trim().slice(0, 200);
-    if (value) filtered.set(key, value);
-  }
-  const qs = filtered.toString();
-  return qs ? `?${qs}` : '';
-}
-
-export function waitlistPathWithUtm(lang, search = '') {
-  const base = pathFor(lang, 'waitlist');
-  const qs = extractUtmSearch(search);
-  return qs ? `${base}${qs}` : base;
-}
-
 export function matchGigra(pathname) {
+  const action = matchWaitlistActionPath(pathname);
+  if (action) return action;
   const path = pathname.replace(/\/+$/, '');
   const match = path.match(/^(\/en)?\/gigra(?:\/(.*))?$/);
-  if (!match) return null;
-  const rawPage = match[2] || '';
-  const page =
-    rawPage === 'waitlist/confirm/index.html'
-      ? 'waitlist/confirm'
-      : rawPage === 'waitlist/unsubscribe/index.html'
-        ? 'waitlist/unsubscribe'
-        : rawPage;
-  return { lang: match[1] ? 'en' : 'zh-TW', page };
+  return match ? { lang: match[1] ? 'en' : 'zh-TW', page: match[2] || '' } : null;
 }
 
 export function isKnownGigraPath(pathname) {

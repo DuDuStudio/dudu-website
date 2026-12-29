@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import BrandMark from './BrandMark';
 import { companyCopy, companyPathFor } from '../data/companyContent';
@@ -7,6 +8,7 @@ const menuLabel = 'MENU [04]';
 const closeLabel = 'CLOSE [×]';
 
 export default function Nav({ lang = 'zh-TW', page = 'home' }) {
+  const utm = useContext(WaitlistUtmContext);
   const drawer = useRef(null);
   const trigger = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -67,7 +69,7 @@ export default function Nav({ lang = 'zh-TW', page = 'home' }) {
       </div>
       <nav className="hud__fallback" hidden={drawerReady} aria-label={copy.ariaLabel}>
         {routes.map((route) => (
-          <a key={route.page} href={route.href} aria-current={page === route.page ? 'page' : undefined}>
+          <a key={route.page} href={withWaitlistUtm(route.href, utm)} aria-current={page === route.page ? 'page' : undefined}>
             {route.label}
           </a>
         ))}
@@ -97,7 +99,7 @@ export default function Nav({ lang = 'zh-TW', page = 'home' }) {
           <ol className="hud-drawer__grid">
             {routes.map((route, index) => (
               <li key={route.page}>
-                <a href={route.href} onClick={close} aria-current={page === route.page ? 'page' : undefined}>
+                <a href={withWaitlistUtm(route.href, utm)} onClick={close} aria-current={page === route.page ? 'page' : undefined}>
                   <span className="mono">0{index + 1}</span>
                   <span>{route.label}</span>
                   <ArrowUpRight aria-hidden="true" />

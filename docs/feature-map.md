@@ -107,4 +107,5 @@ GOMAXPROCS=2 UV_THREADPOOL_SIZE=2 node "$QA_RUNNER" \
    - 動作頁路由與直接存取其靜態 `index.html`（`/(en/)?gigra/waitlist/(confirm|unsubscribe)(/|/index.html)?`）一律回傳 `Cache-Control: no-store`、`Referrer-Policy: no-referrer`、`X-Robots-Tag: noindex, nofollow` 與零分析腳本 CSP；簡寫路徑（`/(en/)?gigra/(confirm|unsubscribe)(/|/index.html)?`）一律嚴格回傳 `404`。
    - 頁面的程式、樣式、字型與媒體均由同源提供。Plausible 以本地模組載入，只把統計事件送至 Plausible API。
    - `scripts/compliance-gate.mjs` 涵蓋 `src/`、`public/`、`dist/`、`docs/` 與根目錄 `.sh`，阻擋本機使用者家目錄、外接掛載磁碟區等主機絕對路徑與內部代號外洩，並驗證 `src/gigra/app-preview.html` 不含 `<script`、事件屬性、`javascript:` 或外部 `http(s)://` URL。
-5. **零 Cookie / 零 Storage UTM 透傳邊界**：僅允許純記憶體提取、正規化並保留 5 鍵白名單 UTM（`utm_source`、`utm_medium`、`utm_campaign`、`utm_term`、`utm_content`，單欄上限 200 字元，丟棄其餘查詢參數）至 `/gigra/waitlist/` 與 `/en/gigra/waitlist/`；**嚴禁**附加至 `/gigra/waitlist/confirm/` 或 `/gigra/waitlist/unsubscribe/`，且兩動作頁維持絕對零分析腳本。
+5. **候補 UTM 透傳**。從 URL 查詢字串讀取五個白名單鍵 `utm_source`、`utm_medium`、`utm_campaign`、`utm_content`、`utm_term`。每欄只接受登錄的公開活動標籤，輸入長度上限 64 字元。使用同分頁 `sessionStorage` 在雙語網站導覽與重載後帶入候補表單。確認及退訂頁排除 UTM 與所有分析腳本。
+6. **匿名 cohort**。新紀錄依 UTC 首次提交日、語系及四層 UTM 原子累加，首次有效確認在七天內（含精確邊界）時才累加確認數。退訂與到期刪除個別紀錄後保留匿名計數。

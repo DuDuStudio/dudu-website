@@ -1,3 +1,6 @@
+import { trackWaitlistCta } from '../gigra/waitlistAnalytics.js';
+import { useContext } from 'react';
+import { isWaitlistHref, withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { duduClawVersion } from '../data/companyContent';
@@ -170,6 +173,7 @@ const RESEARCH_NODES = {
 };
 
 export default function PlanBArchitectureSvg({ lang = 'zh-TW' }) {
+  const utm = useContext(WaitlistUtmContext);
   const data = RESEARCH_NODES[lang] || RESEARCH_NODES['zh-TW'];
   const [selectedId, setSelectedId] = useState(data.nodes[0].id);
 
@@ -337,7 +341,8 @@ export default function PlanBArchitectureSvg({ lang = 'zh-TW' }) {
               {selectedNode.links.map((link, idx) => (
                 <a
                   key={link.href}
-                  href={link.href}
+                  href={withWaitlistUtm(link.href, utm)}
+                  onClick={isWaitlistHref(link.href) ? () => trackWaitlistCta(lang, 'architecture') : undefined}
                   className={idx === 0 ? 'btn btn--primary' : 'inline-link'}
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}

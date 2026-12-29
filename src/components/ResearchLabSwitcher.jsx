@@ -1,3 +1,6 @@
+import { trackWaitlistCta } from '../gigra/waitlistAnalytics.js';
+import { useContext } from 'react';
+import { withWaitlistUtm, WaitlistUtmContext } from '../gigra/useWaitlistUtm.js';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
@@ -289,6 +292,7 @@ function GamesPreview({ preview }) {
 }
 
 export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
+  const utm = useContext(WaitlistUtmContext);
   const en = lang === 'en';
   const copy = companyCopy[lang].labSwitcher;
   const [activeId, setActiveId] = useState(copy.lines[0].id);
@@ -382,7 +386,7 @@ export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
                 <div className="lab-info__actions">
                   <a
                     className="btn btn--primary"
-                    href={line.primaryHref}
+                    href={withWaitlistUtm(line.primaryHref, utm)}
                     target={line.external ? '_blank' : undefined}
                     rel={line.external ? 'noopener noreferrer' : undefined}
                   >
@@ -396,7 +400,8 @@ export default function ResearchLabSwitcher({ lang = 'zh-TW' }) {
                   {line.secondaryCta && line.secondaryHref && (
                     <a
                       className="inline-link"
-                      href={line.secondaryHref}
+                      href={withWaitlistUtm(line.secondaryHref, utm)}
+                      onClick={line.id === 'gigra' ? () => trackWaitlistCta(lang, 'research_lab') : undefined}
                       target={line.secondaryHref.startsWith('http') ? '_blank' : undefined}
                       rel={line.secondaryHref.startsWith('http') ? 'noopener noreferrer' : undefined}
                     >

@@ -1,23 +1,26 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { FieldValue } from '@google-cloud/firestore';
+import { cohortCollection, cohortKey } from '../cohort.mjs';
+import { readCohortReport } from '../scripts/waitlist-cohorts.mjs';
+import { extractUtmSearch } from '../../public/waitlist-utm.js';
+import { withWaitlistUtm } from '../../src/gigra/useWaitlistUtm.js';
 import { createResendMailer } from '../email.mjs';
 import { createFirestoreStore, PENDING_TTL_MS, RESEND_COOLDOWN_MS } from '../firestore.mjs';
 import { createSiteServer, resolveProxyHops } from '../index.mjs';
-import { createRateLimiter, sha256 } from '../security.mjs';
+import { createRateLimiter, isToken, sha256 } from '../security.mjs';
 import {
-  extractUtmSearch,
   isKnownGigraPath,
   isWaitlistAction,
   matchGigra,
   pages as gigraPages,
   resolveWaitlistActionToken,
-  waitlistPathWithUtm,
 } from '../../src/gigra/data.js';
 import { scanTextForForbidden, stripNginxComments, validateNginxConfig } from '../../scripts/compliance-gate.mjs';
 import {
@@ -100,49 +103,131 @@ after(() => rm(distDir, { recursive: true, force: true }));
 
 function memoryFirestore() {
   const records = new Map();
+  const cohorts = new Map();
+  const collections = { waitlist_entries: records, [cohortCollection]: cohorts };
+  let version = 0;
   let writes = 0;
-  let pending = Promise.resolve();
-  const snapshot = (id) => ({ data: () => records.get(id), ref: id });
+  let retries = 0;
+  let failCommit = false;
+  let rendezvous;
+  const snapshot = (ref, map) => ({
+    id: ref.id,
+    ref,
+    data: () => structuredClone(map.get(ref.id)),
+  });
+
+  function query(collection, filters = []) {
+    return {
+      collection,
+      filters,
+      where: (key, operator, value) => query(collection, [...filters, { key, operator, value }]),
+      limit: (limit) => ({ ...query(collection, filters), max: limit }),
+      async get() {
+        return select(this, collections[collection]);
+      },
+    };
+  }
+
+  function select(target, map) {
+    const docs = [...map].filter(([, row]) => target.filters.every(({ key, operator, value }) => {
+      if (operator === '>=') return row[key] >= value;
+      if (operator === '<=') return row[key] <= value;
+      assert.equal(operator, 'array-contains');
+      return row[key]?.includes(value);
+    })).map(([id]) => snapshot({ collection: target.collection, id }, map));
+    return { docs: docs.slice(0, target.max) };
+  }
+
+  function applyFields(original, fields) {
+    const next = { ...original };
+    for (const [key, value] of Object.entries(fields)) {
+      if (deletion.isEqual(value)) delete next[key];
+      else if (value && typeof value.operand === 'number' && FieldValue.increment(value.operand).isEqual(value)) {
+        next[key] = (next[key] ?? 0) + value.operand;
+      } else next[key] = value;
+    }
+    return next;
+  }
+
   const db = {
-    collection(name) {
-      assert.equal(name, 'waitlist_entries');
+    collection(collection) {
+      assert.ok(Object.hasOwn(collections, collection));
       return {
-        doc: (id) => ({ id, get: async () => snapshot(id) }),
-        where: (key, operator, value) => ({
-          limit: () => ({ query: true, key, operator, value }),
-        }),
+        ...query(collection),
+        doc: (id) => ({ id, collection, get: async () => snapshot({ id, collection }, collections[collection]) }),
       };
     },
-    runTransaction(operation) {
-      const result = pending.then(() => operation({
-        async get(target) {
-          if (!target.query) return snapshot(target.id);
-          const match = [...records].find(([, entry]) =>
-            target.operator === 'array-contains' ? entry[target.key]?.includes(target.value) : entry[target.key] === target.value);
-          return { docs: match ? [snapshot(match[0])] : [] };
-        },
-        set(ref, data) {
-          writes += 1;
-          records.set(ref.id, data);
-        },
-        update(id, fields) {
-          writes += 1;
-          const entry = records.get(id);
-          for (const [key, value] of Object.entries(fields)) {
-            if (deletion.isEqual(value)) delete entry[key];
-            else entry[key] = value;
+    async runTransaction(operation) {
+      for (;;) {
+        const readVersion = version;
+        const draft = Object.fromEntries(Object.entries(collections).map(([name, map]) => [name, new Map(map)]));
+        let changed = 0;
+        const result = await operation({
+          async get(target) {
+            assert.equal(changed, 0, 'Firestore requires reads before writes');
+            const map = draft[target.collection];
+            return target.filters ? select(target, map) : snapshot(target, map);
+          },
+          set(ref, data, options) {
+            const map = draft[ref.collection];
+            map.set(ref.id, applyFields(options?.merge ? map.get(ref.id) : {}, data));
+            changed += 1;
+          },
+          update(ref, data) {
+            const map = draft[ref.collection];
+            assert.ok(map.has(ref.id), 'Firestore update requires an existing document');
+            map.set(ref.id, applyFields(map.get(ref.id), data));
+            changed += 1;
+          },
+          delete(ref) {
+            draft[ref.collection].delete(ref.id);
+            changed += 1;
+          },
+        });
+        if (rendezvous) {
+          const pair = rendezvous;
+          pair.remaining -= 1;
+          if (pair.remaining === 0) {
+            rendezvous = undefined;
+            pair.release();
           }
-        },
-        delete(id) {
-          writes += 1;
-          records.delete(id);
-        },
-      }));
-      pending = result.catch(() => {});
-      return result;
+          await pair.ready;
+        }
+        if (changed === 0) return result;
+        if (failCommit) {
+          failCommit = false;
+          throw new Error('injected atomic commit failure');
+        }
+        if (readVersion !== version) {
+          retries += 1;
+          continue;
+        }
+        for (const [name, map] of Object.entries(draft)) {
+          collections[name].clear();
+          for (const [id, row] of map) collections[name].set(id, row);
+        }
+        writes += changed;
+        version += 1;
+        return result;
+      }
     },
   };
-  return { db, records, writes: () => writes };
+  return {
+    db, records, cohorts, writes: () => writes, retries: () => retries,
+    failNextCommit: () => { failCommit = true; },
+    interleaveNextPair: () => {
+      const { promise, resolve } = Promise.withResolvers();
+      rendezvous = { remaining: 2, ready: promise, release: resolve };
+    },
+    expirePending: (time) => {
+      for (const [id, record] of records) {
+        if (record.expiresAt?.getTime() <= time) {
+          records.delete(id);
+          version += 1;
+        }
+      }
+    },
+  };
 }
 
 function token(url) {
@@ -190,7 +275,7 @@ test('signup normalizes the email and stores optional answers, locale, UTM and h
   assert.equal(entry.creationFocus, signup.creationFocus);
   assert.equal(entry.locale, 'en');
   assert.deepEqual(entry.utm, Object.fromEntries(Object.entries(signup).filter(([key]) => key.startsWith('utm_'))));
-  assert.equal(entry.expiresAt.getTime(), f.now() + PENDING_TTL_MS);
+  assert.equal(entry.expiresAt.getTime(), f.now() + PENDING_TTL_MS + 1);
   assert.equal(f.mail.length, 1);
   const { confirmUrl, unsubscribeUrl } = f.mail[0];
   for (const url of [confirmUrl, unsubscribeUrl]) {
@@ -239,7 +324,7 @@ test('GET preloads both pages without mutations and explicit POST confirms once'
     assert.equal(link.headers.get('x-robots-tag'), 'noindex, nofollow');
   }
   assert.equal((await f.get(`${api}/confirm?token=${token(confirmUrl)}`)).status, 405);
-  assert.equal(f.writes(), 1);
+  assert.equal(f.writes(), 2);
   assert.equal((await f.post(api + '/confirm', { token: token(confirmUrl) })).status, 200);
   const entry = f.records.get(emailHash);
   assert.equal(entry.status, 'confirmed');
@@ -253,7 +338,7 @@ test('GET preloads both pages without mutations and explicit POST confirms once'
 test('confirmation rejects expired tokens before Firestore TTL deletion', async (t) => {
   const f = await fixture(t);
   await f.post(api, signup);
-  f.advance(PENDING_TTL_MS);
+  f.advance(PENDING_TTL_MS + 1);
   const response = await f.post(api + '/confirm', { token: token(f.mail[0].confirmUrl) });
   assert.equal(response.status, 410);
   assert.deepEqual(await response.json(), { error: 'expired_token' });
@@ -270,6 +355,209 @@ test('unsubscribe permanently deletes a confirmed record using a previous email 
   assert.equal((await f.post(api + '/unsubscribe', { token: token(f.mail[0].unsubscribeUrl) })).status, 200);
   assert.equal(f.records.size, 0);
   assert.equal(await f.store.findByEmailHash(emailHash), null);
+});
+
+test('cohort submission pins UTC date, locale and four UTMs through mock transaction retries and resends', async (t) => {
+  const f = await fixture(t, { max: 20 });
+  const before = f.now();
+  const changed = { ...signup, locale: 'zh-TW', utm_source: 'threads', utm_medium: 'social', utm_campaign: 'gigra_beta' };
+  f.interleaveNextPair();
+  const attempts = await Promise.all(Array.from({ length: 4 }, () => f.post(api, signup)));
+  assert.deepEqual(attempts.map(({ status }) => status), [200, 200, 200, 200]);
+  assert.equal(f.mail.length, 1);
+  assert.ok(f.retries() > 0, 'concurrent submissions must exercise transaction retry');
+  const pinned = f.records.get(emailHash);
+  assert.equal(pinned.cohortDate, '2026-12-22');
+  assert.equal(pinned.cohortKey, '2026-12-22|en|newsletter|email|launch|link');
+  assert.equal(pinned.createdAt.getTime(), before);
+  assert.equal(pinned.cohortLocale, 'en');
+  assert.equal(pinned.cohortSubmissionCounted, true);
+  assert.deepEqual(pinned.cohortUtm, { utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'launch', utm_content: 'link' });
+  f.advance(24 * 60 * 60 * 1000);
+  assert.equal((await f.post(api, changed)).status, 200);
+  assert.equal(f.mail.length, 2);
+  assert.match(f.mail[1].confirmUrl, /\/gigra\/waitlist/);
+  const latest = f.records.get(emailHash);
+  for (const key of ['cohortDate', 'createdAt', 'cohortLocale', 'cohortUtm', 'cohortKey', 'cohortSubmissionCounted', 'expiresAt', 'utm']) {
+    assert.deepEqual(latest[key], pinned[key]);
+  }
+  assert.deepEqual([...f.cohorts.values()], [{
+    date: '2026-12-22', locale: 'en', ...pinned.cohortUtm, submissions: 1, confirmedWithin7d: 0,
+  }]);
+  const retries = f.retries();
+  f.interleaveNextPair();
+  const confirmations = await Promise.all(f.mail.map(({ confirmUrl }) => f.post(api + '/confirm', { token: token(confirmUrl) })));
+  assert.deepEqual(confirmations.map(({ status }) => status).sort(), [200, 400]);
+  assert.ok(f.retries() > retries, 'concurrent confirmations must exercise transaction retry');
+  assert.equal([...f.cohorts.values()][0].confirmedWithin7d, 1);
+  assert.equal(f.records.get(emailHash).cohortConfirmedCounted, true);
+});
+
+test('separate signups share one cohort atomically and an aborted transaction leaves both collections unchanged', async (t) => {
+  const f = await fixture(t, { max: 20 });
+  f.interleaveNextPair();
+  const responses = await Promise.all([signup, { ...signup, email: 'other@example.invalid' }].map((body) => f.post(api, body)));
+  assert.deepEqual(responses.map(({ status }) => status), [200, 200]);
+  assert.equal(f.cohorts.size, 1);
+  assert.equal([...f.cohorts.values()][0].submissions, 2);
+  assert.ok(f.retries() > 0);
+  const id = sha256('third@example.invalid');
+  const entry = { locale: 'en', utm: signup, confirmTokenHash: 'third-confirm', unsubTokenHash: 'third-unsub' };
+  f.failNextCommit();
+  await assert.rejects(f.store.createOrRefreshPending(id, entry), /atomic commit/);
+  assert.equal(f.records.has(id), false);
+  assert.equal([...f.cohorts.values()][0].submissions, 2);
+  await f.store.createOrRefreshPending(id, entry);
+  f.failNextCommit();
+  await assert.rejects(f.store.confirmByTokenHash('third-confirm'), /atomic commit/);
+  assert.equal(f.records.get(id).status, 'pending');
+  assert.equal([...f.cohorts.values()][0].confirmedWithin7d, 0);
+  assert.equal(await f.store.confirmByTokenHash('third-confirm'), 'confirmed');
+  assert.equal([...f.cohorts.values()][0].confirmedWithin7d, 1);
+  await Promise.all(f.mail.map(({ confirmUrl }) => f.post(api + '/confirm', { token: token(confirmUrl) })));
+  assert.equal([...f.cohorts.values()][0].confirmedWithin7d, 3);
+  assert.equal(await f.store.confirmByTokenHash('third-confirm'), 'invalid');
+});
+
+test('exactly seven days counts, but a fresh confirmation link after seven days does not', async (t) => {
+  const f = await fixture(t, { max: 20 });
+  await f.post(api, signup);
+  const late = { ...signup, email: 'late@example.invalid' };
+  await f.post(api, late);
+  const originalLate = token(f.mail[1].confirmUrl);
+  f.advance(PENDING_TTL_MS);
+  const exact = await f.post(api + '/confirm', { token: token(f.mail[0].confirmUrl) });
+  assert.equal(exact.status, 200);
+  assert.equal(f.records.get(emailHash).confirmedAt.getTime() - f.records.get(emailHash).createdAt.getTime(), PENDING_TTL_MS);
+  assert.equal(f.records.get(emailHash).cohortConfirmedCounted, true);
+  f.advance(1);
+  assert.equal((await f.post(api + '/confirm', { token: originalLate })).status, 410);
+  await f.post(api, { ...late, utm_source: 'threads' });
+  assert.equal((await f.post(api + '/confirm', { token: originalLate })).status, 400);
+  assert.equal((await f.post(api + '/confirm', { token: token(f.mail[2].confirmUrl) })).status, 200);
+  const lateEntry = f.records.get(sha256(late.email));
+  assert.equal(lateEntry.confirmedAt.getTime() - lateEntry.createdAt.getTime(), PENDING_TTL_MS + 1);
+  assert.equal(lateEntry.cohortConfirmedCounted, undefined);
+  assert.deepEqual([...f.cohorts.values()].map(({ submissions, confirmedWithin7d }) => [submissions, confirmedWithin7d]), [[2, 1]]);
+});
+
+test('TTL and unsubscribe remove individual records while retaining anonymous counts and invalidating old tokens', async (t) => {
+  const f = await fixture(t, { max: 20 });
+  await f.post(api, signup);
+  await f.post(api, { ...signup, email: 'confirmed@example.invalid' });
+  await f.post(api, { ...signup, email: 'unsubscribed@example.invalid' });
+  assert.equal((await f.post(api + '/confirm', { token: token(f.mail[1].confirmUrl) })).status, 200);
+  for (const { confirmUrl, unsubscribeUrl } of f.mail.slice(1)) {
+    assert.equal((await f.post(api + '/unsubscribe', { token: token(unsubscribeUrl) })).status, 200);
+    assert.equal((await f.post(api + '/confirm', { token: token(confirmUrl) })).status, 400);
+    assert.equal((await f.post(api + '/unsubscribe', { token: token(unsubscribeUrl) })).status, 400);
+  }
+  f.advance(PENDING_TTL_MS + 1);
+  const expiring = token(f.mail[0].confirmUrl);
+  assert.equal((await f.post(api + '/confirm', { token: expiring })).status, 410);
+  f.expirePending(f.now());
+  assert.equal(f.records.size, 0);
+  assert.equal((await f.post(api + '/confirm', { token: expiring })).status, 400);
+  assert.deepEqual([...f.cohorts.values()].map(({ submissions, confirmedWithin7d }) => [submissions, confirmedWithin7d]), [[3, 1]]);
+});
+
+test('existing entries can resend and confirm without being backfilled into anonymous cohorts', async (t) => {
+  const f = await fixture(t);
+  const previousDate = new Date(f.now() - RESEND_COOLDOWN_MS);
+  f.records.set(emailHash, {
+    email: 'artist@example.net', locale: 'en', utm: { utm_source: 'legacy' },
+    status: 'pending', lastSendAttemptAt: previousDate, expiresAt: new Date(f.now() + PENDING_TTL_MS),
+    confirmTokenHashes: [], unsubTokenHashes: [],
+  });
+  await f.post(api, signup);
+  assert.equal((await f.post(api + '/confirm', { token: token(f.mail[0].confirmUrl) })).status, 200);
+  const entry = f.records.get(emailHash);
+  assert.deepEqual(entry.utm, { utm_source: 'legacy' });
+  assert.equal(entry.cohortDate, undefined);
+  assert.equal(entry.cohortConfirmedCounted, undefined);
+  assert.equal(f.cohorts.size, 0);
+});
+
+test('retired campaign uses its saved cohort key in confirmation and preserves the historical report label', async (t) => {
+  const f = await fixture(t);
+  await f.post(api, signup);
+  const [activeKey, active] = [...f.cohorts][0];
+  const label = 'retired_synthetic_campaign';
+  assert.equal(extractUtmSearch('?utm_campaign=' + label), '');
+  const retiredKey = activeKey.replace('|launch|', '|' + label + '|');
+  const retired = { ...active, utm_campaign: label };
+  f.cohorts.set(retiredKey, retired);
+  const entry = f.records.get(emailHash);
+  Object.assign(entry, { cohortKey: retiredKey, cohortUtm: { ...entry.cohortUtm, utm_campaign: label } });
+  const noneKey = activeKey.replace('|launch|', '|(none)|');
+  f.cohorts.set(noneKey, { ...active, utm_campaign: '(none)' });
+
+  assert.equal((await f.post(api + '/confirm', { token: token(f.mail[0].confirmUrl) })).status, 200);
+  const confirmed = { ...retired, confirmedWithin7d: 1 };
+  assert.deepEqual(f.cohorts.get(retiredKey), confirmed);
+  assert.equal(f.cohorts.get(noneKey).confirmedWithin7d, 0);
+  assert.equal(f.cohorts.get(activeKey).confirmedWithin7d, 0);
+  assert.deepEqual((await readCohortReport(f.db)).groups.find((row) => row.utm_campaign === label), confirmed);
+
+  const input = join(distDir, 'retired-cohort-test.json');
+  await writeFile(input, JSON.stringify([{ ...confirmed, cohortKey: retiredKey }]));
+  const output = execFileSync(process.execPath, ['server/scripts/waitlist-cohorts.mjs', '--input', input], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(output), {
+    groups: [confirmed], totals: { submissions: 1, confirmedWithin7d: 1 },
+  });
+});
+
+test('anonymous CLI never emits token-shaped or unregistered UTM labels, with or without a cohort key', async () => {
+  const privateValue = 't' + 'abc123_-'.repeat(5) + 'yz';
+  assert.equal(isToken(privateValue), true);
+  const row = {
+    date: '2026-12-22', locale: 'en',
+    utm_source: 'newsletter', utm_medium: 'email', utm_campaign: privateValue,
+    utm_content: 'unregistered-label', submissions: 2, confirmedWithin7d: 1,
+  };
+  const safeRow = { ...row, utm_campaign: '(none)', utm_content: '(none)' };
+  const input = join(distDir, 'unsafe-historical-cohort-test.json');
+  const args = ['server/scripts/waitlist-cohorts.mjs', '--input', input];
+
+  for (const cohort of [row, { ...row, cohortKey: cohortKey(safeRow) }]) {
+    await writeFile(input, JSON.stringify([cohort]));
+    const output = execFileSync(process.execPath, args, { encoding: 'utf8' });
+    assert.ok(!output.includes(privateValue));
+    assert.deepEqual(JSON.parse(output), {
+      groups: [safeRow], totals: { submissions: 2, confirmedWithin7d: 1 },
+    });
+  }
+
+  const unsafeKey = cohortKey({ ...safeRow, utm_campaign: privateValue });
+  await writeFile(input, JSON.stringify([{ ...row, cohortKey: unsafeKey }]));
+  const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /Cohort key does not match/);
+  assert.ok(!result.stderr.includes(privateValue));
+});
+
+test('anonymous report filters UTC dates, groups counts and exposes only the allowed dimensions', async (t) => {
+  const f = await fixture(t);
+  await f.post(api, { ...signup, utm_source: 'user@example.invalid', utm_campaign: 'a'.repeat(64), utm_content: 'alice-smith' });
+  const [id, row] = [...f.cohorts][0];
+  assert.equal(id, '2026-12-22|en|(none)|email|(none)|(none)');
+  assert.equal(f.records.get(emailHash).utm.utm_term, 'daw');
+  const extra = { email: 'user@example.invalid', token: 'private-token', emailHash, individualId: 'private-id' };
+  const later = { ...row, date: '2026-12-23', locale: 'zh-TW' };
+  f.cohorts.set(id.replace('2026-12-22|en', '2026-12-23|zh-TW'), later);
+  const range = { from: '2026-12-22', to: '2026-12-22' };
+  assert.deepEqual(await readCohortReport(f.db), { groups: [row, later], totals: { submissions: 2, confirmedWithin7d: 0 } });
+  const report = await readCohortReport(f.db, range);
+  assert.deepEqual(report, { groups: [row], totals: { submissions: 1, confirmedWithin7d: 0 } });
+  const input = join(distDir, 'anonymous-cohort-test.json');
+  await writeFile(input, JSON.stringify([{ ...row, ...extra }, { ...row, utm_source: extra.email, ...extra }, later]));
+  const args = ['server/scripts/waitlist-cohorts.mjs', '--input', input, '--from', range.from, '--to', range.to];
+  const output = execFileSync(process.execPath, args, { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(output), { groups: [{ ...row, submissions: 2 }], totals: { submissions: 2, confirmedWithin7d: 0 } });
+  assert.doesNotMatch(output, /example\.invalid|private-|emailHash|individualId|utm_term|@|[a-f0-9]{64}/);
+  await assert.rejects(readCohortReport(f.db, { from: '2026-02-30' }), /valid UTC/);
+  await assert.rejects(readCohortReport(f.db, { from: range.from, to: '2026-12-21' }), /on or before/);
 });
 
 test('serves health, directory indexes, SPA, gzip, caching and security headers', async (t) => {
@@ -558,36 +846,17 @@ test('warns in production when TRUSTED_PROXY_HOPS is not explicitly configured',
   assert.match(serverWarnings[0], /TRUSTED_PROXY_HOPS/);
 });
 
-test('extractUtmSearch and waitlistPathWithUtm retain only the 5 valid UTM keys with 200-char clamping', () => {
-  const longCampaign = 'c'.repeat(250);
-  const query = `?utm_source=threads&utm_medium=social&utm_campaign=${longCampaign}&utm_term=mac_daw&utm_content=hero_cta&token=secret123&email=user@example.com&fbclid=ignore_me`;
-
-  const sanitized = extractUtmSearch(query);
-  assert.ok(sanitized.startsWith('?'));
-  assert.doesNotMatch(sanitized, /token=|email=|fbclid=/);
-  const sanitizedParams = new URLSearchParams(sanitized);
-  assert.equal(sanitizedParams.get('utm_source'), 'threads');
-  assert.equal(sanitizedParams.get('utm_campaign'), 'c'.repeat(200));
-  assert.equal(extractUtmSearch('?token=secret&fbclid=123'), '');
-  assert.equal(extractUtmSearch(''), '');
-
-  const zhUrl = new URL(waitlistPathWithUtm('zh-TW', query), origin);
-  assert.equal(zhUrl.pathname, '/gigra/waitlist/');
-  assert.equal(zhUrl.searchParams.get('utm_source'), 'threads');
-  assert.equal(zhUrl.searchParams.get('utm_medium'), 'social');
-  assert.equal(zhUrl.searchParams.get('utm_campaign'), 'c'.repeat(200));
-  assert.equal(zhUrl.searchParams.get('utm_term'), 'mac_daw');
-  assert.equal(zhUrl.searchParams.get('utm_content'), 'hero_cta');
-  assert.equal(zhUrl.searchParams.get('token'), null);
-  assert.equal(zhUrl.searchParams.get('email'), null);
-  assert.equal(zhUrl.searchParams.get('fbclid'), null);
-
-  const enUrl = new URL(waitlistPathWithUtm('en', '?utm_source=newsletter&utm_medium=   &ref=other'), origin);
-  assert.equal(enUrl.pathname, '/en/gigra/waitlist/');
-  assert.equal(enUrl.search, '?utm_source=newsletter');
-
-  assert.equal(waitlistPathWithUtm('zh-TW', ''), '/gigra/waitlist/');
-  assert.equal(waitlistPathWithUtm('en', '?token=abc&foo=bar'), '/en/gigra/waitlist/');
+test('UTM accepts five registered labels and rejects free text, overlength and unrelated query keys', () => {
+  const input = '?utm_source=Threads&utm_medium=social&utm_campaign=launch&utm_term=mac_daw&utm_content=hero_cta';
+  const expected = '?utm_source=threads&utm_medium=social&utm_campaign=launch&utm_content=hero_cta&utm_term=mac_daw';
+  assert.equal(extractUtmSearch(input + '&token=secret&email=user@example.invalid&fbclid=ignored'), expected);
+  assert.equal(extractUtmSearch('?utm_source=user%40example.invalid&utm_medium=0912345678&utm_term=alice-smith'), '');
+  assert.equal(extractUtmSearch('?utm_campaign=' + 'c'.repeat(250)), '');
+  assert.equal(extractUtmSearch('?utm_campaign=launch%00'), '');
+  assert.equal(extractUtmSearch('?utm_source=newsletter&utm_medium=   &ref=other'), '?utm_source=newsletter');
+  assert.equal(withWaitlistUtm('/en/gigra/waitlist/', expected), '/en/gigra/waitlist/' + expected);
+  assert.equal(withWaitlistUtm('/gigra/waitlist/confirm/', expected), '/gigra/waitlist/confirm/');
+  assert.equal(withWaitlistUtm('/en/gigra/waitlist/unsubscribe/', expected), '/en/gigra/waitlist/unsubscribe/');
 });
 
 test('compliance gate blocks host absolute paths and docs stay portable and aligned', async () => {

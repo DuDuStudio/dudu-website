@@ -21,7 +21,9 @@ node server/index.mjs
 
 首頁底部四格索引切換 Gigra、Vettalon、DuDuClaw 與 Harbor Dusk 的實機畫面。各頁右上選單提供四個入口與雙語切換，可用 Escape 關閉並回到開啟選單的按鈕。抽屜尚未就緒時，頁首直接提供這四個連結。系統啟用減少動態效果時，影帶直接切換。
 
-網站正式環境以 Node.js 22 同時提供 `dist/` 與同源候補名單 API。`npm test` 使用記憶體 Firestore 與假寄信服務，正式環境設定見 [Gigra 候補名單上線手冊](docs/ops/gigra-waitlist-setup.md)。
+網站正式環境以 Node.js 22 同時提供 `dist/` 與同源候補名單 API。`npm test` 使用記憶體 Firestore 與假寄信服務，正式環境設定見 [Gigra 候補名單上線手冊](docs/ops/gigra-waitlist-setup.md)。有 Chrome 時，在建置後為 `npm test` 設定 `CHROME_BIN` 可加跑本機瀏覽器驗收。
+
+Gigra 的候補 CTA 會傳遞公開活動 UTM，並依首次提交日期、語系及四層 UTM 統計提交與七天內確認。匿名報表 CLI 的用法見 [候補名單上線手冊](docs/ops/gigra-waitlist-setup.md#5-匿名-cohort-報表)。
 
 ## 專案結構
 

@@ -1,3 +1,4 @@
+import { matchWaitlistActionPath } from './gigra/waitlistActionPath.js';
 import { useEffect, useState } from 'react';
 import App from './App';
 import Gigra from './gigra/Gigra';
@@ -75,7 +76,7 @@ export default function Router() {
       if (url.origin !== window.location.origin || !isSpaManagedPath(url.pathname)) {
         return;
       }
-      if (isWaitlistAction(matchGigra(url.pathname)?.page)) return;
+      if (matchWaitlistActionPath(window.location.pathname) || matchWaitlistActionPath(url.pathname)) return;
 
       const legacyTarget = resolveLegacyCompanyHash(url.pathname, url.hash);
       if (legacyTarget) {
@@ -115,9 +116,11 @@ export default function Router() {
     : undefined;
 
   useEffect(() => {
-    if (actionPage && /\/index\.html$/i.test(pathname)) {
+    if (actionPage) {
       const canonical = gigraPathFor(route.lang, route.page);
-      window.history.replaceState(null, '', canonical + window.location.search + window.location.hash);
+      if (pathname !== canonical) {
+        window.history.replaceState(null, '', canonical + window.location.search + window.location.hash);
+      }
     }
     if (route.kind === 'gigra') {
       applyGigraMetadata(route.lang, route.page);
