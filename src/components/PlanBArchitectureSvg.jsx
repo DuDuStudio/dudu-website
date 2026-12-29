@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { duduClawVersion } from '../data/companyContent';
 
 const RESEARCH_NODES = {
   'zh-TW': {
@@ -32,7 +33,7 @@ const RESEARCH_NODES = {
         track: '企業 AI 治理',
         name: 'DuDuClaw & OS',
         short: '人機共駕與隔離專機',
-        version: 'v1.89.0 / OS pre-GA',
+        version: `${duduClawVersion} / OS pre-GA`,
         license: 'Apache-2.0 核心 · 台灣商業導入授權經銷',
         substrate: '本地端三段權限閘門（Allow / Ask / Block）＋ Yocto 唯讀根目錄 A/B 專機映像',
         channel: '原廠研發文件 · 台灣企業導入由總經銷 Future Corp 承接',
@@ -122,7 +123,7 @@ const RESEARCH_NODES = {
         track: 'AI Governance',
         name: 'DuDuClaw & OS',
         short: 'Human-in-the-Loop AI',
-        version: 'v1.89.0 / OS pre-GA',
+        version: `${duduClawVersion} / OS pre-GA`,
         license: 'Apache-2.0 Core · Taiwan Authorized Distributor',
         substrate: 'Local three-stage action gate (Allow / Ask / Block) + Yocto read-only A/B appliance image',
         channel: 'Vendor R&D & docs · Taiwan enterprise rollout handled by Future Corp',

@@ -1,6 +1,7 @@
 import ecosystem from './ecosystem.json' with { type: 'json' };
 
 export const companyOrigin = 'https://www.dudustudio.monster';
+export const duduClawVersion = 'v1.89.1';
 
 export const companyPages = [
   { lang: 'zh-TW', page: 'home', path: '/' },
@@ -176,6 +177,7 @@ export function companyStructuredData(lang, page = 'home') {
         itemOffered: {
           '@type': 'SoftwareApplication',
           name: 'DuDuClaw',
+          softwareVersion: duduClawVersion,
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'macOS, Linux, Windows',
           url: 'https://duduclaw.dudustudio.monster/',
@@ -351,7 +353,7 @@ export const companyCopy = {
       versionsLabel: '公開版本索引',
       versions: [
         { name: 'Vettalon', version: 'v0.17.0', note: '離線 Rust 稽核' },
-        { name: 'DuDuClaw', version: 'v1.89.0', note: '人機共駕平台' },
+        { name: 'DuDuClaw', version: duduClawVersion, note: '人機共駕平台' },
         { name: 'Gigra', version: '0.4.0', note: 'Apple silicon 封閉私測' },
       ],
     },
@@ -406,7 +408,7 @@ export const companyCopy = {
           id: 'duduclaw',
           name: 'DuDuClaw',
           tag: '企業治理',
-          version: 'v1.89.0',
+          version: duduClawVersion,
           tone: 'duduclaw',
           oneLiner: '部署於自有設備的人機共駕 AI 員工平台，搭配 Yocto 隔離專機 DuDuClaw-OS（pre-GA）。',
           primaryCta: '產品與文件（原廠）',
@@ -610,7 +612,7 @@ export const companyCopy = {
       versionsLabel: 'Public release index',
       versions: [
         { name: 'Vettalon', version: 'v0.17.0', note: 'Offline Rust Audit' },
-        { name: 'DuDuClaw', version: 'v1.89.0', note: 'Local AI Staff' },
+        { name: 'DuDuClaw', version: duduClawVersion, note: 'Local AI Staff' },
         { name: 'Gigra', version: '0.4.0', note: 'Private Test' },
       ],
     },
@@ -665,7 +667,7 @@ export const companyCopy = {
           id: 'duduclaw',
           name: 'DuDuClaw',
           tag: 'Governance',
-          version: 'v1.89.0',
+          version: duduClawVersion,
           tone: 'duduclaw',
           oneLiner: 'Local-first human-in-the-loop AI staff platform paired with Yocto DuDuClaw-OS (pre-GA).',
           primaryCta: 'Product & Docs',

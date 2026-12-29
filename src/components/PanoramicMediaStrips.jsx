@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import BrandMark from './BrandMark';
+import { duduClawVersion } from '../data/companyContent';
 import { HERO_CAPTURE } from '../gigra/demosData';
 
 export default function PanoramicMediaStrips({ lang = 'zh-TW' }) {
@@ -104,7 +105,7 @@ export default function PanoramicMediaStrips({ lang = 'zh-TW' }) {
                 <BrandMark name="duduclaw" size={28} loading="lazy" />
                 <span className="ed-chapter-num">02 · LOCAL GOVERNANCE</span>
               </div>
-              <span className="ed-diptych__ver">v1.89.0 + OS v0.6.0 pre-GA</span>
+              <span className="ed-diptych__ver">{duduClawVersion} + OS v0.6.0 pre-GA</span>
             </div>
             <h3>DuDuClaw &amp; DuDuClaw-OS</h3>
             <p>

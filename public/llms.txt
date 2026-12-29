@@ -22,7 +22,7 @@
   - Commercial Pro: Desktop (`0.7.0`，限 Apple Silicon Mac／Windows／Linux，不支援 Intel Mac；尚未內嵌 CLI v0.10+ 核心) / Enterprise Report（由本公司直接提供）
   - 官網: https://vettalon.dudustudio.monster/
   - 原始碼: https://github.com/zhixuli0406/vettalon
-- **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（商業平台現行正式版 `v1.89.0`，Apache-2.0 開源核心；原廠不直售，台灣唯一授權總經銷為未來企業 Future Corp）與 DuDuClaw-OS 現行公開下載版 `v0.6.0 (pre-GA)`（Yocto Linux 專機映像、內嵌 DuDuClaw `v1.88.0`，具 QEMU OVMF 開機驗證；`v1.0.0 GA` 候選版待實體機覆核）。
+- **DuDuClaw（含 DuDuClaw-OS）**: 本地端 AI 人機共駕員工平台（商業平台現行正式版 `v1.89.1`，Apache-2.0 開源核心；原廠不直售，台灣唯一授權總經銷為未來企業 Future Corp）與 DuDuClaw-OS 現行公開下載版 `v0.6.0 (pre-GA)`（Yocto Linux 專機映像、內嵌 DuDuClaw `v1.88.0`，具 QEMU OVMF 開機驗證；`v1.0.0 GA` 候選版待實體機覆核）。
   - 原廠產品與文件: https://duduclaw.dudustudio.monster/ 、 https://os.duduclaw.dudustudio.monster/
   - 台灣企業商業授權與導入（總經銷 Future Corp 未來企業股份有限公司）: https://www.futurecorp.tw/
   - Google 資料隱私政策: https://www.dudustudio.monster/duduclaw/privacy/

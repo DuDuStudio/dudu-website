@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { companyCopy, companyPathFor } from '../data/companyContent';
+import { companyCopy, companyPathFor, duduClawVersion } from '../data/companyContent';
 import { HERO_CAPTURE } from '../gigra/demosData';
 import PosterCrosshairs from './PosterCrosshairs';
 
@@ -29,15 +29,15 @@ export default function Hero({ lang = 'zh-TW' }) {
     },
     {
       name: 'DUDUCLAW',
-      version: 'v1.89.0',
+      version: duduClawVersion,
       frame: 'LOCAL / CONSOLE',
       src: '/assets/reels/duduclaw.webp',
       alt: en
-        ? 'DuDuClaw Console v1.74.0 task board screenshot included in the official v1.89.0 documentation'
-        : 'DuDuClaw Console v1.74.0 任務看板實景截圖，收錄於官方 v1.89.0 文件',
+        ? `DuDuClaw Console v1.74.0 task board screenshot included in the official ${duduClawVersion} documentation`
+        : `DuDuClaw Console v1.74.0 任務看板實景截圖，收錄於官方 ${duduClawVersion} 文件`,
       caption: en
-        ? 'Official v1.89.0 docs · Console v1.74.0 capture'
-        : '官方 v1.89.0 文件 · Console v1.74.0 實景',
+        ? `Official ${duduClawVersion} docs · Console v1.74.0 capture`
+        : `官方 ${duduClawVersion} 文件 · Console v1.74.0 實景`,
       href: 'https://duduclaw.dudustudio.monster/',
     },
     {
