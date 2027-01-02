@@ -63,7 +63,7 @@ test('public/llms.txt and public/llms-full.txt align with live product versions 
     assert.match(text, /Policy-as-Code/, `${label} must mention Policy-as-Code`);
     assert.match(text, /Verified-Only/, `${label} must mention Verified-Only`);
     assert.match(text, /verification-gate/, `${label} must mention four-mode verification-gate`);
-    assert.match(text, /\bv1\.89\.1\b/, `${label} must mention DuDuClaw v1.89.1`);
+    assert.match(text, /\bv1\.90\.0\b/, `${label} must mention DuDuClaw v1.90.0`);
     assert.match(text, /v0\.6\.0 \(pre-GA\)/, `${label} must mention DuDuClaw-OS v0.6.0 (pre-GA)`);
     assert.match(text, /Future Corp/, `${label} must mention Future Corp distributor`);
     assert.match(text, /嘟嘟數位科技有限公司/, `${label} must include zh legalName`);

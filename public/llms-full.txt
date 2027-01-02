@@ -29,7 +29,7 @@
 - 原始碼: https://github.com/zhixuli0406/vettalon
 
 ### DuDuClaw 與 DuDuClaw-OS
-本地端 AI 人機共駕員工平台，支援職務權限、審批確認卡、工具治理與外部系統串接；開源核心採 Apache-2.0，商業平台現行正式版為 **`v1.89.1`**。
+本地端 AI 人機共駕員工平台，支援職務權限、審批確認卡、工具治理與外部系統串接；開源核心採 Apache-2.0，商業平台現行正式版為 **`v1.90.0`**。
 - **DuDuClaw-OS**: Yocto Linux 整合專機映像，具備唯讀根目錄與 A/B 更新回退。現行公開下載版為 **`v0.6.0 (pre-GA)`**（內嵌 DuDuClaw `v1.88.0`，已完成 QEMU OVMF 開機驗證）；`v1.0.0 GA` 候選版待實體機覆核後發布。
 - **商業與導入分工**: 原廠專注產品研發與文件、不直接零售；台灣唯一授權總經銷由 **未來企業股份有限公司（Future Corp，https://www.futurecorp.tw/）** 承接企業商業授權、顧問導入、教育訓練與支援。
 - 產品官網: https://duduclaw.dudustudio.monster/

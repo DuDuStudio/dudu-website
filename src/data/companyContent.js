@@ -1,7 +1,7 @@
 import ecosystem from './ecosystem.json' with { type: 'json' };
 
 export const companyOrigin = 'https://www.dudustudio.monster';
-export const duduClawVersion = 'v1.89.1';
+export const duduClawVersion = 'v1.90.0';
 
 export const companyPages = [
   { lang: 'zh-TW', page: 'home', path: '/' },
@@ -177,7 +177,7 @@ export function companyStructuredData(lang, page = 'home') {
         itemOffered: {
           '@type': 'SoftwareApplication',
           name: 'DuDuClaw',
-          softwareVersion: duduClawVersion,
+          softwareVersion: duduClawVersion.slice(1),
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'macOS, Linux, Windows',
           url: 'https://duduclaw.dudustudio.monster/',

@@ -1091,12 +1091,12 @@ test('R2 regression guards: verified versions, ARIA/focus continuity, simulation
   // Verified public versions & real Vettalon rule code across both locales.
   for (const lang of ['zh-TW', 'en']) {
     const versions = Object.fromEntries(companyCopy[lang].hero.versions.map((v) => [v.name, v.version]));
-    assert.deepEqual(versions, { Vettalon: 'v0.17.0', DuDuClaw: 'v1.89.1', Gigra: '0.4.0' });
+    assert.deepEqual(versions, { Vettalon: 'v0.17.0', DuDuClaw: 'v1.90.0', Gigra: '0.4.0' });
     for (const { page } of companyPages.filter((route) => route.lang === lang)) {
       const data = companyStructuredData(lang, page);
       const organization = data['@graph']?.find((node) => node['@type'] === 'Organization') ?? data;
       const offer = organization.makesOffer.find(({ itemOffered }) => itemOffered.name === 'DuDuClaw');
-      assert.equal(offer?.itemOffered.softwareVersion, 'v1.89.1', `${lang}/${page} DuDuClaw JSON-LD version`);
+      assert.equal(offer?.itemOffered.softwareVersion, '1.90.0', `${lang}/${page} DuDuClaw JSON-LD version`);
     }
     const vettalonRules = companyCopy[lang].labSwitcher.lines[0].preview.findings.map((f) => f.rule);
     assert.deepEqual(vettalonRules, ['ST001', 'MC001', 'DC001']);

@@ -15,7 +15,7 @@
 | `/terms.html` | zh-TW | 靜態 HTML | 母站服務條款（高雄地院管轄） |
 | `/duduclaw/privacy/` | zh-TW | 靜態 HTML | **PR #14 保護區**（Google OAuth 隱私頁，嚴禁異動 `<body>`） |
 
-繁中與英文首頁影帶、研究圖譜及母站 JSON-LD 顯示 DuDuClaw 現行公開版 `v1.89.1`。首頁影帶的任務看板截圖擷取自 Console `v1.74.0`，並收錄於 `v1.89.1` 官方文件。
+繁中與英文首頁影帶及研究圖譜顯示 DuDuClaw 現行公開版 `v1.90.0`，母站六頁 JSON-LD 的 `softwareVersion` 為 `1.90.0`。首頁影帶的任務看板截圖擷取自 Console `v1.74.0`，並收錄於 `v1.89.1` 官方文件。
 
 ### Gigra 預熱站（中英各 12 頁，共 24 頁預渲染）
 | 路徑前綴 | 路由清單 |
